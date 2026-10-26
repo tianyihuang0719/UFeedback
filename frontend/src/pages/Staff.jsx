@@ -360,7 +360,24 @@ function IssueSettings({ issue, onSaved }) {
       }),
     [issue],
   );
-  const change = (key, value) => setForm((v) => ({ ...v, [key]: value }));
+  const canAssign = (person, category) =>
+    person.role === "admin" ||
+    person.department === (category === "other" ? "general" : category);
+  const assignees = (staff.data?.items || []).filter((person) =>
+    canAssign(person, form.category || issue.category),
+  );
+  function change(key, value) {
+    setForm((current) => {
+      const next = { ...current, [key]: value };
+      if (key === "category" && current.assigneeId) {
+        const assigned = staff.data?.items.find(
+          (person) => person.id === current.assigneeId,
+        );
+        if (!assigned || !canAssign(assigned, value)) next.assigneeId = "";
+      }
+      return next;
+    });
+  }
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -428,7 +445,7 @@ function IssueSettings({ issue, onSaved }) {
           onChange={(e) => change("assigneeId", e.target.value)}
         >
           <option value="">Unassigned</option>
-          {staff.data?.items.map((value) => (
+          {assignees.map((value) => (
             <option key={value.id} value={value.id}>
               {value.displayName} · {labels[value.department] || "Admin"}
             </option>

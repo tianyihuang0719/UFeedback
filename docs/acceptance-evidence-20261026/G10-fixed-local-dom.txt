@@ -1,0 +1,92 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- complementary:
+  - link "U UFeedback":
+    - /url: "#/report"
+    - generic: U
+    - generic: UFeedback
+  - navigation "Main navigation":
+    - link "New feedback +":
+      - /url: "#/report"
+      - text: New feedback
+      - generic: +
+    - link "My reports":
+      - /url: "#/my"
+      - text: My reports
+    - link "Triage inbox":
+      - /url: "#/staff"
+      - text: Triage inbox
+    - link "Insights":
+      - /url: "#/insights"
+      - text: Insights
+    - link "Location QR codes":
+      - /url: "#/locations"
+      - text: Location QR codes
+    - link "Account":
+      - /url: "#/account"
+      - text: Account
+- banner:
+  - generic: UFeedback / Staff workspace
+  - generic: L
+  - strong: local_admin
+  - generic: Administrator
+  - button "Sign out":
+- main:
+  - link "← Back to inbox":
+    - /url: "#/staff"
+  - paragraph: Garretson Woodruff & Pratt · Dining
+  - heading "[本地窄屏验收] Mobile report form submission without photos." [level=1]
+  - generic: Open
+  - generic: Normal
+  - generic: Needs review
+  - heading "Review & routing" [level=2]
+  - paragraph: Awaiting staff review.
+  - generic: 1 reports
+  - generic: Average rating 4.0/5
+  - paragraph: AI is not connected. Review manually.
+  - heading "Send an update to reporters" [level=2]
+  - paragraph: Visible to all reporters.
+  - textbox "Public update message":
+    - /placeholder: Share progress or the outcome.
+  - button "Send update" [disabled]
+  - button "Acknowledge issue"
+  - heading "Reports 1" [level=2]
+  - strong: Anonymous student
+  - generic: 4/5
+  - paragraph: "[本地窄屏验收] Mobile report form submission without photos."
+  - text: Oct 26, 5:28 AM
+  - generic: Needs review
+  - button "Review"
+  - button "Run AI review" [disabled]
+  - heading "Updates & audit trail" [level=2]
+  - generic "View internal audit history (4)"
+  - complementary:
+    - heading "Issue details" [level=3]
+    - text: Title
+    - textbox "Title": "[本地窄屏验收] Mobile report form submission without photos."
+    - text: Category
+    - combobox "Category":
+      - option "Facilities"
+      - option "Dining" [selected]
+      - option "Events"
+      - option "Other"
+    - text: Urgency
+    - combobox "Urgency":
+      - option "Low"
+      - option "Normal" [selected]
+      - option "Urgent"
+    - text: Assign to
+    - combobox "Assign to":
+      - option "Unassigned" [selected]
+      - option "local_admin · Admin"
+      - option "local_dining · Dining"
+    - text: Routing reason
+    - textbox "Routing reason": Awaiting staff review.
+    - checkbox "Share as a similar open issue The title will be visible to other students. Remove private information first."
+    - text: Share as a similar open issue
+    - generic: The title will be visible to other students. Remove private information first.
+    - button "Save details"
+    - heading "Maintenance tickets" [level=3]
+    - paragraph: Maintenance tickets are available for facilities issues.
+    - generic "Merge a duplicate"
+    - option "Choose an issue" [selected]
