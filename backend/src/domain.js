@@ -13,13 +13,11 @@ import {
   text,
   URGENCIES,
 } from "./errors.js";
-
 const now = () => new Date().toISOString();
-const issueQuery = `SELECT i.*, l.name AS location_name, l.building,
+const issueQuery = `SELECT i.*, l.name AS location_name, l.building, l.school_id,
   (SELECT COUNT(*) FROM reports r WHERE r.issue_id = i.id) AS report_count,
-  (SELECT AVG(r.rating) FROM reports r WHERE r.issue_id = i.id) AS average_rating
+  (SELECT AVG(r.rating)::double precision FROM reports r WHERE r.issue_id = i.id) AS average_rating
   FROM issues i JOIN locations l ON l.id = i.location_id`;
-
 function presentIssue(row) {
   return {
     id: row.id,
@@ -45,37 +43,47 @@ function presentIssue(row) {
     updatedAt: row.updated_at,
   };
 }
-
-function findIssue(db, id) {
-  const issue = db.prepare(`${issueQuery} WHERE i.id = ?`).get(id);
+async function findIssue(db, id) {
+  const issue = await db.prepare(`${issueQuery} WHERE i.id = ?`).get(id);
   if (!issue) fail(404, "NOT_FOUND", "Issue not found.");
   return issue;
 }
-
-export function authorizeIssue(db, id, actor) {
+export async function authorizeIssue(db, id, actor) {
   if (!actor || !["staff", "admin"].includes(actor.role))
     fail(403, "FORBIDDEN", "Staff access is required.");
-  const issue = findIssue(db, id);
+  const issue = await findIssue(db, id);
+  if (actor.schoolId !== issue.school_id)
+    fail(404, "NOT_FOUND", "Issue not found.");
   if (actor.role === "staff" && actor.department !== issue.department) {
     fail(403, "FORBIDDEN", "This issue belongs to another department.");
   }
   return issue;
 }
-
-function addHistory(
+async function addHistory(
   db,
   issueId,
   event,
   actorId,
   { from = null, to = null, note = "", ticketId = null } = {},
 ) {
-  db.prepare(
-    `INSERT INTO status_history
+  await db
+    .prepare(
+      `INSERT INTO status_history
     (id, issue_id, ticket_id, actor_id, event, from_status, to_status, note, created_at)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(randomUUID(), issueId, ticketId, actorId, event, from, to, note, now());
+    )
+    .run(
+      randomUUID(),
+      issueId,
+      ticketId,
+      actorId,
+      event,
+      from,
+      to,
+      note,
+      now(),
+    );
 }
-
 function presentReport(row) {
   return {
     id: row.id,
@@ -91,7 +99,6 @@ function presentReport(row) {
     createdAt: row.created_at,
   };
 }
-
 function presentTicket(row) {
   return {
     id: row.id,
@@ -104,16 +111,14 @@ function presentTicket(row) {
     updatedAt: row.updated_at,
   };
 }
-
-export function listLocations(db) {
-  return db
+export async function listLocations(db, schoolId) {
+  return await db
     .prepare(
-      "SELECT id, name, building FROM locations WHERE active = 1 ORDER BY name",
+      `SELECT id,name,building,school_id AS "schoolId" FROM locations WHERE active=1 AND school_id=? ORDER BY name`,
     )
-    .all();
+    .all(schoolId);
 }
-
-export function createReport(db, input, actor = null) {
+async function createReportImpl(db, input, actor = null) {
   fields(
     input,
     [
@@ -127,12 +132,13 @@ export function createReport(db, input, actor = null) {
     ],
     ["locationId", "category", "rating", "description"],
   );
-  const locationId = text(input.locationId, "locationId", { max: 80 });
-  if (
-    !db
-      .prepare("SELECT id FROM locations WHERE id = ? AND active = 1")
-      .get(locationId)
-  ) {
+  const locationId = text(input.locationId, "locationId", {
+    max: 80,
+  });
+  const location = await db
+    .prepare("SELECT id,school_id FROM locations WHERE id=? AND active=1")
+    .get(locationId);
+  if (!location || (actor && actor.schoolId !== location.school_id)) {
     fail(400, "INVALID_LOCATION", "Choose an active campus location.");
   }
   const category = choice(input.category, "category", CATEGORIES);
@@ -155,7 +161,12 @@ export function createReport(db, input, actor = null) {
     fail(401, "UNAUTHENTICATED", "Sign in to subscribe to email updates.");
   let existing = null;
   if (input.issueId !== undefined) {
-    existing = findIssue(db, text(input.issueId, "issueId", { max: 80 }));
+    existing = await findIssue(
+      db,
+      text(input.issueId, "issueId", {
+        max: 80,
+      }),
+    );
     if (
       !existing.public_visible ||
       existing.merged_into ||
@@ -173,56 +184,65 @@ export function createReport(db, input, actor = null) {
   const reportId = randomUUID();
   const trackingToken = newToken();
   const createdAt = now();
-  transaction(db, () => {
+  await transaction(db, async () => {
     if (!existing)
-      db.prepare(
-        `INSERT INTO issues
+      await db
+        .prepare(
+          `INSERT INTO issues
       (id, location_id, title, category, department, triage_reason, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(
-        issueId,
-        locationId,
-        description.slice(0, 100),
-        category,
-        departmentFor(category),
-        "Awaiting staff review.",
-        createdAt,
-        createdAt,
-      );
-    db.prepare(
-      `INSERT INTO reports
+        )
+        .run(
+          issueId,
+          locationId,
+          description.slice(0, 100),
+          category,
+          departmentFor(category),
+          "Awaiting staff review.",
+          createdAt,
+          createdAt,
+        );
+    await db
+      .prepare(
+        `INSERT INTO reports
       (id, issue_id, user_id, location_id, category, rating, description, anonymous, tracking_hash, created_at, email_updates)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
-      reportId,
-      issueId,
-      actor?.id || null,
-      locationId,
-      category,
-      rating,
-      description,
-      Number(anonymous),
-      hashToken(trackingToken),
-      createdAt,
-      Number(emailUpdates),
-    );
+      )
+      .run(
+        reportId,
+        issueId,
+        actor?.id || null,
+        locationId,
+        category,
+        rating,
+        description,
+        Number(anonymous),
+        hashToken(trackingToken),
+        createdAt,
+        Number(emailUpdates),
+      );
     if (!existing)
-      addHistory(db, issueId, "created", anonymous ? null : actor?.id || null, {
-        to: "open",
-        note: "Report received.",
-      });
+      await addHistory(
+        db,
+        issueId,
+        "created",
+        anonymous ? null : actor?.id || null,
+        {
+          to: "open",
+          note: "Report received.",
+        },
+      );
   });
   return {
     report: presentReport(
-      db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId),
+      await db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId),
     ),
-    issue: presentIssue(findIssue(db, issueId)),
+    issue: presentIssue(await findIssue(db, issueId)),
     trackingToken,
   };
 }
-
-export function listMyReports(db, actor, limit, offset) {
-  const rows = db
+export async function listMyReports(db, actor, limit, offset) {
+  const rows = await db
     .prepare(
       `SELECT r.*, i.status AS issue_status, i.urgency, l.name AS location_name
     FROM reports r JOIN issues i ON i.id = r.issue_id JOIN locations l ON l.id = r.location_id
@@ -236,16 +256,19 @@ export function listMyReports(db, actor, limit, offset) {
       urgency: row.urgency,
       locationName: row.location_name,
     })),
-    total: db
-      .prepare("SELECT COUNT(*) AS n FROM reports WHERE user_id = ?")
-      .get(actor.id).n,
+    total: (
+      await db
+        .prepare("SELECT COUNT(*) AS n FROM reports WHERE user_id = ?")
+        .get(actor.id)
+    ).n,
     limit,
     offset,
   };
 }
-
-export function trackReport(db, reportId, actor, token) {
-  const report = db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId);
+export async function trackReport(db, reportId, actor, token) {
+  const report = await db
+    .prepare("SELECT * FROM reports WHERE id = ?")
+    .get(reportId);
   let allowed = Boolean(report && actor && report.user_id === actor.id);
   if (
     !allowed &&
@@ -260,18 +283,18 @@ export function trackReport(db, reportId, actor, token) {
   }
   // Use the same response for missing and inaccessible reports.
   if (!allowed) fail(404, "NOT_FOUND", "Report not found.");
-  const issue = presentIssue(findIssue(db, report.issue_id));
-  const updates = db
+  const issue = presentIssue(await findIssue(db, report.issue_id));
+  const updates = await db
     .prepare(
-      `SELECT id, message, created_at AS createdAt FROM issue_updates
-    WHERE issue_id = ? ORDER BY created_at, rowid`,
+      `SELECT id, message, created_at AS \"createdAt\" FROM issue_updates
+    WHERE issue_id = ? ORDER BY created_at, id`,
     )
     .all(report.issue_id);
-  const timeline = db
+  const timeline = await db
     .prepare(
-      `SELECT event, from_status AS fromStatus, to_status AS toStatus,
-    note, created_at AS createdAt FROM status_history
-    WHERE issue_id = ? AND event IN ('created', 'status_changed') ORDER BY created_at, rowid`,
+      `SELECT event, from_status AS \"fromStatus\", to_status AS \"toStatus\",
+    note, created_at AS \"createdAt\" FROM status_history
+    WHERE issue_id = ? AND event IN ('created', 'status_changed') ORDER BY created_at, id`,
     )
     .all(report.issue_id);
   return {
@@ -292,10 +315,12 @@ export function trackReport(db, reportId, actor, token) {
     timeline,
   };
 }
-
-export function listIssues(db, actor, query, limit, offset) {
-  const conditions = ["i.merged_into IS NULL"];
-  const args = [];
+export async function listIssues(db, actor, query, limit, offset) {
+  const conditions = [
+    "i.merged_into IS NULL",
+    "i.location_id IN (SELECT id FROM locations WHERE school_id=?)",
+  ];
+  const args = [actor.schoolId];
   if (actor.role === "staff") {
     conditions.push("i.department = ?");
     args.push(actor.department);
@@ -316,75 +341,99 @@ export function listIssues(db, actor, query, limit, offset) {
   }
   if (query.locationId !== undefined) {
     conditions.push("i.location_id = ?");
-    args.push(text(query.locationId, "locationId", { max: 80 }));
+    args.push(
+      text(query.locationId, "locationId", {
+        max: 80,
+      }),
+    );
   }
   if (query.q !== undefined) {
-    conditions.push("instr(lower(i.title),lower(?)) > 0");
-    args.push(text(query.q, "q", { min: 0, max: 160 }));
+    conditions.push("strpos(lower(i.title),lower(?)) > 0");
+    args.push(
+      text(query.q, "q", {
+        min: 0,
+        max: 160,
+      }),
+    );
   }
   const where = conditions.length ? ` WHERE ${conditions.join(" AND ")}` : "";
-  const items = db
-    .prepare(
-      `${issueQuery}${where}
+  const items = (
+    await db
+      .prepare(
+        `${issueQuery}${where}
     ORDER BY CASE i.urgency WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
     i.created_at ASC, i.id LIMIT ? OFFSET ?`,
-    )
-    .all(...args, limit, offset)
-    .map(presentIssue);
-  const total = db
-    .prepare(`SELECT COUNT(*) AS n FROM issues i${where}`)
-    .get(...args).n;
-  return { items, total, limit, offset };
+      )
+      .all(...args, limit, offset)
+  ).map(presentIssue);
+  const total = (
+    await db.prepare(`SELECT COUNT(*) AS n FROM issues i${where}`).get(...args)
+  ).n;
+  return {
+    items,
+    total,
+    limit,
+    offset,
+  };
 }
-
-export function issueDetail(db, id, actor) {
-  const issue = authorizeIssue(db, id, actor);
-  const reports = db
-    .prepare(
-      `SELECT r.*, u.display_name FROM reports r
+export async function issueDetail(db, id, actor) {
+  const issue = await authorizeIssue(db, id, actor);
+  const reports = (
+    await db
+      .prepare(
+        `SELECT r.*, u.display_name FROM reports r
     LEFT JOIN users u ON u.id = r.user_id WHERE r.issue_id = ? ORDER BY r.created_at, r.id`,
-    )
-    .all(id)
-    .map((row) => ({
-      ...presentReport(row),
-      reporter: row.anonymous ? null : { displayName: row.display_name },
-    }));
-  const tickets = db
+      )
+      .all(id)
+  ).map((row) => ({
+    ...presentReport(row),
+    reporter: row.anonymous
+      ? null
+      : {
+          displayName: row.display_name,
+        },
+  }));
+  const tickets = (
+    await db
+      .prepare(
+        "SELECT * FROM tickets WHERE issue_id = ? ORDER BY created_at, id",
+      )
+      .all(id)
+  ).map(presentTicket);
+  const history = await db
     .prepare(
-      "SELECT * FROM tickets WHERE issue_id = ? ORDER BY created_at, rowid",
-    )
-    .all(id)
-    .map(presentTicket);
-  const history = db
-    .prepare(
-      `SELECT id, ticket_id AS ticketId, event, actor_id AS actorId,
-    from_status AS fromStatus, to_status AS toStatus, note, created_at AS createdAt
-    FROM status_history WHERE issue_id = ? ORDER BY created_at, rowid`,
+      `SELECT id, ticket_id AS \"ticketId\", event, actor_id AS \"actorId\",
+    from_status AS \"fromStatus\", to_status AS \"toStatus\", note, created_at AS \"createdAt\"
+    FROM status_history WHERE issue_id = ? ORDER BY created_at, id`,
     )
     .all(id);
-  const updates = db
+  const updates = await db
     .prepare(
-      `SELECT id, author_id AS authorId, message, created_at AS createdAt
-    FROM issue_updates WHERE issue_id = ? ORDER BY created_at, rowid`,
+      `SELECT id, author_id AS \"authorId\", message, created_at AS \"createdAt\"
+    FROM issue_updates WHERE issue_id = ? ORDER BY created_at, id`,
     )
     .all(id);
-  return { ...presentIssue(issue), reports, tickets, history, updates };
+  return {
+    ...presentIssue(issue),
+    reports,
+    tickets,
+    history,
+    updates,
+  };
 }
-
-export function listStaff(db, actor) {
+export async function listStaff(db, actor) {
   const where =
     actor.role === "admin"
       ? "role IN ('staff', 'admin')"
       : "role = 'staff' AND department = ?";
-  return db
+  return await db
     .prepare(
-      `SELECT id, display_name AS displayName, role, department FROM users WHERE ${where} ORDER BY display_name`,
+      `SELECT id, display_name AS \"displayName\", role, department FROM users WHERE school_id=? AND (${where}) ORDER BY display_name`,
     )
-    .all(...(actor.role === "admin" ? [] : [actor.department]));
+    .all(actor.schoolId, ...(actor.role === "admin" ? [] : [actor.department]));
 }
-
-export function patchIssue(db, id, input, actor) {
-  const issue = authorizeIssue(db, id, actor);
+async function patchIssueImpl(db, id, input, actor) {
+  const issue = await authorizeIssue(db, id, actor);
   fields(input, [
     "title",
     "category",
@@ -398,7 +447,9 @@ export function patchIssue(db, id, input, actor) {
   const title =
     input.title === undefined
       ? issue.title
-      : text(input.title, "title", { max: 160 });
+      : text(input.title, "title", {
+          max: 160,
+        });
   const category =
     input.category === undefined
       ? issue.category
@@ -418,7 +469,9 @@ export function patchIssue(db, id, input, actor) {
   const reason =
     input.triageReason === undefined
       ? issue.triage_reason
-      : text(input.triageReason, "triageReason", { max: 500 });
+      : text(input.triageReason, "triageReason", {
+          max: 500,
+        });
   const publicVisible =
     input.publicVisible === undefined
       ? issue.public_visible
@@ -428,12 +481,15 @@ export function patchIssue(db, id, input, actor) {
   if (department !== issue.department && input.assigneeId === undefined)
     assigneeId = null;
   if (assigneeId !== null) {
-    text(assigneeId, "assigneeId", { max: 80 });
-    const owner = db
-      .prepare("SELECT role, department FROM users WHERE id = ?")
+    text(assigneeId, "assigneeId", {
+      max: 80,
+    });
+    const owner = await db
+      .prepare("SELECT role, department, school_id FROM users WHERE id = ?")
       .get(assigneeId);
     if (
       !owner ||
+      owner.school_id !== actor.schoolId ||
       (owner.role !== "admin" &&
         (owner.role !== "staff" || owner.department !== department))
     ) {
@@ -444,40 +500,51 @@ export function patchIssue(db, id, input, actor) {
       );
     }
   }
-  transaction(db, () => {
-    db.prepare(
-      `UPDATE issues SET title = ?, category = ?, department = ?, urgency = ?, triage_reason = ?,
+  await transaction(db, async () => {
+    await db
+      .prepare(
+        `UPDATE issues SET title = ?, category = ?, department = ?, urgency = ?, triage_reason = ?,
       assignee_id = ?, public_visible = ?, manual_override=1, updated_at = ? WHERE id = ?`,
-    ).run(
-      title,
-      category,
-      department,
-      urgency,
-      reason,
-      assigneeId,
-      publicVisible,
-      now(),
-      id,
-    );
-    db.prepare(
-      "UPDATE tickets SET urgency = ?, updated_at = ? WHERE issue_id = ? AND status != 'cancelled'",
-    ).run(urgency, now(), id);
-    addHistory(db, id, "issue_edited", actor.id, {
-      note: JSON.stringify({ title, category, urgency, reason, assigneeId }),
+      )
+      .run(
+        title,
+        category,
+        department,
+        urgency,
+        reason,
+        assigneeId,
+        publicVisible,
+        now(),
+        id,
+      );
+    await db
+      .prepare(
+        "UPDATE tickets SET urgency = ?, updated_at = ? WHERE issue_id = ? AND status != 'cancelled'",
+      )
+      .run(urgency, now(), id);
+    await addHistory(db, id, "issue_edited", actor.id, {
+      note: JSON.stringify({
+        title,
+        category,
+        urgency,
+        reason,
+        assigneeId,
+      }),
     });
   });
-  return issueDetail(db, id, actor);
+  return await issueDetail(db, id, actor);
 }
-
-export function changeStatus(db, id, input, actor) {
-  const issue = authorizeIssue(db, id, actor);
+async function changeStatusImpl(db, id, input, actor) {
+  const issue = await authorizeIssue(db, id, actor);
   fields(input, ["status", "message"], ["status"]);
   const status = choice(input.status, "status", STATUSES);
   const message =
     input.message === undefined
       ? ""
-      : text(input.message, "message", { max: 2000 });
-  if (status === issue.status) return issueDetail(db, id, actor);
+      : text(input.message, "message", {
+          max: 2000,
+        });
+  if (status === issue.status) return await issueDetail(db, id, actor);
   const transitions = {
     open: ["acknowledged"],
     acknowledged: ["resolved", "open"],
@@ -490,74 +557,86 @@ export function changeStatus(db, id, input, actor) {
       `Cannot change ${issue.status} directly to ${status}.`,
     );
   }
-  transaction(db, () => {
-    db.prepare("UPDATE issues SET status = ?, updated_at = ? WHERE id = ?").run(
-      status,
-      now(),
-      id,
-    );
-    const activeTickets = db
+  await transaction(db, async () => {
+    await db
+      .prepare("UPDATE issues SET status = ?, updated_at = ? WHERE id = ?")
+      .run(status, now(), id);
+    const activeTickets = await db
       .prepare(
         "SELECT id, status FROM tickets WHERE issue_id = ? AND status != 'cancelled'",
       )
       .all(id);
-    db.prepare(
-      "UPDATE tickets SET status = ?, updated_at = ? WHERE issue_id = ? AND status != 'cancelled'",
-    ).run(status, now(), id);
-    addHistory(db, id, "status_changed", actor.id, {
+    await db
+      .prepare(
+        "UPDATE tickets SET status = ?, updated_at = ? WHERE issue_id = ? AND status != 'cancelled'",
+      )
+      .run(status, now(), id);
+    await addHistory(db, id, "status_changed", actor.id, {
       from: issue.status,
       to: status,
       note: message,
     });
     for (const ticket of activeTickets) {
-      addHistory(db, id, "ticket_status_changed", actor.id, {
+      await addHistory(db, id, "ticket_status_changed", actor.id, {
         ticketId: ticket.id,
         from: ticket.status,
         to: status,
       });
     }
-    if (message) insertUpdate(db, id, actor.id, message);
+    if (message) await insertUpdate(db, id, actor.id, message);
   });
-  return issueDetail(db, id, actor);
+  return await issueDetail(db, id, actor);
 }
-
-function insertUpdate(db, issueId, authorId, message) {
+async function insertUpdate(db, issueId, authorId, message) {
   const id = randomUUID();
   const createdAt = now();
-  db.prepare(
-    "INSERT INTO issue_updates(id, issue_id, author_id, message, created_at) VALUES (?, ?, ?, ?, ?)",
-  ).run(id, issueId, authorId, message, createdAt);
-  db.prepare(
-    `INSERT OR IGNORE INTO notification_outbox(id,update_id,user_id,issue_id,created_at,updated_at)
-    SELECT lower(hex(randomblob(16))), ?, user_id, ?, ?, ? FROM reports
-    WHERE issue_id = ? AND email_updates = 1 AND user_id IS NOT NULL GROUP BY user_id`,
-  ).run(id, issueId, createdAt, createdAt, issueId);
-  return { id, issueId, message, createdAt };
+  await db
+    .prepare(
+      "INSERT INTO issue_updates(id, issue_id, author_id, message, created_at) VALUES (?, ?, ?, ?, ?)",
+    )
+    .run(id, issueId, authorId, message, createdAt);
+  await db
+    .prepare(
+      `INSERT INTO notification_outbox(id,update_id,user_id,issue_id,created_at,updated_at)
+    SELECT gen_random_uuid()::text, ?, user_id, ?, ?, ? FROM reports
+    WHERE issue_id = ? AND email_updates = 1 AND user_id IS NOT NULL GROUP BY user_id ON CONFLICT DO NOTHING`,
+    )
+    .run(id, issueId, createdAt, createdAt, issueId);
+  return {
+    id,
+    issueId,
+    message,
+    createdAt,
+  };
 }
-
-export function addUpdate(db, id, input, actor) {
-  authorizeIssue(db, id, actor);
+async function addUpdateImpl(db, id, input, actor) {
+  await authorizeIssue(db, id, actor);
   fields(input, ["message"], ["message"]);
-  return transaction(db, () =>
-    insertUpdate(
-      db,
-      id,
-      actor.id,
-      text(input.message, "message", { max: 2000 }),
-    ),
+  return await transaction(
+    db,
+    async () =>
+      await insertUpdate(
+        db,
+        id,
+        actor.id,
+        text(input.message, "message", {
+          max: 2000,
+        }),
+      ),
   );
 }
-
-export function triageReport(
+async function triageReportImpl(
   db,
   reportId,
   input,
   actor,
   { source = "staff" } = {},
 ) {
-  const report = db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId);
+  const report = await db
+    .prepare("SELECT * FROM reports WHERE id = ?")
+    .get(reportId);
   if (!report) fail(404, "NOT_FOUND", "Report not found.");
-  const issue = authorizeIssue(db, report.issue_id, actor);
+  const issue = await authorizeIssue(db, report.issue_id, actor);
   fields(
     input,
     [
@@ -579,69 +658,80 @@ export function triageReport(
   );
   const result = {
     category: choice(input.category, "category", CATEGORIES),
-    subcategory: text(input.subcategory, "subcategory", { max: 80 }),
+    subcategory: text(input.subcategory, "subcategory", {
+      max: 80,
+    }),
     sentiment: choice(input.sentiment, "sentiment", [
       "negative",
       "neutral",
       "positive",
     ]),
     urgency: choice(input.urgency, "urgency", URGENCIES),
-    reason: text(input.reason, "reason", { max: 500 }),
+    reason: text(input.reason, "reason", {
+      max: 500,
+    }),
     needsReview: boolean(input.needsReview, "needsReview"),
     source,
   };
   const department = departmentFor(result.category);
   if (actor.role === "staff" && department !== actor.department)
     fail(403, "FORBIDDEN", "Only an admin can transfer departments.");
-  transaction(db, () => {
-    db.prepare(
-      "UPDATE reports SET triage_status = ?, triage_json = ? WHERE id = ?",
-    ).run(
-      result.needsReview ? "needs_review" : "reviewed",
-      JSON.stringify(result),
-      reportId,
-    );
+  await transaction(db, async () => {
+    await db
+      .prepare(
+        "UPDATE reports SET triage_status = ?, triage_json = ? WHERE id = ?",
+      )
+      .run(
+        result.needsReview ? "needs_review" : "reviewed",
+        JSON.stringify(result),
+        reportId,
+      );
     if (source === "staff")
-      db.prepare("UPDATE issues SET manual_override=1 WHERE id=?").run(
+      await db
+        .prepare("UPDATE issues SET manual_override=1 WHERE id=?")
+        .run(issue.id);
+    await db
+      .prepare(
+        `UPDATE issues SET category = ?, department = ?, urgency = ?, review_status = ?, triage_reason = ?,
+      assignee_id = ?, updated_at = ? WHERE id = ?`,
+      )
+      .run(
+        result.category,
+        department,
+        result.urgency,
+        result.needsReview ? "needs_review" : "reviewed",
+        result.reason,
+        department === issue.department ? issue.assignee_id : null,
+        now(),
         issue.id,
       );
-    db.prepare(
-      `UPDATE issues SET category = ?, department = ?, urgency = ?, review_status = ?, triage_reason = ?,
-      assignee_id = ?, updated_at = ? WHERE id = ?`,
-    ).run(
-      result.category,
-      department,
-      result.urgency,
-      result.needsReview ? "needs_review" : "reviewed",
-      result.reason,
-      department === issue.department ? issue.assignee_id : null,
-      now(),
-      issue.id,
-    );
-    db.prepare(
-      "UPDATE tickets SET urgency = ?, updated_at = ? WHERE issue_id = ? AND status != 'cancelled'",
-    ).run(result.urgency, now(), issue.id);
-    addHistory(db, issue.id, "triage_edited", actor.id, {
+    await db
+      .prepare(
+        "UPDATE tickets SET urgency = ?, updated_at = ? WHERE issue_id = ? AND status != 'cancelled'",
+      )
+      .run(result.urgency, now(), issue.id);
+    await addHistory(db, issue.id, "triage_edited", actor.id, {
       note: JSON.stringify(result),
     });
   });
   return presentReport(
-    db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId),
+    await db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId),
   );
 }
-
-export function createTicket(
+async function createTicketImpl(
   db,
   issueId,
   input,
   actor,
   { source = "staff" } = {},
 ) {
-  authorizeIssue(db, issueId, actor);
+  await authorizeIssue(db, issueId, actor);
   fields(input, ["reason"], ["reason"]);
-  const reason = text(input.reason, "reason", { max: 500 });
-  return transaction(db, () => {
-    const issue = findIssue(db, issueId);
+  const reason = text(input.reason, "reason", {
+    max: 500,
+  });
+  return await transaction(db, async () => {
+    const issue = await findIssue(db, issueId);
     if (issue.category !== "facilities")
       fail(
         409,
@@ -650,57 +740,68 @@ export function createTicket(
       );
     if (issue.status === "resolved")
       fail(409, "ISSUE_RESOLVED", "Reopen the issue before creating a ticket.");
-    const existing = db
+    const existing = await db
       .prepare(
         "SELECT * FROM tickets WHERE issue_id = ? AND status != 'cancelled'",
       )
       .get(issueId);
-    if (existing) return { ticket: presentTicket(existing), created: false };
+    if (existing)
+      return {
+        ticket: presentTicket(existing),
+        created: false,
+      };
     const id = randomUUID();
     const createdAt = now();
-    db.prepare(
-      `INSERT INTO tickets
+    await db
+      .prepare(
+        `INSERT INTO tickets
       (id, issue_id, status, urgency, source, reason, created_by, created_at, updated_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).run(
-      id,
-      issueId,
-      issue.status,
-      issue.urgency,
-      source,
-      reason,
-      actor.id,
-      createdAt,
-      createdAt,
-    );
-    addHistory(db, issueId, "ticket_created", actor.id, {
+      )
+      .run(
+        id,
+        issueId,
+        issue.status,
+        issue.urgency,
+        source,
+        reason,
+        actor.id,
+        createdAt,
+        createdAt,
+      );
+    await addHistory(db, issueId, "ticket_created", actor.id, {
       ticketId: id,
       to: issue.status,
       note: reason,
     });
     return {
       ticket: presentTicket(
-        db.prepare("SELECT * FROM tickets WHERE id = ?").get(id),
+        await db.prepare("SELECT * FROM tickets WHERE id = ?").get(id),
       ),
       created: true,
     };
   });
 }
-
-export function cancelTicket(db, ticketId, input, actor) {
+async function cancelTicketImpl(db, ticketId, input, actor) {
   fields(input, ["reason"], ["reason"]);
-  const reason = text(input.reason, "reason", { max: 500 });
-  const ticket = db.prepare("SELECT * FROM tickets WHERE id = ?").get(ticketId);
+  const reason = text(input.reason, "reason", {
+    max: 500,
+  });
+  const ticket = await db
+    .prepare("SELECT * FROM tickets WHERE id = ?")
+    .get(ticketId);
   if (!ticket) fail(404, "NOT_FOUND", "Ticket not found.");
-  authorizeIssue(db, ticket.issue_id, actor);
+  await authorizeIssue(db, ticket.issue_id, actor);
   if (ticket.status === "cancelled") return presentTicket(ticket);
   if (ticket.status === "resolved")
     fail(409, "TICKET_RESOLVED", "A resolved ticket cannot be cancelled.");
-  transaction(db, () => {
-    db.prepare(
-      "UPDATE tickets SET status = 'cancelled', updated_at = ? WHERE id = ?",
-    ).run(now(), ticketId);
-    addHistory(db, ticket.issue_id, "ticket_cancelled", actor.id, {
+  await transaction(db, async () => {
+    await db
+      .prepare(
+        "UPDATE tickets SET status = 'cancelled', updated_at = ? WHERE id = ?",
+      )
+      .run(now(), ticketId);
+    await addHistory(db, ticket.issue_id, "ticket_cancelled", actor.id, {
       ticketId,
       from: ticket.status,
       to: "cancelled",
@@ -708,6 +809,27 @@ export function cancelTicket(db, ticketId, input, actor) {
     });
   });
   return presentTicket(
-    db.prepare("SELECT * FROM tickets WHERE id = ?").get(ticketId),
+    await db.prepare("SELECT * FROM tickets WHERE id = ?").get(ticketId),
   );
 }
+
+export const createReport = (db, ...args) =>
+  transaction(db, () => createReportImpl(db, ...args));
+
+export const patchIssue = (db, ...args) =>
+  transaction(db, () => patchIssueImpl(db, ...args));
+
+export const changeStatus = (db, ...args) =>
+  transaction(db, () => changeStatusImpl(db, ...args));
+
+export const addUpdate = (db, ...args) =>
+  transaction(db, () => addUpdateImpl(db, ...args));
+
+export const triageReport = (db, ...args) =>
+  transaction(db, () => triageReportImpl(db, ...args));
+
+export const createTicket = (db, ...args) =>
+  transaction(db, () => createTicketImpl(db, ...args));
+
+export const cancelTicket = (db, ...args) =>
+  transaction(db, () => cancelTicketImpl(db, ...args));

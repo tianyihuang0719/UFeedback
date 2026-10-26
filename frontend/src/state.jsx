@@ -59,7 +59,7 @@ export function AppProvider({ children }) {
   function notify(message, type = "success") {
     setNotice({ message, type });
   }
-  function signIn(value) {
+  function signIn({ recoveryCode, ...value }) {
     try {
       sessionStorage.setItem("ufeedback.session", JSON.stringify(value));
     } catch {}

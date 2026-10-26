@@ -1,7 +1,8 @@
 import { emitKeypressEvents } from "node:readline";
 import { openDatabase, seedLocations } from "./db.js";
 import { createUser } from "./auth.js";
-
+import { existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { importSQLite } from "./legacy-import.js";
 function passwordPrompt() {
   if (!process.stdin.isTTY)
     throw new Error(
@@ -33,19 +34,36 @@ function passwordPrompt() {
     process.stdin.on("keypress", onKey);
   });
 }
-
-const db = openDatabase();
+const db = await openDatabase();
 try {
   const command = process.argv[2];
   if (command === "seed") {
-    const count = seedLocations(db);
+    const source = process.env.DATABASE_PATH || "./data/ufeedback.sqlite";
+    if (
+      !process.env.DATABASE_URL &&
+      existsSync(source) &&
+      !(await db.prepare("SELECT COUNT(*) AS n FROM users").get()).n &&
+      !(await db.prepare("SELECT COUNT(*) AS n FROM reports").get()).n
+    ) {
+      const imported = await importSQLite(db, source);
+      mkdirSync("./data", { recursive: true });
+      writeFileSync(
+        "./data/legacy-accounts.json",
+        JSON.stringify(imported.users, null, 2),
+        { mode: 0o600 },
+      );
+      console.log(
+        `Preserved ${imported.reportCount} legacy reports. Username mapping: data/legacy-accounts.json. SQLite source unchanged.`,
+      );
+    }
+    const count = await seedLocations(db);
     console.log(
       `Initialized ${count} demo locations. No demo users or passwords were created.`,
     );
   } else if (command === "create-user") {
     const args = process.argv.slice(3);
     const options = {};
-    const allowed = ["email", "name", "role", "department"];
+    const allowed = ["username", "school", "name", "role", "department"];
     for (let i = 0; i < args.length; i += 2) {
       const key = args[i]?.replace(/^--/, "");
       if (
@@ -55,7 +73,7 @@ try {
         Object.hasOwn(options, key)
       ) {
         throw new Error(
-          "Usage: npm run create-user -- --email <email> --name <name> --role staff --department facilities",
+          "Usage: npm run create-user -- --username <username> --school <school-id> --name <name> --role staff --department facilities",
         );
       }
       options[key] = args[i + 1];
@@ -64,15 +82,18 @@ try {
     const user = await createUser(
       db,
       {
-        email: options.email,
+        username: options.username,
+        schoolId: options.school || "uw-tacoma",
         displayName: options.name,
         role: options.role || "staff",
         department: options.department,
         password,
       },
-      { privileged: true },
+      {
+        privileged: true,
+      },
     );
-    console.log(`Created ${user.role} account: ${user.email}`);
+    console.log(`Created ${user.role} account: ${user.username}`);
   } else {
     throw new Error("Choose: seed or create-user. See README.md for usage.");
   }
@@ -80,5 +101,5 @@ try {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  db.close();
+  await db.close();
 }

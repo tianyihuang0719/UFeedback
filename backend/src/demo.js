@@ -7,14 +7,13 @@ import {
   changeStatus,
   patchIssue,
 } from "./domain.js";
-
-const db = openDatabase();
+const db = await openDatabase();
 try {
   if (!process.env.DEMO_PASSWORD)
     throw new Error(
       "Set a private DEMO_PASSWORD (12+ characters) before seeding demo accounts. Existing account passwords are preserved.",
     );
-  seedLocations(db);
+  await seedLocations(db);
   const users = {};
   for (const [name, role, department] of [
     ["admin", "admin"],
@@ -22,11 +21,16 @@ try {
     ["facilities", "staff", "facilities"],
     ["dining", "staff", "dining"],
   ]) {
-    const old = db
+    const old = await db
       .prepare("SELECT * FROM users WHERE email=?")
       .get(`${name}@demo.test`);
     users[name] = old
-      ? { id: old.id, role: old.role, department: old.department }
+      ? {
+          id: old.id,
+          role: old.role,
+          department: old.department,
+          schoolId: old.school_id,
+        }
       : await createUser(
           db,
           {
@@ -36,7 +40,9 @@ try {
             role,
             department,
           },
-          { privileged: true },
+          {
+            privileged: true,
+          },
         );
   }
   const rows = [
@@ -93,10 +99,12 @@ try {
     const [locationId, category, rating, description, urgency, status] =
       rows[index];
     if (
-      db.prepare("SELECT id FROM reports WHERE description=?").get(description)
+      await db
+        .prepare("SELECT id FROM reports WHERE description=?")
+        .get(description)
     )
       continue;
-    const result = createReport(
+    const result = await createReport(
       db,
       {
         locationId,
@@ -104,11 +112,10 @@ try {
         rating,
         description,
         anonymous: index % 2 === 0,
-        emailUpdates: true,
       },
       users.student,
     );
-    triageReport(
+    await triageReport(
       db,
       result.report.id,
       {
@@ -121,16 +128,25 @@ try {
       },
       users.admin,
     );
-    patchIssue(db, result.issue.id, { publicVisible: true }, users.admin);
+    await patchIssue(
+      db,
+      result.issue.id,
+      {
+        publicVisible: true,
+      },
+      users.admin,
+    );
     if (category === "facilities")
-      createTicket(
+      await createTicket(
         db,
         result.issue.id,
-        { reason: "Demonstration maintenance request." },
+        {
+          reason: "Demonstration maintenance request.",
+        },
         users.admin,
       );
     if (status !== "open")
-      changeStatus(
+      await changeStatus(
         db,
         result.issue.id,
         {
@@ -140,7 +156,7 @@ try {
         users.admin,
       );
     if (status === "resolved")
-      changeStatus(
+      await changeStatus(
         db,
         result.issue.id,
         {
@@ -150,21 +166,19 @@ try {
         users.admin,
       );
     const createdAt = new Date(Date.now() - index * 86400000).toISOString();
-    db.prepare("UPDATE reports SET created_at=? WHERE id=?").run(
-      createdAt,
-      result.report.id,
-    );
-    db.prepare("UPDATE issues SET created_at=? WHERE id=?").run(
-      createdAt,
-      result.issue.id,
-    );
+    await db
+      .prepare("UPDATE reports SET created_at=? WHERE id=?")
+      .run(createdAt, result.report.id);
+    await db
+      .prepare("UPDATE issues SET created_at=? WHERE id=?")
+      .run(createdAt, result.issue.id);
   }
   console.log(
-    "Demo records prepared. Accounts: admin@demo.test, student@demo.test, facilities@demo.test, dining@demo.test. Passwords were not printed.",
+    "Demo records prepared. Usernames: admin, student, facilities, dining. Passwords were not printed.",
   );
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
 } finally {
-  db.close();
+  await db.close();
 }

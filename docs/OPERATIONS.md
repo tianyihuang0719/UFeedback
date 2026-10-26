@@ -1,59 +1,32 @@
-# 本地运行、演示与数据操作
+# 数据操作
 
-## 日常
+## 本地升级
 
-从根目录运行 `npm run setup` 后 `npm run dev`。端口 5173 是前端，3001 是 API。前端热更新；后端修改后重启，或单独使用 dev:backend watch 模式。
+`npm run setup` 保留旧 SQLite 文件，将数据导入独立的 `backend/data/postgres`。新版本使用异步 PostgreSQL；本地 PGlite 与云端 pg 驱动执行同一套 SQL。迁移 003 增加学校、用户名、恢复码和共享限流表，并对 public 表启用 RLS。后端数据库角色负责服务端 SQL；浏览器没有数据库凭据。
 
-已有数据库会按版本升级，不能通过删除数据库来“解决”迁移。每人本地数据与配置独立，不随 Git 同步。
+旧账号密码保持有效，用户名由原邮箱前缀生成，冲突加数字。映射仅写入忽略的 `backend/data/legacy-accounts.json`。原 SQLite 和图片不删除。导入仅允许空用户/报告目标，全部记录在一个事务中写入；失败会回滚。旧邮件/身份数据仅为迁移保留，不提供在线发送或 NetID 登录。
 
-## 演示
+## 快照和恢复
 
-参考根 README 设置临时 DEMO_PASSWORD，然后 `npm run demo`。示例账号是 admin@demo.test、student@demo.test、facilities@demo.test、dining@demo.test，密码由操作者设置。报告带 Demo 前缀，标签为人工样例，不冒充 AI 结果。
-
-浏览器验收使用独立测试数据库与合成账号，不会把测试凭据提交到 Git。正式数据与演示数据应分开保存。
-
-## 备份
+停止写入或安排维护窗口后：
 
 ```text
 npm run backup
+npm run verify-backup -- backend/data/backups/<snapshot>
+npm --prefix backend run restore -- <absolute-snapshot-path>
 ```
 
-会在 backend/data/backups 下创建新目录，使用 SQLite backup API 取得一致数据库快照，再复制该快照引用的照片，最后写 manifest。不会覆盖已有目录。邮件预览无需作为业务数据备份；数据库本身包含隐私数据，备份应受访问控制。
+快照包含 data.json、私有照片和 SHA-256 manifest。包含密码哈希、会话和私有报告，必须放在本地受限目录，不上传 GitHub。验证校验和后，恢复命令仅写入空数据库；照片不覆盖现有对象，失败会尝试清理本次新上传的照片。跨数据库和对象存储没有分布式事务；若网络在清理时中断，应核对孤立文件。
 
-```text
-npm run verify-backup -- ./data/backups/<snapshot-directory>
-```
+云端备份前配置 DATABASE_URL、STORAGE_PROVIDER=supabase 和服务端存储凭据。恢复前确认目标 DATABASE_URL，使用独立空数据库及空私有 bucket。首次上线若迁移旧数据，应在创建管理员前恢复。已有管理员时先决定保留哪套数据，不要清库绕过保护。
 
-根命令转发到 backend，因此相对路径以 backend 为基准。校验数据库完整性、照片清单和文件大小。
+Supabase Free 不提供本项目所需的自动备份保障；每次重要演示和大改前手动导出一份，在本地保存。迁移只在 setup/prepare:cloud 时运行，不在每次 Vercel 冷启动时执行。
 
-## 恢复
+## 排障
 
-恢复是运维操作，不在运行中的服务里直接覆盖数据库：
-
-1. 先验证快照，并停止 API，确认没有进程继续写数据库。
-2. 为当前完整数据目录保留一份可恢复副本。
-3. 将快照中的 ufeedback.sqlite 与 uploads 放到一个新的数据目录，保持二者对应。
-4. 把 DATABASE_PATH 和 UPLOAD_DIR 指向该新目录，再启动服务。
-5. 验证登录、报告、工单、照片和状态；失败时停机并切回旧目录。
-
-不要只覆盖运行中数据库的主文件而遗漏 WAL。不要在验证成功前删除旧数据目录。备份不会自动创建异地副本，需要部署后配置保存位置。
-
-## 单实例容器
-
-先复制并配置 backend/.env，再从根目录运行：
-
-```text
-docker compose up --build -d
-docker compose exec app node src/cli.js seed
-docker compose exec app node src/cli.js create-user --email admin@example.test --name Admin --role admin
-```
-
-Compose 绑定宿主机 127.0.0.1:3001，供 HTTPS 反向代理使用，持久化卷挂载 /app/data。公网部署前更新 PUBLIC_APP_URL、CORS_ORIGINS、SSO 回调和代理设置。没有外部资源时不代表已经上线。
-
-## 失败与限制
-
-- AI 未配置或失败：报告保留，人工复核可用；不伪造 AI 分类或工单。
-- 已执行工单后的模型确认失败：保留工单和审计，记录确认失败，不自动撤销维修任务。
-- 邮件默认只预览；SMTP 发送必须在明确的测试收件名单内。
-- OIDC 校验或声明不匹配：拒绝登录；本地账号仍可用。
-- SQLite 方案只运行一个 API 实例。多实例/无持久磁盘平台需要重新设计存储与队列。
+- `SETUP_REQUIRED`：核对 Vercel 环境变量、数据库迁移和私有 bucket 配置。
+- 照片 413：每张必须小于 3 MB；最多三张。
+- 429：等待 Retry-After。限流在数据库中共享，重部署不会清空。
+- 登录不了：用户名与原邮箱不同，核对本地迁移映射。新账号使用保存的恢复码；已登录可在 Account 更换恢复码。
+- 学校选错：学校归属不允许随意改动。注册正确学校的新账号；跨学校转移已有记录需要单独设计迁移。
+- Supabase 暂停：到控制台恢复，重新执行健康与核心流程验收。

@@ -7,7 +7,6 @@ import { createApp } from "../src/app.js";
 import { openDatabase, seedLocations } from "../src/db.js";
 import { createSession, createUser, hashToken } from "../src/auth.js";
 import { createReport, trackReport } from "../src/domain.js";
-
 const sample = {
   locationId: "GWP320",
   category: "facilities",
@@ -15,10 +14,9 @@ const sample = {
   description: "The heater is broken and the classroom is very cold.",
   anonymous: true,
 };
-
 async function fixture(t, options = {}) {
-  const db = openDatabase(":memory:");
-  seedLocations(db);
+  const db = await openDatabase(":memory:");
+  await seedLocations(db);
   const actors = {};
   for (const [name, role, department] of [
     ["admin", "admin", undefined],
@@ -35,17 +33,28 @@ async function fixture(t, options = {}) {
         role,
         department,
       },
-      { privileged: true },
+      {
+        privileged: true,
+      },
     );
-    actors[name] = { ...user, token: createSession(db, user.id).token };
+    actors[name] = {
+      ...user,
+      token: (await createSession(db, user.id)).token,
+    };
   }
-  const app = createApp({ db, logger: { error() {} }, ...options });
+  const app = createApp({
+    db,
+    logger: {
+      error() {},
+    },
+    ...options,
+  });
   const server = await new Promise((resolve) => {
     const value = app.listen(0, "127.0.0.1", () => resolve(value));
   });
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
-    db.close();
+    await db.close();
   });
   const base = `http://127.0.0.1:${server.address().port}`;
   async function request(
@@ -69,9 +78,12 @@ async function fixture(t, options = {}) {
       headers: response.headers,
     };
   }
-  return { db, request, actors };
+  return {
+    db,
+    request,
+    actors,
+  };
 }
-
 test("real HTTP workflow: anonymous feedback, review, ticket, acknowledgement and resolution", async (t) => {
   const { request, db } = await fixture(t);
   const submitted = await request("/api/reports", {
@@ -100,7 +112,9 @@ test("real HTTP workflow: anonymous feedback, review, ticket, acknowledgement an
   const ticket = await request(`/api/staff/issues/${issue.id}/tickets`, {
     method: "POST",
     actor: "facilities",
-    body: { reason: "Send a technician to inspect the heater." },
+    body: {
+      reason: "Send a technician to inspect the heater.",
+    },
   });
   assert.equal(ticket.status, 201);
   assert.equal(ticket.body.ticket.urgency, "urgent");
@@ -122,7 +136,10 @@ test("real HTTP workflow: anonymous feedback, review, ticket, acknowledgement an
       await request(`/api/staff/issues/${issue.id}/status`, {
         method: "POST",
         actor: "facilities",
-        body: { status: "resolved", message: "The heater has been repaired." },
+        body: {
+          status: "resolved",
+          message: "The heater has been repaired.",
+        },
       })
     ).status,
     200,
@@ -138,27 +155,29 @@ test("real HTTP workflow: anonymous feedback, review, ticket, acknowledgement an
     ["open", "acknowledged", "resolved"],
   );
   assert.equal(
-    db
-      .prepare("SELECT status FROM tickets WHERE id = ?")
-      .get(ticket.body.ticket.id).status,
+    (
+      await db
+        .prepare("SELECT status FROM tickets WHERE id = ?")
+        .get(ticket.body.ticket.id)
+    ).status,
     "resolved",
   );
 });
-
 test("registration, real password login, expiry and logout revoke sessions", async (t) => {
   const { request, db } = await fixture(t);
   const registered = await request("/api/auth/register", {
     method: "POST",
     body: {
-      email: "New@Example.test",
+      username: "New",
+      schoolId: "uw-tacoma",
       password: "A-new-password-123!",
       displayName: "New student",
     },
   });
   assert.equal(registered.status, 201);
   assert.equal(registered.body.user.role, "student");
-  assert.equal(registered.body.user.email, "new@example.test");
-  const stored = db
+  assert.equal(registered.body.user.username, "new");
+  const stored = await db
     .prepare("SELECT password_hash FROM users WHERE id = ?")
     .get(registered.body.user.id);
   assert.match(stored.password_hash, /^scrypt\$/);
@@ -168,7 +187,7 @@ test("registration, real password login, expiry and logout revoke sessions", asy
       await request("/api/auth/login", {
         method: "POST",
         body: {
-          email: "new@example.test",
+          username: "new",
           password: "incorrect-password",
         },
       })
@@ -178,35 +197,56 @@ test("registration, real password login, expiry and logout revoke sessions", asy
   const loggedIn = await request("/api/auth/login", {
     method: "POST",
     body: {
-      email: "new@example.test",
+      username: "new",
       password: "A-new-password-123!",
     },
   });
   assert.equal(loggedIn.status, 200);
   const token = loggedIn.body.token;
-  assert.equal((await request("/api/auth/me", { actor: token })).status, 200);
   assert.equal(
-    (await request("/api/auth/logout", { method: "POST", actor: token }))
-      .status,
+    (
+      await request("/api/auth/me", {
+        actor: token,
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (
+      await request("/api/auth/logout", {
+        method: "POST",
+        actor: token,
+      })
+    ).status,
     204,
   );
-  assert.equal((await request("/api/auth/me", { actor: token })).status, 401);
-  db.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?").run(
-    "2000-01-01T00:00:00.000Z",
-    hashToken(registered.body.token),
-  );
   assert.equal(
-    (await request("/api/auth/me", { actor: registered.body.token })).status,
+    (
+      await request("/api/auth/me", {
+        actor: token,
+      })
+    ).status,
+    401,
+  );
+  await db
+    .prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
+    .run("2000-01-01T00:00:00.000Z", hashToken(registered.body.token));
+  assert.equal(
+    (
+      await request("/api/auth/me", {
+        actor: registered.body.token,
+      })
+    ).status,
     401,
   );
 });
-
 test("students cannot self-promote and staff are restricted to their department", async (t) => {
   const { request } = await fixture(t);
   const elevated = await request("/api/auth/register", {
     method: "POST",
     body: {
-      email: "hacker@example.test",
+      username: "hacker",
+      schoolId: "uw-tacoma",
       displayName: "Test",
       password: "Some-password-123!",
       role: "admin",
@@ -215,11 +255,18 @@ test("students cannot self-promote and staff are restricted to their department"
   assert.equal(elevated.status, 400);
   assert.equal((await request("/api/staff/issues")).status, 401);
   assert.equal(
-    (await request("/api/staff/issues", { actor: "student" })).status,
+    (
+      await request("/api/staff/issues", {
+        actor: "student",
+      })
+    ).status,
     403,
   );
   const created = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   assert.equal(
     (
@@ -230,11 +277,19 @@ test("students cannot self-promote and staff are restricted to their department"
     403,
   );
   assert.equal(
-    (await request("/api/staff/issues", { actor: "dining" })).body.total,
+    (
+      await request("/api/staff/issues", {
+        actor: "dining",
+      })
+    ).body.total,
     0,
   );
   assert.equal(
-    (await request("/api/staff/issues", { actor: "facilities" })).body.total,
+    (
+      await request("/api/staff/issues", {
+        actor: "facilities",
+      })
+    ).body.total,
     1,
   );
   assert.equal(
@@ -242,13 +297,14 @@ test("students cannot self-promote and staff are restricted to their department"
       await request(`/api/staff/issues/${created.issue.id}`, {
         method: "PATCH",
         actor: "facilities",
-        body: { category: "dining" },
+        body: {
+          category: "dining",
+        },
       })
     ).status,
     403,
   );
 });
-
 test("anonymous identity is hidden from staff and tracking requires ownership or a capability", async (t) => {
   const { request, actors, db } = await fixture(t);
   const result = await request("/api/reports", {
@@ -258,7 +314,9 @@ test("anonymous identity is hidden from staff and tracking requires ownership or
   });
   const { report, issue, trackingToken } = result.body;
   const detail = (
-    await request(`/api/staff/issues/${issue.id}`, { actor: "admin" })
+    await request(`/api/staff/issues/${issue.id}`, {
+      actor: "admin",
+    })
   ).body;
   assert.equal(detail.reports[0].reporter, null);
   assert.equal(Object.hasOwn(detail.reports[0], "userId"), false);
@@ -269,28 +327,46 @@ test("anonymous identity is hidden from staff and tracking requires ownership or
   assert.equal(JSON.stringify(detail).includes(actors.student.id), false);
   assert.equal((await request(`/api/reports/${report.id}`)).status, 404);
   assert.equal(
-    (await request(`/api/reports/${report.id}`, { actor: "dining" })).status,
+    (
+      await request(`/api/reports/${report.id}`, {
+        actor: "dining",
+      })
+    ).status,
     404,
   );
   assert.equal(
-    (await request(`/api/reports/${report.id}`, { actor: "student" })).status,
+    (
+      await request(`/api/reports/${report.id}`, {
+        actor: "student",
+      })
+    ).status,
     200,
   );
   assert.equal(
-    (await request(`/api/reports/${report.id}`, { tracking: trackingToken }))
-      .status,
+    (
+      await request(`/api/reports/${report.id}`, {
+        tracking: trackingToken,
+      })
+    ).status,
     200,
   );
   assert.equal(
-    (await request(`/api/reports/${report.id}`, { tracking: "x".repeat(43) }))
-      .status,
+    (
+      await request(`/api/reports/${report.id}`, {
+        tracking: "x".repeat(43),
+      })
+    ).status,
     404,
   );
   assert.equal(
-    (await request("/api/my/reports", { actor: "student" })).body.total,
+    (
+      await request("/api/my/reports", {
+        actor: "student",
+      })
+    ).body.total,
     1,
   );
-  const stored = db
+  const stored = await db
     .prepare("SELECT tracking_hash FROM reports WHERE id = ?")
     .get(report.id);
   assert.notEqual(stored.tracking_hash, trackingToken);
@@ -299,23 +375,30 @@ test("anonymous identity is hidden from staff and tracking requires ownership or
     (
       await request("/api/reports", {
         method: "POST",
-        body: { ...sample, anonymous: false },
+        body: {
+          ...sample,
+          anonymous: false,
+        },
       })
     ).status,
     401,
   );
 });
-
 test("ticket creation is idempotent and cancellation preserves history", async (t) => {
   const { request, db } = await fixture(t);
   const { issue } = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   const create = () =>
     request(`/api/staff/issues/${issue.id}/tickets`, {
       method: "POST",
       actor: "facilities",
-      body: { reason: "Inspect heater." },
+      body: {
+        reason: "Inspect heater.",
+      },
     });
   const results = await Promise.all([create(), create()]);
   assert.deepEqual(results.map((r) => r.status).sort(), [200, 201]);
@@ -326,7 +409,9 @@ test("ticket creation is idempotent and cancellation preserves history", async (
       await request(`/api/staff/tickets/${ticketId}/cancel`, {
         method: "POST",
         actor: "dining",
-        body: { reason: "Wrong department." },
+        body: {
+          reason: "Wrong department.",
+        },
       })
     ).status,
     403,
@@ -334,57 +419,73 @@ test("ticket creation is idempotent and cancellation preserves history", async (
   const cancelled = await request(`/api/staff/tickets/${ticketId}/cancel`, {
     method: "POST",
     actor: "facilities",
-    body: { reason: "Created by mistake." },
+    body: {
+      reason: "Created by mistake.",
+    },
   });
   assert.equal(cancelled.body.status, "cancelled");
   const recreated = await create();
   assert.equal(recreated.status, 201);
   assert.notEqual(recreated.body.ticket.id, ticketId);
   assert.equal(
-    db
-      .prepare("SELECT COUNT(*) AS n FROM tickets WHERE issue_id = ?")
-      .get(issue.id).n,
+    (
+      await db
+        .prepare("SELECT COUNT(*) AS n FROM tickets WHERE issue_id = ?")
+        .get(issue.id)
+    ).n,
     2,
   );
   assert.equal(
-    db
-      .prepare(
-        "SELECT COUNT(*) AS n FROM status_history WHERE event = 'ticket_cancelled'",
-      )
-      .get().n,
+    (
+      await db
+        .prepare(
+          "SELECT COUNT(*) AS n FROM status_history WHERE event = 'ticket_cancelled'",
+        )
+        .get()
+    ).n,
     1,
   );
 });
-
 test("status transitions are validated, ticket status follows reopen, cancelled tickets stay cancelled", async (t) => {
   const { request, db } = await fixture(t);
   const { issue } = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   const status = (value) =>
     request(`/api/staff/issues/${issue.id}/status`, {
       method: "POST",
       actor: "facilities",
-      body: { status: value },
+      body: {
+        status: value,
+      },
     });
   assert.equal((await status("resolved")).status, 409);
   const first = (
     await request(`/api/staff/issues/${issue.id}/tickets`, {
       method: "POST",
       actor: "facilities",
-      body: { reason: "Inspect heater." },
+      body: {
+        reason: "Inspect heater.",
+      },
     })
   ).body.ticket;
   await request(`/api/staff/tickets/${first.id}/cancel`, {
     method: "POST",
     actor: "facilities",
-    body: { reason: "Undo." },
+    body: {
+      reason: "Undo.",
+    },
   });
   const second = (
     await request(`/api/staff/issues/${issue.id}/tickets`, {
       method: "POST",
       actor: "facilities",
-      body: { reason: "Recreate." },
+      body: {
+        reason: "Recreate.",
+      },
     })
   ).body.ticket;
   await status("acknowledged");
@@ -394,48 +495,87 @@ test("status transitions are validated, ticket status follows reopen, cancelled 
       await request(`/api/staff/issues/${issue.id}/tickets`, {
         method: "POST",
         actor: "facilities",
-        body: { reason: "Duplicate." },
+        body: {
+          reason: "Duplicate.",
+        },
       })
     ).status,
     409,
   );
   await status("open");
   assert.equal(
-    db.prepare("SELECT status FROM tickets WHERE id = ?").get(first.id).status,
+    (await db.prepare("SELECT status FROM tickets WHERE id = ?").get(first.id))
+      .status,
     "cancelled",
   );
   assert.equal(
-    db.prepare("SELECT status FROM tickets WHERE id = ?").get(second.id).status,
+    (await db.prepare("SELECT status FROM tickets WHERE id = ?").get(second.id))
+      .status,
     "open",
   );
 });
-
 test("input validation, malformed JSON and parameterized storage", async (t) => {
   const { request, db } = await fixture(t);
   for (const bad of [
-    { ...sample, rating: "2" },
-    { ...sample, rating: 0 },
-    { ...sample, rating: 6 },
-    { ...sample, anonymous: "false" },
-    { ...sample, category: "invalid" },
-    { ...sample, locationId: "x' OR 1=1 --" },
-    { ...sample, role: "admin" },
-    { ...sample, description: "x" },
+    {
+      ...sample,
+      rating: "2",
+    },
+    {
+      ...sample,
+      rating: 0,
+    },
+    {
+      ...sample,
+      rating: 6,
+    },
+    {
+      ...sample,
+      anonymous: "false",
+    },
+    {
+      ...sample,
+      category: "invalid",
+    },
+    {
+      ...sample,
+      locationId: "x' OR 1=1 --",
+    },
+    {
+      ...sample,
+      role: "admin",
+    },
+    {
+      ...sample,
+      description: "x",
+    },
   ])
     assert.equal(
-      (await request("/api/reports", { method: "POST", body: bad })).status,
+      (
+        await request("/api/reports", {
+          method: "POST",
+          body: bad,
+        })
+      ).status,
       400,
     );
   assert.equal(
-    (await request("/api/reports", { method: "POST", raw: '{"bad":' })).body
-      .error.code,
+    (
+      await request("/api/reports", {
+        method: "POST",
+        raw: '{"bad":',
+      })
+    ).body.error.code,
     "INVALID_JSON",
   );
   assert.equal(
     (
       await request("/api/reports", {
         method: "POST",
-        body: { ...sample, description: "x".repeat(40000) },
+        body: {
+          ...sample,
+          description: "x".repeat(40000),
+        },
       })
     ).status,
     413,
@@ -443,55 +583,78 @@ test("input validation, malformed JSON and parameterized storage", async (t) => 
   const description = "The heater won't start. '); DROP TABLE users; --";
   const created = await request("/api/reports", {
     method: "POST",
-    body: { ...sample, description },
+    body: {
+      ...sample,
+      description,
+    },
   });
   assert.equal(created.status, 201);
   assert.equal(created.body.report.description, description);
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM users").get().n, 4);
   assert.equal(
-    (await request("/api/staff/issues?limit=0", { actor: "admin" })).status,
+    (await db.prepare("SELECT COUNT(*) AS n FROM users").get()).n,
+    4,
+  );
+  assert.equal(
+    (
+      await request("/api/staff/issues?limit=0", {
+        actor: "admin",
+      })
+    ).status,
     400,
   );
   assert.equal(
-    (await request("/api/staff/issues?offset=-1", { actor: "admin" })).status,
+    (
+      await request("/api/staff/issues?offset=-1", {
+        actor: "admin",
+      })
+    ).status,
     400,
   );
 });
-
-test("SQLite persists reports, accounts and sessions across database reopen", async (t) => {
+test("PostgreSQL persists reports, accounts and sessions across database reopen", async (t) => {
   const directory = mkdtempSync(join(tmpdir(), "ufeedback-db-"));
   t.after(() => {
     assert.ok(resolve(directory).startsWith(resolve(tmpdir()) + sep));
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(directory, {
+      recursive: true,
+      force: true,
+    });
   });
-  const path = join(directory, "persistent.sqlite");
-  let db = openDatabase(path);
-  seedLocations(db);
+  const path = join(directory, "postgres");
+  let db = await openDatabase(path);
+  await seedLocations(db);
   const user = await createUser(db, {
-    email: "persist@example.test",
+    username: "persist",
+    schoolId: "uw-tacoma",
     password: "Persistent-password!",
     displayName: "Persist",
   });
-  const token = createSession(db, user.id).token;
-  const submitted = createReport(db, sample, user);
-  db.close();
-  db = openDatabase(path);
+  const token = (await createSession(db, user.id)).token;
+  const submitted = await createReport(db, sample, user);
+  await db.close();
+  db = await openDatabase(path);
   assert.equal(
-    db.prepare("SELECT email FROM users WHERE id = ?").get(user.id).email,
-    "persist@example.test",
+    (await db.prepare("SELECT username FROM users WHERE id = ?").get(user.id))
+      .username,
+    "persist",
   );
   assert.equal(
-    db
-      .prepare("SELECT user_id FROM sessions WHERE token_hash = ?")
-      .get(hashToken(token)).user_id,
+    (
+      await db
+        .prepare("SELECT user_id FROM sessions WHERE token_hash = ?")
+        .get(hashToken(token))
+    ).user_id,
     user.id,
   );
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM locations").get().n, 3);
   assert.equal(
-    db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get().n,
-    2,
+    (await db.prepare("SELECT COUNT(*) AS n FROM locations").get()).n,
+    4,
   );
-  const tracked = trackReport(
+  assert.equal(
+    (await db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).n,
+    4,
+  );
+  const tracked = await trackReport(
     db,
     submitted.report.id,
     null,
@@ -499,48 +662,59 @@ test("SQLite persists reports, accounts and sessions across database reopen", as
   );
   assert.equal(tracked.report.description, sample.description);
   assert.equal(tracked.issue.status, "open");
-  db.close();
+  await db.close();
 });
-
 test("statistics use actual stored ratings, a half-open UTC range and department scope", async (t) => {
   const { request, db } = await fixture(t);
   const first = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   const second = (
     await request("/api/reports", {
       method: "POST",
-      body: { ...sample, rating: 4 },
+      body: {
+        ...sample,
+        rating: 4,
+      },
     })
   ).body;
   const third = (
     await request("/api/reports", {
       method: "POST",
-      body: { ...sample, category: "dining", rating: 5 },
+      body: {
+        ...sample,
+        category: "dining",
+        rating: 5,
+      },
     })
   ).body;
-  db.prepare("UPDATE reports SET created_at = ? WHERE id = ?").run(
-    "2026-10-20T00:00:00.000Z",
-    first.report.id,
-  );
-  db.prepare("UPDATE reports SET created_at = ? WHERE id = ?").run(
-    "2026-10-21T12:00:00.000Z",
-    second.report.id,
-  );
-  db.prepare("UPDATE reports SET created_at = ? WHERE id = ?").run(
-    "2026-10-22T00:00:00.000Z",
-    third.report.id,
-  );
+  await db
+    .prepare("UPDATE reports SET created_at = ? WHERE id = ?")
+    .run("2026-10-20T00:00:00.000Z", first.report.id);
+  await db
+    .prepare("UPDATE reports SET created_at = ? WHERE id = ?")
+    .run("2026-10-21T12:00:00.000Z", second.report.id);
+  await db
+    .prepare("UPDATE reports SET created_at = ? WHERE id = ?")
+    .run("2026-10-22T00:00:00.000Z", third.report.id);
   const range = "?start=2026-10-20&end=2026-10-22";
-  const stats = await request(`/api/staff/stats${range}`, { actor: "admin" });
+  const stats = await request(`/api/staff/stats${range}`, {
+    actor: "admin",
+  });
   assert.equal(stats.status, 200);
   assert.equal(stats.body.reportCount, 2);
   assert.equal(stats.body.issueCount, 2);
   assert.equal(stats.body.averageRating, 3);
   assert.equal(stats.body.topIssues.length, 2);
   assert.equal(
-    (await request(`/api/staff/stats${range}`, { actor: "dining" })).body
-      .reportCount,
+    (
+      await request(`/api/staff/stats${range}`, {
+        actor: "dining",
+      })
+    ).body.reportCount,
     0,
   );
   assert.equal(
@@ -558,19 +732,27 @@ test("statistics use actual stored ratings, a half-open UTC range and department
     "?start=2020-01-01&end=2026-01-01",
   ]) {
     assert.equal(
-      (await request(`/api/staff/stats${invalid}`, { actor: "admin" })).status,
+      (
+        await request(`/api/staff/stats${invalid}`, {
+          actor: "admin",
+        })
+      ).status,
       400,
     );
   }
 });
-
 test("summaries retain a stats snapshot, start as staff drafts and require scoped publication", async (t) => {
   const { request } = await fixture(t);
-  await request("/api/reports", { method: "POST", body: sample });
+  await request("/api/reports", {
+    method: "POST",
+    body: sample,
+  });
   const created = await request("/api/staff/summaries", {
     method: "POST",
     actor: "facilities",
-    body: { content: "One heating issue needs attention." },
+    body: {
+      content: "One heating issue needs attention.",
+    },
   });
   assert.equal(created.status, 201);
   assert.equal(created.body.status, "draft");
@@ -591,24 +773,37 @@ test("summaries retain a stats snapshot, start as staff drafts and require scope
     actor: "facilities",
   });
   assert.equal(published.body.status, "published");
-  await request("/api/reports", { method: "POST", body: sample });
+  await request("/api/reports", {
+    method: "POST",
+    body: sample,
+  });
   const summaries = await request("/api/staff/summaries", {
     actor: "facilities",
   });
   assert.equal(summaries.body.items[0].stats.reportCount, 1);
   assert.equal(
-    (await request("/api/staff/summaries", { actor: "dining" })).body.total,
+    (
+      await request("/api/staff/summaries", {
+        actor: "dining",
+      })
+    ).body.total,
     0,
   );
 });
-
 test("auth rate limiting cannot be bypassed by spoofing X-Forwarded-For", async (t) => {
-  const { request } = await fixture(t, { authLimit: 2 });
+  const { request } = await fixture(t, {
+    authLimit: 2,
+  });
   const attempt = (n) =>
     request("/api/auth/login", {
       method: "POST",
-      headers: { "X-Forwarded-For": `192.0.2.${n}` },
-      body: { email: "nobody@example.test", password: "wrong-password" },
+      headers: {
+        "X-Forwarded-For": `192.0.2.${n}`,
+      },
+      body: {
+        username: "nobody",
+        password: "wrong-password",
+      },
     });
   assert.equal((await attempt(1)).status, 401);
   assert.equal((await attempt(2)).status, 401);
@@ -616,18 +811,24 @@ test("auth rate limiting cannot be bypassed by spoofing X-Forwarded-For", async 
   assert.equal(limited.status, 429);
   assert.ok(Number(limited.headers.get("retry-after")) > 0);
 });
-
 test("unapproved browser origins cannot create data", async (t) => {
   const { request, db } = await fixture(t);
   const denied = await request("/api/reports", {
     method: "POST",
-    headers: { Origin: "https://unapproved.example" },
+    headers: {
+      Origin: "https://unapproved.example",
+    },
     body: sample,
   });
   assert.equal(denied.status, 403);
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM reports").get().n, 0);
+  assert.equal(
+    (await db.prepare("SELECT COUNT(*) AS n FROM reports").get()).n,
+    0,
+  );
   const allowed = await request("/api/locations", {
-    headers: { Origin: "http://localhost:5173" },
+    headers: {
+      Origin: "http://localhost:5173",
+    },
   });
   assert.equal(
     allowed.headers.get("access-control-allow-origin"),
@@ -635,7 +836,9 @@ test("unapproved browser origins cannot create data", async (t) => {
   );
   assert.equal(allowed.headers.get("cache-control"), "no-store");
   const loopback = await request("/api/locations", {
-    headers: { Origin: "http://127.0.0.1:5173" },
+    headers: {
+      Origin: "http://127.0.0.1:5173",
+    },
   });
   assert.equal(loopback.status, 200);
   assert.equal(
@@ -643,18 +846,22 @@ test("unapproved browser origins cannot create data", async (t) => {
     "http://127.0.0.1:5173",
   );
 });
-
 test("admin transfers clear incompatible assignments and immediately change department access", async (t) => {
   const { request, actors } = await fixture(t);
   const { issue } = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   assert.equal(
     (
       await request(`/api/staff/issues/${issue.id}`, {
         method: "PATCH",
         actor: "facilities",
-        body: { assigneeId: actors.dining.id },
+        body: {
+          assigneeId: actors.dining.id,
+        },
       })
     ).status,
     400,
@@ -664,7 +871,9 @@ test("admin transfers clear incompatible assignments and immediately change depa
       await request(`/api/staff/issues/${issue.id}`, {
         method: "PATCH",
         actor: "facilities",
-        body: { assigneeId: actors.facilities.id },
+        body: {
+          assigneeId: actors.facilities.id,
+        },
       })
     ).status,
     200,
@@ -672,18 +881,26 @@ test("admin transfers clear incompatible assignments and immediately change depa
   const transferred = await request(`/api/staff/issues/${issue.id}`, {
     method: "PATCH",
     actor: "admin",
-    body: { category: "dining" },
+    body: {
+      category: "dining",
+    },
   });
   assert.equal(transferred.status, 200);
   assert.equal(transferred.body.assigneeId, null);
   assert.equal(
-    (await request(`/api/staff/issues/${issue.id}`, { actor: "facilities" }))
-      .status,
+    (
+      await request(`/api/staff/issues/${issue.id}`, {
+        actor: "facilities",
+      })
+    ).status,
     403,
   );
   assert.equal(
-    (await request(`/api/staff/issues/${issue.id}`, { actor: "dining" }))
-      .status,
+    (
+      await request(`/api/staff/issues/${issue.id}`, {
+        actor: "dining",
+      })
+    ).status,
     200,
   );
   assert.equal(
@@ -691,7 +908,9 @@ test("admin transfers clear incompatible assignments and immediately change depa
       await request(`/api/staff/issues/${issue.id}/tickets`, {
         method: "POST",
         actor: "dining",
-        body: { reason: "Not maintenance." },
+        body: {
+          reason: "Not maintenance.",
+        },
       })
     ).status,
     409,

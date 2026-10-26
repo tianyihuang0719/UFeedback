@@ -4,12 +4,8 @@ import { Icon, Protected, labels } from "./ui.jsx";
 import { ReportPage, TrackPage, MyReportsPage } from "./pages/Student.jsx";
 import { InboxPage, IssuePage } from "./pages/Staff.jsx";
 import { InsightsPage } from "./pages/Insights.jsx";
-import {
-  LoginPage,
-  OIDCCallbackPage,
-  LocationsPage,
-  NotificationsPage,
-} from "./pages/Other.jsx";
+import { LocationsPage } from "./pages/Other.jsx";
+import { LoginPage, AccountPage } from "./pages/Auth.jsx";
 import "./App.css";
 
 function Workspace() {
@@ -23,10 +19,10 @@ function Workspace() {
       ? [
           ["/staff", "inbox", "Triage inbox"],
           ["/insights", "chart", "Insights"],
-          ["/notifications", "bell", "Notifications"],
         ]
       : []),
     ["/locations", "pin", "Location QR codes"],
+    ...(user ? [["/account", "shield", "Account"]] : []),
   ];
   const title = route.path.startsWith("/staff")
     ? "Staff workspace"
@@ -41,8 +37,7 @@ function Workspace() {
   }, [route.path, title]);
   let page;
   if (route.path === "/login") page = <LoginPage />;
-  else if (route.path === "/auth/callback")
-    page = <OIDCCallbackPage route={route} />;
+  else if (route.path === "/account") page = <AccountPage />;
   else if (route.path === "/my") page = <MyReportsPage />;
   else if (route.path.startsWith("/track/"))
     page = (
@@ -64,12 +59,6 @@ function Workspace() {
     page = (
       <Protected>
         <InsightsPage />
-      </Protected>
-    );
-  else if (route.path === "/notifications")
-    page = (
-      <Protected>
-        <NotificationsPage />
       </Protected>
     );
   else if (route.path === "/locations") page = <LocationsPage />;

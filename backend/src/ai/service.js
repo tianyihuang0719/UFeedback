@@ -9,21 +9,20 @@ import { transaction } from "../db.js";
 import { AppError } from "../errors.js";
 import { getFeedbackStats } from "../stats.js";
 
-const system = { id: null, role: "admin" };
 const timestamp = () => new Date().toISOString();
 export function createAIService(
   db,
   { provider = createAIProvider(), dailyLimit = 50 } = {},
 ) {
   const running = new Set();
-  const status = (id) =>
-    db
+  const status = async (id) =>
+    (await db
       .prepare(
-        "SELECT status,attempts,error_code AS errorCode,updated_at AS updatedAt FROM ai_jobs WHERE report_id=?",
+        'SELECT status,attempts,error_code AS "errorCode",updated_at AS "updatedAt" FROM ai_jobs WHERE report_id=?',
       )
-      .get(id) || null;
-  const write = (id, state, code = null, result = null) =>
-    db
+      .get(id)) || null;
+  const write = async (id, state, code = null, result = null) =>
+    await db
       .prepare(
         `INSERT INTO ai_jobs(report_id,status,attempts,error_code,result_json,updated_at) VALUES (?,?,0,?,?,?)
     ON CONFLICT(report_id) DO UPDATE SET status=excluded.status,error_code=excluded.error_code,result_json=excluded.result_json,updated_at=excluded.updated_at`,
@@ -35,28 +34,32 @@ export function createAIService(
         result ? JSON.stringify(result) : null,
         timestamp(),
       );
-  function reserveBudget(task) {
-    const used = db
-      .prepare("SELECT COUNT(*) AS n FROM ai_usage WHERE created_at>=?")
-      .get(timestamp().slice(0, 10)).n;
+  async function reserveBudget(task) {
+    const used = (
+      await db
+        .prepare("SELECT COUNT(*) AS n FROM ai_usage WHERE created_at>=?")
+        .get(timestamp().slice(0, 10))
+    ).n;
     if (used >= dailyLimit)
       throw new AppError(
         429,
         "AI_BUDGET_LIMIT",
         "The configured daily AI task limit has been reached.",
       );
-    db.prepare("INSERT INTO ai_usage(id,task,created_at) VALUES (?,?,?)").run(
-      randomUUID(),
-      task,
-      timestamp(),
-    );
+    await db
+      .prepare("INSERT INTO ai_usage(id,task,created_at) VALUES (?,?,?)")
+      .run(randomUUID(), task, timestamp());
   }
-  async function run(id, actor = system) {
-    const report = db.prepare("SELECT * FROM reports WHERE id=?").get(id);
+  async function run(id, actor = null) {
+    const report = await db.prepare("SELECT * FROM reports WHERE id=?").get(id);
     if (!report) throw new AppError(404, "NOT_FOUND", "Report not found.");
-    const issue = authorizeIssue(db, report.issue_id, actor);
+    const location = await db
+      .prepare("SELECT school_id FROM locations WHERE id=?")
+      .get(report.location_id);
+    const system = { id: null, role: "admin", schoolId: location.school_id };
+    const issue = await authorizeIssue(db, report.issue_id, actor || system);
     if (!provider.enabled) {
-      write(id, "disabled", "AI_NOT_CONFIGURED");
+      await write(id, "disabled", "AI_NOT_CONFIGURED");
       throw new AppError(
         503,
         "AI_NOT_CONFIGURED",
@@ -78,12 +81,12 @@ export function createAIService(
         "MANUAL_REVIEW_PROTECTED",
         "Staff-reviewed routing will not be overwritten by AI.",
       );
-    reserveBudget("triage");
-    running.add(id);
-    write(id, "running");
-    db.prepare("UPDATE ai_jobs SET attempts=attempts+1 WHERE report_id=?").run(
-      id,
-    );
+    await reserveBudget("triage");
+    await running.add(id);
+    await write(id, "running");
+    await db
+      .prepare("UPDATE ai_jobs SET attempts=attempts+1 WHERE report_id=?")
+      .run(id);
     const context = {
       description: report.description,
       category: report.category,
@@ -107,11 +110,11 @@ export function createAIService(
         );
       if (eligible && !selection) decision.needsReview = true;
       let ticket = null;
-      transaction(db, () => {
-        const fresh = db
+      await transaction(db, async () => {
+        const fresh = await db
           .prepare("SELECT triage_json,issue_id FROM reports WHERE id=?")
           .get(id);
-        const current = authorizeIssue(db, fresh.issue_id, system);
+        const current = await authorizeIssue(db, fresh.issue_id, system);
         if (
           fresh.triage_json !== report.triage_json ||
           fresh.issue_id !== report.issue_id ||
@@ -125,25 +128,37 @@ export function createAIService(
             "AI_STALE_CONTEXT",
             "Staff changed this issue while AI was processing.",
           );
-        const count = db
-          .prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=?")
-          .get(current.id).n;
+        const count = (
+          await db
+            .prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=?")
+            .get(current.id)
+        ).n;
         if (count === 1)
-          triageReport(db, id, decision, system, { source: "ai" });
+          await triageReport(db, id, decision, system, {
+            source: "ai",
+          });
         else {
           const needsReview =
             decision.needsReview || decision.category !== current.category;
-          db.prepare(
-            "UPDATE reports SET triage_status=?,triage_json=? WHERE id=?",
-          ).run(
-            needsReview ? "needs_review" : "reviewed",
-            JSON.stringify({ ...decision, needsReview, source: "ai" }),
-            id,
-          );
+          await db
+            .prepare(
+              "UPDATE reports SET triage_status=?,triage_json=? WHERE id=?",
+            )
+            .run(
+              needsReview ? "needs_review" : "reviewed",
+              JSON.stringify({
+                ...decision,
+                needsReview,
+                source: "ai",
+              }),
+              id,
+            );
           if (eligible && current.category === "facilities")
-            db.prepare(
-              "UPDATE issues SET urgency='urgent',updated_at=? WHERE id=?",
-            ).run(timestamp(), current.id);
+            await db
+              .prepare(
+                "UPDATE issues SET urgency='urgent',updated_at=? WHERE id=?",
+              )
+              .run(timestamp(), current.id);
           if (decision.category !== current.category && selection)
             throw new AppError(
               409,
@@ -152,14 +167,18 @@ export function createAIService(
             );
         }
         if (selection)
-          ticket = createTicket(
+          ticket = await createTicket(
             db,
             current.id,
-            { reason: selection.reason },
+            {
+              reason: selection.reason,
+            },
             system,
-            { source: "ai" },
+            {
+              source: "ai",
+            },
           );
-        write(id, "succeeded", null, {
+        await write(id, "succeeded", null, {
           decision,
           ticket: ticket?.ticket || null,
         });
@@ -174,13 +193,16 @@ export function createAIService(
         }
       }
       if (warning)
-        db.prepare("UPDATE ai_jobs SET error_code=? WHERE report_id=?").run(
-          warning,
-          id,
-        );
-      return { job: status(id), decision, ticket: ticket?.ticket || null };
+        await db
+          .prepare("UPDATE ai_jobs SET error_code=? WHERE report_id=?")
+          .run(warning, id);
+      return {
+        job: await status(id),
+        decision,
+        ticket: ticket?.ticket || null,
+      };
     } catch (error) {
-      if (!committed) write(id, "failed", error.code || "AI_FAILED");
+      if (!committed) await write(id, "failed", error.code || "AI_FAILED");
       throw error;
     } finally {
       running.delete(id);
@@ -190,8 +212,8 @@ export function createAIService(
     enabled: provider.enabled,
     status,
     run,
-    enqueue(id) {
-      write(
+    async enqueue(id) {
+      await write(
         id,
         provider.enabled ? "queued" : "disabled",
         provider.enabled ? null : "AI_NOT_CONFIGURED",
@@ -199,7 +221,7 @@ export function createAIService(
     },
     async drain() {
       if (!provider.enabled) return;
-      const rows = db
+      const rows = await db
         .prepare(
           "SELECT report_id FROM ai_jobs WHERE status='queued' ORDER BY updated_at LIMIT 5",
         )
@@ -210,10 +232,12 @@ export function createAIService(
         } catch {}
       }
     },
-    recover() {
-      db.prepare(
-        "UPDATE ai_jobs SET status='queued',error_code='RESTARTED' WHERE status='running'",
-      ).run();
+    async recover() {
+      await db
+        .prepare(
+          "UPDATE ai_jobs SET status='queued',error_code='RESTARTED' WHERE status='running'",
+        )
+        .run();
     },
     async summary(actor, query) {
       if (!provider.enabled)
@@ -222,35 +246,45 @@ export function createAIService(
           "AI_NOT_CONFIGURED",
           "AI is not configured. Create a manual summary draft instead.",
         );
-      const stats = getFeedbackStats(db, actor, query);
+      const stats = await getFeedbackStats(db, actor, query);
       if (!stats.reportCount)
         throw new AppError(
           409,
           "NO_DATA",
           "There are no reports in this date range.",
         );
-      reserveBudget("summary");
+      await reserveBudget("summary");
       const evidence = validateSummary(await provider.summarize(stats), stats);
       const id = randomUUID();
       const content = [
         evidence.headline,
         ...evidence.points.map((point) => `• ${point.text}`),
       ].join("\n\n");
-      db.prepare(
-        `INSERT INTO weekly_summaries(id,start_at,end_at,category,content,stats_json,source,created_by,created_at,evidence_json)
-        VALUES (?,?,?,?,?,?,'ai',?,?,?)`,
-      ).run(
+      await db
+        .prepare(
+          `INSERT INTO weekly_summaries(id,start_at,end_at,category,content,stats_json,source,created_by,created_at,evidence_json,school_id)
+        VALUES (?,?,?,?,?,?,'ai',?,?,?,?)`,
+        )
+        .run(
+          id,
+          stats.start,
+          stats.end,
+          stats.category,
+          content,
+          JSON.stringify(stats),
+          actor.id,
+          timestamp(),
+          JSON.stringify(evidence),
+          actor.schoolId,
+        );
+      return {
         id,
-        stats.start,
-        stats.end,
-        stats.category,
+        status: "draft",
+        source: "ai",
         content,
-        JSON.stringify(stats),
-        actor.id,
-        timestamp(),
-        JSON.stringify(evidence),
-      );
-      return { id, status: "draft", source: "ai", content, stats, evidence };
+        stats,
+        evidence,
+      };
     },
   };
 }

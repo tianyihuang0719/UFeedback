@@ -1,0 +1,54 @@
+# 零费用部署
+
+目标：Vercel Hobby 托管前端与 API，Supabase Free 提供 PostgreSQL 与私有图片存储。使用平台免费域名。不启用 Pro、付费试用、自定义域名购买或 AI 服务。
+
+## 需要的账号
+
+- 现有 GitHub：私有个人仓库 `tianyihuang0719/UFeedback`。
+- Vercel：个人 Hobby 项目，由仓库所有者负责部署；队友通过 GitHub PR 协作。
+- Supabase：Free organization 下的新项目。无需启用 Supabase Auth，登录由本项目实现。
+
+账号已登录不等于项目已创建。已选项目名 `ufeedback`，初始管理员用户名 `tiany`，学校为 University of Washington Tacoma 和明确标注的 Demo University。数据库密码由项目所有者保存；不要发到 GitHub 或写入 VITE_*。
+
+## 顺序
+
+1. 在 Supabase Free 创建专用项目，保存数据库密码。推荐数据库与 Vercel 函数使用相近的美国区域。
+2. 从 Connect 复制 **Transaction pooler** PostgreSQL URL（通常端口 6543），启用 TLS 验证。不要把 Session pooler、数据库密码、service_role key 放到前端。
+3. 在本地私有环境配置下表中的 Supabase 项，然后运行 `npm --prefix backend run prepare:cloud`。该命令执行版本迁移和种子地点，创建或验证私有 `feedback-photos` bucket。已有 public bucket 会拒绝继续。
+4. 如需迁移旧数据，先按照 OPERATIONS.md 备份、验证，再恢复到空的目标数据库；不要同时创建新用户后再导入旧库。
+5. 创建初始管理员：`npm --prefix backend run create-user -- --username <name> --school uw-tacoma --name <display-name> --role admin`。通过本地私密提示输入密码。保持 DATABASE_URL 指向预期目标。
+6. 在 Vercel 导入个人 GitHub 私有仓库，Root Directory 选择仓库根目录。配置已写在 vercel.json。Node.js 24.x。使用正式的 main 或明确选定的已审核分支。
+7. 添加服务端环境变量，绑定生产域名后重新部署。只为 Production 配置真实数据库凭据；不要让每个 PR Preview 默认使用生产数据。
+8. 验证下述流程，再记录实际网址与部署版本。
+
+| 服务端变量 | 内容 |
+| --- | --- |
+| `DATABASE_URL` | Supabase transaction pooler URL，包含数据库密码和 `sslmode=verify-full` |
+| `STORAGE_PROVIDER` | `supabase` |
+| `SUPABASE_URL` | 项目 HTTPS URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | 仅后端使用的 service_role key |
+| `SUPABASE_STORAGE_BUCKET` | `feedback-photos` |
+| `PUBLIC_APP_URL` | 最终 HTTPS 站点 origin，无结尾斜杠 |
+| `AI_ENABLED` | `0`；Vercel 入口还会强制禁用 AI |
+
+不需要 VITE_API_BASE_URL：线上 API 同源。不要使用 Vercel Marketplace 的付费数据库集成，也不要启用 Cron、SMTP 或常驻 worker。当前人工审核和统计均正常工作；AI 接入是后续独立事项。
+
+云端准备命令只接受空的专用数据库或带有 UFeedback 身份标记的数据库，遇到其他应用的表会停止。迁移 004 创建项目标记，线上入口也会核对该标记，避免误连其他项目。
+
+## 上线验收
+
+- `/health` 返回 ok；首页、静态资源、学校列表和 QR 可访问。
+- 注册、用户名登录、恢复码一次性重置、注销和过期会话符合预期。
+- 两所学校各建测试账号，确认报告、照片、工单、人员、统计和周报不越权。
+- 匿名报告能用追踪码恢复；没有追踪码/授权账号不能读取。
+- 上传小于 3 MB 的图片，确认重编码、私有授权下载、每报告最多三张。
+- 工作人员审核、创建工单、更新状态，学生可看到更新。
+- 重新部署后账号、报告和照片仍在；备份可恢复到独立空目标。
+- 非授权 Supabase public Data API 和 public Storage URL 无法读取数据。
+- Vercel 与 Supabase 控制台仍显示免费套餐，没有付费增购。
+
+## 免费限制
+
+免费不是无限使用或永久可用承诺。Supabase Free 当前包含 500 MB 数据库、1 GB 文件空间等限额，闲置项目可能暂停；超限时停止上传/使用并清理或导出数据，不升级付费。Vercel Hobby 用于非商业课程展示；GitHub Actions 私有仓库也有免费用量，避免无意义重复构建。演示前检查服务已唤醒。
+
+依据：[Vercel Hobby](https://vercel.com/docs/plans/hobby)、[函数限制](https://vercel.com/docs/functions/limitations)、[Supabase Free](https://supabase.com/pricing)、[成本控制](https://supabase.com/docs/guides/platform/cost-control)、[PostgreSQL 连接](https://supabase.com/docs/guides/database/connecting-to-postgres)。套餐以实际控制台为准；没有授权任何收费。

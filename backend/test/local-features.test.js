@@ -23,16 +23,24 @@ import {
   triageReport,
 } from "../src/domain.js";
 import { mergeIssues, createPhotoStore } from "../src/resources.js";
-import { createMailer } from "../src/mail.js";
-import { createSnapshot, verifySnapshot } from "../src/backup.js";
-import { createOIDC } from "../src/oidc.js";
-import { startScheduler } from "../src/scheduler.js";
-
+import { createMailer } from "./legacy/mail.js";
+import {
+  createSnapshot,
+  verifySnapshot,
+  restoreSnapshot,
+} from "../src/backup.js";
+import { createStorage } from "../src/storage.js";
+import { createOIDC } from "./legacy/oidc.js";
+import { importSQLite } from "../src/legacy-import.js";
+import { startScheduler } from "./legacy/scheduler.js";
 function temporary(t) {
   const folder = mkdtempSync(join(tmpdir(), "ufeedback-features-"));
   t.after(() => {
     assert.ok(resolve(folder).startsWith(resolve(tmpdir()) + sep));
-    rmSync(folder, { recursive: true, force: true });
+    rmSync(folder, {
+      recursive: true,
+      force: true,
+    });
   });
   return folder;
 }
@@ -45,8 +53,8 @@ const sample = {
 };
 async function setup(t, options = {}) {
   const directory = temporary(t),
-    db = openDatabase(":memory:");
-  seedLocations(db);
+    db = await openDatabase(":memory:");
+  await seedLocations(db);
   const admin = await createUser(
     db,
     {
@@ -55,22 +63,33 @@ async function setup(t, options = {}) {
       password: "A-private-test-password",
       role: "admin",
     },
-    { privileged: true },
+    {
+      privileged: true,
+    },
   );
   const student = await createUser(db, {
-    email: "student@test.example",
+    username: "student",
+    schoolId: "uw-tacoma",
     displayName: "Student",
     password: "A-private-test-password",
   });
+  // Imported legacy users retain optional email for compatibility checks only.
+  await db
+    .prepare("UPDATE users SET email=? WHERE id=?")
+    .run("student@test.example", student.id);
+  student.email = "student@test.example";
+  admin.email = "admin@test.example";
   const tokens = {
-    admin: createSession(db, admin.id).token,
-    student: createSession(db, student.id).token,
+    admin: (await createSession(db, admin.id)).token,
+    student: (await createSession(db, student.id)).token,
   };
   const app = createApp({
     db,
     env: {},
     photoDirectory: join(directory, "uploads"),
-    logger: { error() {} },
+    logger: {
+      error() {},
+    },
     ...options,
   });
   const server = await new Promise((resolve) => {
@@ -78,7 +97,7 @@ async function setup(t, options = {}) {
   });
   t.after(async () => {
     await new Promise((resolve) => server.close(resolve));
-    db.close();
+    await db.close();
   });
   const base = `http://127.0.0.1:${server.address().port}`;
   async function request(
@@ -103,28 +122,53 @@ async function setup(t, options = {}) {
       type,
     };
   }
-  return { db, directory, admin, student, request, app };
+  return {
+    db,
+    directory,
+    admin,
+    student,
+    request,
+    app,
+  };
 }
 const formFor = (buffer, type = "image/png") => {
   const form = new FormData();
-  form.append("photo", new Blob([buffer], { type }), "untrusted-name");
+  form.append(
+    "photo",
+    new Blob([buffer], {
+      type,
+    }),
+    "untrusted-name",
+  );
   return form;
 };
-
 test("real photo upload re-encodes content, protects reads and enforces the attachment cap", async (t) => {
   const { request, directory } = await setup(t);
   const submitted = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   const path = `/api/reports/${submitted.report.id}/photos`,
     tracking = submitted.trackingToken;
   const png = await sharp({
-    create: { width: 16, height: 12, channels: 3, background: "#669966" },
+    create: {
+      width: 16,
+      height: 12,
+      channels: 3,
+      background: "#669966",
+    },
   })
     .png()
     .toBuffer();
   assert.equal(
-    (await request(path, { method: "POST", form: formFor(png) })).status,
+    (
+      await request(path, {
+        method: "POST",
+        form: formFor(png),
+      })
+    ).status,
     404,
   );
   const uploaded = await request(path, {
@@ -135,32 +179,64 @@ test("real photo upload re-encodes content, protects reads and enforces the atta
   assert.equal(uploaded.status, 201);
   const photo = uploaded.body.id;
   assert.equal((await request(`/api/photos/${photo}`)).status, 404);
-  const read = await request(`/api/photos/${photo}`, { tracking });
+  const read = await request(`/api/photos/${photo}`, {
+    tracking,
+  });
   assert.equal(read.type, "image/webp");
   assert.equal((await sharp(read.body).metadata()).format, "webp");
   assert.equal(
-    (await request(`/api/photos/${photo}`, { actor: "admin" })).status,
+    (
+      await request(`/api/photos/${photo}`, {
+        actor: "admin",
+      })
+    ).status,
     200,
   );
   assert.equal(
-    (await request(`/api/photos/${photo}`, { actor: "student" })).status,
+    (
+      await request(`/api/photos/${photo}`, {
+        actor: "student",
+      })
+    ).status,
     404,
   );
-  assert.equal((await request(path, { tracking })).body.items.length, 1);
-  await request(path, { method: "POST", tracking, form: formFor(png) });
-  await request(path, { method: "POST", tracking, form: formFor(png) });
   assert.equal(
-    (await request(path, { method: "POST", tracking, form: formFor(png) }))
-      .status,
+    (
+      await request(path, {
+        tracking,
+      })
+    ).body.items.length,
+    1,
+  );
+  await request(path, {
+    method: "POST",
+    tracking,
+    form: formFor(png),
+  });
+  await request(path, {
+    method: "POST",
+    tracking,
+    form: formFor(png),
+  });
+  assert.equal(
+    (
+      await request(path, {
+        method: "POST",
+        tracking,
+        form: formFor(png),
+      })
+    ).status,
     409,
   );
   assert.equal(readdirSync(join(directory, "uploads")).length, 3);
 });
-
 test("invalid raster content, extra multipart fields and oversized uploads fail without storing a photo", async (t) => {
   const { request, db } = await setup(t);
   const value = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   const path = `/api/reports/${value.report.id}/photos`,
     tracking = value.trackingToken;
@@ -177,7 +253,13 @@ test("invalid raster content, extra multipart fields and oversized uploads fail 
   const form = formFor("invalid");
   form.append("unexpected", "x");
   assert.equal(
-    (await request(path, { method: "POST", tracking, form })).status,
+    (
+      await request(path, {
+        method: "POST",
+        tracking,
+        form,
+      })
+    ).status,
     400,
   );
   assert.equal(
@@ -190,23 +272,31 @@ test("invalid raster content, extra multipart fields and oversized uploads fail 
     ).status,
     413,
   );
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM photos").get().n, 0);
+  assert.equal(
+    (await db.prepare("SELECT COUNT(*) AS n FROM photos").get()).n,
+    0,
+  );
 });
-
 test("only staff-curated public issues appear in suggestions; joining preserves private report access", async (t) => {
   const { request, db, admin } = await setup(t);
   const initial = (
-    await request("/api/reports", { method: "POST", body: sample })
+    await request("/api/reports", {
+      method: "POST",
+      body: sample,
+    })
   ).body;
   assert.equal(
     (await request("/api/similar?locationId=GWP320&text=heater")).body.items
       .length,
     0,
   );
-  patchIssue(
+  await patchIssue(
     db,
     initial.issue.id,
-    { title: "Classroom heater failure", publicVisible: true },
+    {
+      title: "Classroom heater failure",
+      publicVisible: true,
+    },
     admin,
   );
   const matches = (await request("/api/similar?locationId=GWP320&text=heater"))
@@ -246,37 +336,56 @@ test("only staff-curated public issues appear in suggestions; joining preserves 
     409,
   );
 });
-
 test("merge retains feedback and updates while cancelling duplicate effective tickets", async (t) => {
   const { db, admin, request } = await setup(t);
-  const source = createReport(db, sample),
-    target = createReport(db, {
+  const source = await createReport(db, sample),
+    target = await createReport(db, {
       ...sample,
       description: "Another report about the same heater.",
     });
-  createTicket(
+  await createTicket(
     db,
     source.issue.id,
-    { reason: "First maintenance request" },
+    {
+      reason: "First maintenance request",
+    },
     admin,
   );
-  createTicket(
+  await createTicket(
     db,
     target.issue.id,
-    { reason: "Second maintenance request" },
+    {
+      reason: "Second maintenance request",
+    },
     admin,
   );
-  addUpdate(db, source.issue.id, { message: "Technician assigned." }, admin);
-  mergeIssues(db, source.issue.id, { targetIssueId: target.issue.id }, admin);
-  const tickets = db
+  await addUpdate(
+    db,
+    source.issue.id,
+    {
+      message: "Technician assigned.",
+    },
+    admin,
+  );
+  await mergeIssues(
+    db,
+    source.issue.id,
+    {
+      targetIssueId: target.issue.id,
+    },
+    admin,
+  );
+  const tickets = await db
     .prepare("SELECT status FROM tickets WHERE issue_id=?")
     .all(target.issue.id);
   assert.equal(tickets.filter((row) => row.status !== "cancelled").length, 1);
   assert.equal(tickets.length, 2);
   assert.equal(
-    db
-      .prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=?")
-      .get(target.issue.id).n,
+    (
+      await db
+        .prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=?")
+        .get(target.issue.id)
+    ).n,
     2,
   );
   const tracked = await request(`/api/reports/${source.report.id}`, {
@@ -285,25 +394,39 @@ test("merge retains feedback and updates while cancelling duplicate effective ti
   assert.equal(tracked.body.issue.id, target.issue.id);
   assert.equal(tracked.body.updates[0].message, "Technician assigned.");
   assert.equal(
-    (await request("/api/staff/issues", { actor: "admin" })).body.total,
+    (
+      await request("/api/staff/issues", {
+        actor: "admin",
+      })
+    ).body.total,
     1,
   );
 });
-
 test("notification opt-in creates private outbox entries; offline processing makes previews, not delivery claims", async (t) => {
   const directory = temporary(t);
   const { db, admin, student } = await setup(t);
-  const first = createReport(db, { ...sample, emailUpdates: true }, student);
-  createReport(db, sample, student);
-  addUpdate(
+  const first = await createReport(
+    db,
+    {
+      ...sample,
+      emailUpdates: true,
+    },
+    student,
+  );
+  await createReport(db, sample, student);
+  await addUpdate(
     db,
     first.issue.id,
-    { message: "A technician is scheduled." },
+    {
+      message: "A technician is scheduled.",
+    },
     admin,
   );
   let sent = 0;
   const mailer = createMailer(db, {
-    env: { MAIL_PREVIEW_DIR: directory },
+    env: {
+      MAIL_PREVIEW_DIR: directory,
+    },
     transport: {
       async sendMail() {
         sent++;
@@ -319,18 +442,31 @@ test("notification opt-in creates private outbox entries; offline processing mak
   assert.equal(result.sent, 0);
   assert.equal(sent, 1);
   assert.equal(readdirSync(directory).length, 1);
-  assert.equal(mailer.list(admin)[0].status, "preview");
+  assert.equal((await mailer.list(admin))[0].status, "preview");
   assert.equal(
-    JSON.stringify(mailer.list(admin)).includes(student.email),
+    JSON.stringify(await mailer.list(admin)).includes(student.email),
     false,
   );
   assert.equal((await mailer.flush(admin)).preview, 0);
 });
-
 test("SMTP mode blocks recipients outside the explicit allowlist without contacting the transport", async (t) => {
   const { db, admin, student } = await setup(t);
-  const report = createReport(db, { ...sample, emailUpdates: true }, student);
-  addUpdate(db, report.issue.id, { message: "Working on this." }, admin);
+  const report = await createReport(
+    db,
+    {
+      ...sample,
+      emailUpdates: true,
+    },
+    student,
+  );
+  await addUpdate(
+    db,
+    report.issue.id,
+    {
+      message: "Working on this.",
+    },
+    admin,
+  );
   let calls = 0;
   const mailer = createMailer(db, {
     env: {
@@ -350,7 +486,6 @@ test("SMTP mode blocks recipients outside the explicit allowlist without contact
   assert.equal(result.blocked, 1);
   assert.equal(calls, 0);
 });
-
 test("QR and external-service status are available without fake external success", async (t) => {
   const { request } = await setup(t);
   assert.equal(
@@ -362,10 +497,9 @@ test("QR and external-service status are available without fake external success
   assert.equal(meta.features.photos, true);
   assert.equal(meta.features.aiTriage, false);
   assert.equal(meta.features.oidc, false);
-  assert.equal(meta.features.emailMode, "local_preview");
-  assert.equal((await request("/api/auth/oidc/start")).status, 503);
+  assert.equal(meta.features.emailMode, "off");
+  assert.equal((await request("/api/auth/oidc/start")).status, 404);
 });
-
 test("backup is a consistent readable snapshot with protected photos and preserves version-one data on migration", async (t) => {
   const directory = temporary(t),
     file = join(directory, "legacy.sqlite");
@@ -373,52 +507,96 @@ test("backup is a consistent readable snapshot with protected photos and preserv
   legacy.exec(
     readFileSync(new URL("../src/schema.sql", import.meta.url), "utf8"),
   );
-  legacy
+  await legacy
     .prepare("INSERT INTO schema_migrations(version,applied_at) VALUES (1,?)")
     .run(new Date().toISOString());
-  legacy
+  await legacy
     .prepare(
       "INSERT INTO locations(id,name,building) VALUES ('OLD','Original room','Old building')",
     )
     .run();
   legacy.close();
-  const db = openDatabase(file);
+  const db = await openDatabase(join(directory, "postgres"));
+  await importSQLite(db, file);
   try {
     assert.equal(
-      db.prepare("SELECT name FROM locations WHERE id='OLD'").get().name,
+      (await db.prepare("SELECT name FROM locations WHERE id='OLD'").get())
+        .name,
       "Original room",
     );
     assert.equal(
-      db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get().n,
-      2,
+      (await db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).n,
+      4,
     );
-    const report = createReport(db, { ...sample, locationId: "OLD" });
+    const report = await createReport(db, {
+      ...sample,
+      locationId: "OLD",
+    });
     const photos = createPhotoStore(db, join(directory, "uploads"));
     const png = await sharp({
-      create: { width: 8, height: 8, channels: 3, background: "#777777" },
+      create: {
+        width: 8,
+        height: 8,
+        channels: 3,
+        background: "#777777",
+      },
     })
       .png()
       .toBuffer();
     await photos.add(
       report.report.id,
-      { buffer: png },
+      {
+        buffer: png,
+      },
       null,
       report.trackingToken,
     );
     const snapshot = join(directory, "snapshot");
     await createSnapshot(db, snapshot, join(directory, "uploads"));
-    assert.equal(verifySnapshot(snapshot).integrity, "ok");
-    assert.equal(verifySnapshot(snapshot).photos, 1);
+    assert.equal((await verifySnapshot(snapshot)).integrity, "ok");
+    assert.equal((await verifySnapshot(snapshot)).photos, 1);
     assert.ok(existsSync(join(snapshot, "manifest.json")));
     await assert.rejects(
       () => createSnapshot(db, snapshot),
       /never overwritten/,
     );
+    const restored = await openDatabase(
+      join(directory, "restore", "nested", "postgres"),
+    );
+    try {
+      await restoreSnapshot(
+        restored,
+        snapshot,
+        createStorage({}, join(directory, "restored-photos")),
+      );
+      assert.equal(
+        (await restored.prepare("SELECT COUNT(*) AS n FROM reports").get()).n,
+        1,
+      );
+      const photoStore = createPhotoStore(
+        restored,
+        join(directory, "restored-photos"),
+      );
+      const list = await photoStore.list(
+        report.report.id,
+        null,
+        report.trackingToken,
+      );
+      assert.equal(list.length, 1);
+      assert.ok(
+        (await photoStore.read(list[0].id, null, report.trackingToken)).length >
+          0,
+      );
+      await assert.rejects(() => importSQLite(restored, file), /empty target/);
+    } finally {
+      await restored.close();
+    }
+    writeFileSync(join(snapshot, "data.json"), "{}");
+    await assert.rejects(() => verifySnapshot(snapshot), /checksum/);
   } finally {
-    db.close();
+    await db.close();
   }
 });
-
 test("OIDC validates browser binding, state, nonce and one-time exchange; new identities never become staff", async (t) => {
   const { db } = await setup(t);
   let validation,
@@ -463,12 +641,21 @@ test("OIDC validates browser binding, state, nonce and one-time exchange; new id
   const started = await identity.start();
   assert.ok(signatureChecks);
   await assert.rejects(
-    () =>
-      identity.callback({ state: "state-value", code: "code" }, "wrong-cookie"),
+    async () =>
+      await identity.callback(
+        {
+          state: "state-value",
+          code: "code",
+        },
+        "wrong-cookie",
+      ),
     (error) => error.code === "OIDC_STATE",
   );
   const result = await identity.callback(
-    { state: "state-value", code: "code" },
+    {
+      state: "state-value",
+      code: "code",
+    },
     started.cookie.split(";")[0],
   );
   assert.equal(validation.expectedNonce, "nonce-value");
@@ -477,19 +664,24 @@ test("OIDC validates browser binding, state, nonce and one-time exchange; new id
   const code = new URLSearchParams(new URL(result.url).hash.split("?")[1]).get(
     "code",
   );
-  const session = identity.exchange(code, 24);
+  const session = await identity.exchange(code, 24);
   assert.equal(session.user.role, "student");
-  assert.throws(
-    () => identity.exchange(code, 24),
+  await assert.rejects(
+    async () => await identity.exchange(code, 24),
     (error) => error.code === "OIDC_EXCHANGE",
   );
   await assert.rejects(
-    () =>
-      identity.callback({ state: "state-value", code: "code" }, started.cookie),
+    async () =>
+      await identity.callback(
+        {
+          state: "state-value",
+          code: "code",
+        },
+        started.cookie,
+      ),
     (error) => error.code === "OIDC_STATE",
   );
 });
-
 test("disabled scheduler never calls a model, and no-data weekly runs are not repeated", async (t) => {
   const { db, admin } = await setup(t);
   let summaries = 0,
@@ -505,7 +697,9 @@ test("disabled scheduler never calls a model, and no-data weekly runs are not re
   };
   const scheduler = startScheduler(db, {
     ai,
-    mailer: { async flush() {} },
+    mailer: {
+      async flush() {},
+    },
     env: {},
   });
   await scheduler.tick();
@@ -515,19 +709,25 @@ test("disabled scheduler never calls a model, and no-data weekly runs are not re
   ai.enabled = true;
   ai.summary = async () => {
     summaries++;
-    throw Object.assign(new Error("none"), { code: "NO_DATA" });
+    throw Object.assign(new Error("none"), {
+      code: "NO_DATA",
+    });
   };
   const enabled = startScheduler(db, {
     ai,
-    mailer: { async flush() {} },
-    env: { WEEKLY_SUMMARY_ENABLED: "1", SCHEDULER_USER_EMAIL: admin.email },
+    mailer: {
+      async flush() {},
+    },
+    env: {
+      WEEKLY_SUMMARY_ENABLED: "1",
+      SCHEDULER_USER_EMAIL: admin.email,
+    },
   });
   await enabled.tick();
   await enabled.tick();
   enabled.stop();
   assert.equal(summaries, 4);
 });
-
 test("tenant UPN mapping is explicit, tenant-bound and cannot automatically link a local account", async (t) => {
   const { db, student } = await setup(t);
   const tenant = "test-tenant";
@@ -552,7 +752,9 @@ test("tenant UPN mapping is explicit, tenant-bound and cannot automatically link
     buildAuthorizationUrl: () =>
       new URL("https://login.microsoftonline.com/authorize"),
     async authorizationCodeGrant() {
-      return { claims: () => claims };
+      return {
+        claims: () => claims,
+      };
     },
   };
   const env = {
@@ -564,29 +766,41 @@ test("tenant UPN mapping is explicit, tenant-bound and cannot automatically link
     OIDC_TENANT_ID: tenant,
     OIDC_ALLOWED_DOMAINS: "school.example",
   };
-  let service = createOIDC(db, { env, client });
+  let service = createOIDC(db, {
+    env,
+    client,
+  });
   let started = await service.start();
   await assert.rejects(
-    () =>
-      service.callback(
-        { state: "another-state", code: "test" },
+    async () =>
+      await service.callback(
+        {
+          state: "another-state",
+          code: "test",
+        },
         started.cookie,
       ),
     (error) => error.code === "OIDC_EMAIL_UNVERIFIED",
   );
   service = createOIDC(db, {
-    env: { ...env, OIDC_TRUST_TENANT_UPN: "1" },
+    env: {
+      ...env,
+      OIDC_TRUST_TENANT_UPN: "1",
+    },
     client,
   });
   started = await service.start();
   const callback = await service.callback(
-    { state: "another-state", code: "test" },
+    {
+      state: "another-state",
+      code: "test",
+    },
     started.cookie,
   );
   const code = new URLSearchParams(
     new URL(callback.url).hash.split("?")[1],
   ).get("code");
-  assert.equal(service.exchange(code, 24).user.role, "student");
+  assert.equal((await service.exchange(code, 24)).user.role, "student");
   claims = {
     ...claims,
     sub: "different-subject",
@@ -594,24 +808,29 @@ test("tenant UPN mapping is explicit, tenant-bound and cannot automatically link
     email_verified: true,
   };
   service = createOIDC(db, {
-    env: { ...env, OIDC_ALLOWED_DOMAINS: "test.example" },
+    env: {
+      ...env,
+      OIDC_ALLOWED_DOMAINS: "test.example",
+    },
     client,
   });
   started = await service.start();
   await assert.rejects(
-    () =>
-      service.callback(
-        { state: "another-state", code: "test" },
+    async () =>
+      await service.callback(
+        {
+          state: "another-state",
+          code: "test",
+        },
         started.cookie,
       ),
     (error) => error.code === "OIDC_ACCOUNT_EXISTS",
   );
   assert.equal(
-    db.prepare("SELECT COUNT(*) AS n FROM external_identities").get().n,
+    (await db.prepare("SELECT COUNT(*) AS n FROM external_identities").get()).n,
     1,
   );
 });
-
 test("combined deployment serves frontend assets while protecting dotfiles and retaining API routing", async (t) => {
   const folder = temporary(t);
   writeFileSync(
@@ -619,7 +838,11 @@ test("combined deployment serves frontend assets while protecting dotfiles and r
     "<!doctype html><title>UFeedback</title>",
   );
   writeFileSync(join(folder, ".env"), "PRIVATE_TEST_VALUE=not-a-real-secret");
-  const { request } = await setup(t, { env: { STATIC_DIR: folder } });
+  const { request } = await setup(t, {
+    env: {
+      STATIC_DIR: folder,
+    },
+  });
   assert.equal((await request("/")).status, 200);
   assert.match((await request("/")).body.toString(), /UFeedback/);
   assert.equal((await request("/.env")).status, 404);

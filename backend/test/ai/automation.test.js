@@ -10,7 +10,6 @@ import {
   validateTriage,
 } from "../../src/ai/provider.js";
 import { evaluateTriage } from "../../src/ai/evaluate.js";
-
 const decision = {
   category: "facilities",
   subcategory: "heating",
@@ -27,9 +26,9 @@ const sample = {
   anonymous: true,
 };
 async function fixture(t) {
-  const db = openDatabase(":memory:");
-  seedLocations(db);
-  t.after(() => db.close());
+  const db = await openDatabase(":memory:");
+  await seedLocations(db);
+  t.after(async () => await db.close());
   const admin = await createUser(
     db,
     {
@@ -38,17 +37,26 @@ async function fixture(t) {
       password: "A-private-test-password",
       role: "admin",
     },
-    { privileged: true },
+    {
+      privileged: true,
+    },
   );
-  return { db, admin };
+  return {
+    db,
+    admin,
+  };
 }
 const provider = (overrides = {}) => ({
   enabled: true,
   async classify() {
-    return { ...decision };
+    return {
+      ...decision,
+    };
   },
   async selectMaintenance() {
-    return { reason: "Inspect this classroom heater." };
+    return {
+      reason: "Inspect this classroom heater.",
+    };
   },
   async acknowledge() {},
   ...overrides,
@@ -56,18 +64,24 @@ const provider = (overrides = {}) => ({
 const jsonResponse = (value) =>
   new Response(JSON.stringify(value), {
     status: 200,
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+    },
   });
 const textOutput = (value) => ({
   status: "completed",
   output: [
     {
       type: "message",
-      content: [{ type: "output_text", text: JSON.stringify(value) }],
+      content: [
+        {
+          type: "output_text",
+          text: JSON.stringify(value),
+        },
+      ],
     },
   ],
 });
-
 test("unconfigured AI makes no network request and leaves feedback available for manual review", async (t) => {
   const { db, admin } = await fixture(t);
   let calls = 0;
@@ -78,26 +92,29 @@ test("unconfigured AI makes no network request and leaves feedback available for
       throw new Error("must not call");
     },
   });
-  const service = createAIService(db, { provider: adapter });
-  const report = createReport(db, sample);
-  service.enqueue(report.report.id);
+  const service = createAIService(db, {
+    provider: adapter,
+  });
+  const report = await createReport(db, sample);
+  await service.enqueue(report.report.id);
   await assert.rejects(
     () => service.run(report.report.id, admin),
     (error) => error.code === "AI_NOT_CONFIGURED",
   );
   assert.equal(calls, 0);
-  assert.equal(service.status(report.report.id).status, "disabled");
+  assert.equal((await service.status(report.report.id)).status, "disabled");
   assert.equal(
-    db
-      .prepare("SELECT triage_status FROM reports WHERE id=?")
-      .get(report.report.id).triage_status,
+    (
+      await db
+        .prepare("SELECT triage_status FROM reports WHERE id=?")
+        .get(report.report.id)
+    ).triage_status,
     "needs_review",
   );
 });
-
 test("validated AI tool requests create one real, correctly attributed ticket and retries do not duplicate it", async (t) => {
   const { db, admin } = await fixture(t);
-  const report = createReport(db, sample);
+  const report = await createReport(db, sample);
   let actualToolResult;
   const service = createAIService(db, {
     provider: provider({
@@ -111,22 +128,28 @@ test("validated AI tool requests create one real, correctly attributed ticket an
   assert.equal(first.ticket.source, "ai");
   assert.equal(second.ticket.id, first.ticket.id);
   assert.equal(actualToolResult.created, false);
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM tickets").get().n, 1);
   assert.equal(
-    JSON.parse(db.prepare("SELECT triage_json FROM reports").get().triage_json)
-      .source,
+    (await db.prepare("SELECT COUNT(*) AS n FROM tickets").get()).n,
+    1,
+  );
+  assert.equal(
+    JSON.parse(
+      (await db.prepare("SELECT triage_json FROM reports").get()).triage_json,
+    ).source,
     "ai",
   );
-  assert.equal(service.status(report.report.id).attempts, 2);
+  assert.equal((await service.status(report.report.id)).attempts, 2);
 });
-
 test("tool requests outside maintenance policy cannot change data or create tickets", async (t) => {
   const { db, admin } = await fixture(t);
-  const report = createReport(db, sample);
+  const report = await createReport(db, sample);
   const service = createAIService(db, {
     provider: provider({
       async classify() {
-        return { ...decision, urgency: "normal" };
+        return {
+          ...decision,
+          urgency: "normal",
+        };
       },
     }),
   });
@@ -134,27 +157,33 @@ test("tool requests outside maintenance policy cannot change data or create tick
     () => service.run(report.report.id, admin),
     (error) => error.code === "AI_FORBIDDEN_TOOL",
   );
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM tickets").get().n, 0);
   assert.equal(
-    db.prepare("SELECT triage_json FROM reports").get().triage_json,
+    (await db.prepare("SELECT COUNT(*) AS n FROM tickets").get()).n,
+    0,
+  );
+  assert.equal(
+    (await db.prepare("SELECT triage_json FROM reports").get()).triage_json,
     null,
   );
-  assert.equal(service.status(report.report.id).status, "failed");
+  assert.equal((await service.status(report.report.id)).status, "failed");
 });
-
 test("staff decisions are protected, including staff edits made while the model is responding", async (t) => {
   const { db, admin } = await fixture(t);
-  const report = createReport(db, sample);
+  const report = await createReport(db, sample);
   const service = createAIService(db, {
     provider: provider({
       async classify() {
-        patchIssue(
+        await patchIssue(
           db,
           report.issue.id,
-          { title: "A staff-curated title" },
+          {
+            title: "A staff-curated title",
+          },
           admin,
         );
-        return { ...decision };
+        return {
+          ...decision,
+        };
       },
     }),
   });
@@ -163,20 +192,30 @@ test("staff decisions are protected, including staff edits made while the model 
     (error) => error.code === "AI_STALE_CONTEXT",
   );
   assert.equal(
-    db.prepare("SELECT title FROM issues").get().title,
+    (await db.prepare("SELECT title FROM issues").get()).title,
     "A staff-curated title",
   );
-  triageReport(db, report.report.id, { ...decision, urgency: "normal" }, admin);
+  await triageReport(
+    db,
+    report.report.id,
+    {
+      ...decision,
+      urgency: "normal",
+    },
+    admin,
+  );
   await assert.rejects(
     () => service.run(report.report.id, admin),
     (error) => error.code === "MANUAL_REVIEW_PROTECTED",
   );
-  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM tickets").get().n, 0);
+  assert.equal(
+    (await db.prepare("SELECT COUNT(*) AS n FROM tickets").get()).n,
+    0,
+  );
 });
-
 test("missing required tool goes to review, and acknowledgement failure retains an executed ticket", async (t) => {
   const { db, admin } = await fixture(t);
-  const first = createReport(db, sample);
+  const first = await createReport(db, sample);
   const noTool = createAIService(db, {
     provider: provider({
       async selectMaintenance() {
@@ -186,12 +225,14 @@ test("missing required tool goes to review, and acknowledgement failure retains 
   });
   await noTool.run(first.report.id, admin);
   assert.equal(
-    db
-      .prepare("SELECT triage_status FROM reports WHERE id=?")
-      .get(first.report.id).triage_status,
+    (
+      await db
+        .prepare("SELECT triage_status FROM reports WHERE id=?")
+        .get(first.report.id)
+    ).triage_status,
     "needs_review",
   );
-  const second = createReport(db, sample);
+  const second = await createReport(db, sample);
   const ackFailed = createAIService(db, {
     provider: provider({
       async acknowledge() {
@@ -204,18 +245,19 @@ test("missing required tool goes to review, and acknowledgement failure retains 
   assert.equal(result.job.status, "succeeded");
   assert.equal(result.job.errorCode, "AI_ACKNOWLEDGEMENT_FAILED");
 });
-
 test("daily workflow limit prevents additional billable tasks", async (t) => {
   const { db, admin } = await fixture(t);
-  const first = createReport(db, sample),
-    second = createReport(db, sample);
+  const first = await createReport(db, sample),
+    second = await createReport(db, sample);
   let calls = 0;
   const service = createAIService(db, {
     dailyLimit: 1,
     provider: provider({
       async classify() {
         calls++;
-        return { ...decision };
+        return {
+          ...decision,
+        };
       },
     }),
   });
@@ -226,7 +268,6 @@ test("daily workflow limit prevents additional billable tasks", async (t) => {
   );
   assert.equal(calls, 1);
 });
-
 test("Responses adapter uses strict schema, bounds tool arguments and sends actual execution results back", async () => {
   const bodies = [];
   const responses = [
@@ -234,7 +275,10 @@ test("Responses adapter uses strict schema, bounds tool arguments and sends actu
     {
       status: "completed",
       output: [
-        { type: "reasoning", id: "reasoning-item" },
+        {
+          type: "reasoning",
+          id: "reasoning-item",
+        },
         {
           type: "function_call",
           name: "createMaintenanceTicket",
@@ -243,7 +287,9 @@ test("Responses adapter uses strict schema, bounds tool arguments and sends actu
         },
       ],
     },
-    textOutput({ done: true }),
+    textOutput({
+      done: true,
+    }),
   ];
   const adapter = createAIProvider({
     env: {
@@ -259,7 +305,9 @@ test("Responses adapter uses strict schema, bounds tool arguments and sends actu
   assert.deepEqual(await adapter.classify(sample), decision);
   const selection = await adapter.selectMaintenance(sample, decision);
   await adapter.acknowledge(selection, {
-    ticket: { id: "real-database-id" },
+    ticket: {
+      id: "real-database-id",
+    },
     created: true,
   });
   assert.equal(bodies[0].text.format.strict, true);
@@ -275,18 +323,35 @@ test("Responses adapter uses strict schema, bounds tool arguments and sends actu
     ),
   );
 });
-
 test("unknown tool arguments, refusals and incomplete responses fail closed", async () => {
-  assert.throws(() => validateTriage({ ...decision, issueId: "someone-else" }));
+  assert.throws(() =>
+    validateTriage({
+      ...decision,
+      issueId: "someone-else",
+    }),
+  );
   assert.throws(
-    () => responseText({ status: "incomplete", output: [] }),
+    () =>
+      responseText({
+        status: "incomplete",
+        output: [],
+      }),
     (error) => error.code === "AI_INCOMPLETE",
   );
   assert.throws(
     () =>
       responseText({
         status: "completed",
-        output: [{ type: "message", content: [{ type: "refusal" }] }],
+        output: [
+          {
+            type: "message",
+            content: [
+              {
+                type: "refusal",
+              },
+            ],
+          },
+        ],
       }),
     (error) => error.code === "AI_REFUSED",
   );
@@ -314,10 +379,9 @@ test("unknown tool arguments, refusals and incomplete responses fail closed", as
     (error) => error.code === "AI_INVALID_TOOL",
   );
 });
-
 test("AI summary reads the scoped stats tool, validates evidence and persists an unpublished snapshot", async (t) => {
   const { db, admin } = await fixture(t);
-  const report = createReport(db, sample);
+  const report = await createReport(db, sample);
   const bodies = [];
   const outputs = [
     {
@@ -352,7 +416,9 @@ test("AI summary reads the scoped stats tool, validates evidence and persists an
       return jsonResponse(outputs.shift());
     },
   });
-  const service = createAIService(db, { provider: adapter });
+  const service = createAIService(db, {
+    provider: adapter,
+  });
   const summary = await service.summary(admin, {});
   assert.equal(summary.status, "draft");
   assert.equal(summary.stats.reportCount, 1);
@@ -362,15 +428,20 @@ test("AI summary reads the scoped stats tool, validates evidence and persists an
   );
   assert.equal(JSON.parse(actual.output).reportCount, 1);
   assert.equal(
-    db.prepare("SELECT status FROM weekly_summaries").get().status,
+    (await db.prepare("SELECT status FROM weekly_summaries").get()).status,
     "draft",
   );
 });
-
 test("summary narrative with fabricated evidence or numerical claims is rejected", async () => {
   for (const point of [
-    { text: "Heating needs review.", issueIds: ["not-in-snapshot"] },
-    { text: "There were 99 reports.", issueIds: ["issue-one"] },
+    {
+      text: "Heating needs review.",
+      issueIds: ["not-in-snapshot"],
+    },
+    {
+      text: "There were 99 reports.",
+      issueIds: ["issue-one"],
+    },
   ]) {
     let call = 0;
     const adapter = createAIProvider({
@@ -382,7 +453,10 @@ test("summary narrative with fabricated evidence or numerical claims is rejected
       fetcher: async () =>
         jsonResponse(
           call++
-            ? textOutput({ headline: "Weekly concerns", points: [point] })
+            ? textOutput({
+                headline: "Weekly concerns",
+                points: [point],
+              })
             : {
                 status: "completed",
                 output: [
@@ -397,20 +471,31 @@ test("summary narrative with fabricated evidence or numerical claims is rejected
         ),
     });
     await assert.rejects(
-      () => adapter.summarize({ topIssues: [{ id: "issue-one" }] }),
+      () =>
+        adapter.summarize({
+          topIssues: [
+            {
+              id: "issue-one",
+            },
+          ],
+        }),
       (error) => error.code === "AI_UNGROUNDED_SUMMARY",
     );
   }
 });
-
 test("evaluation reports errors as inconclusive instead of counting them as correct classifications", async () => {
   let count = 0;
   const result = await evaluateTriage(
     {
       async classify() {
         if (count++ === 0)
-          throw Object.assign(new Error("offline"), { code: "AI_UNAVAILABLE" });
-        return { ...decision, urgency: "normal" };
+          throw Object.assign(new Error("offline"), {
+            code: "AI_UNAVAILABLE",
+          });
+        return {
+          ...decision,
+          urgency: "normal",
+        };
       },
     },
     [

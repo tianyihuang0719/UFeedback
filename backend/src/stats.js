@@ -1,6 +1,6 @@
+import { transaction } from "./db.js";
 import { randomUUID } from "node:crypto";
 import { CATEGORIES, choice, fail, fields, text } from "./errors.js";
-
 export function dateRange(query) {
   const parse = (value, name) => {
     if (
@@ -30,10 +30,12 @@ export function dateRange(query) {
       "INVALID_DATE_RANGE",
       "Use a range of more than 0 and at most 366 days.",
     );
-  return { start: start.toISOString(), end: end.toISOString() };
+  return {
+    start: start.toISOString(),
+    end: end.toISOString(),
+  };
 }
-
-export function getFeedbackStats(db, actor, query) {
+export async function getFeedbackStats(db, actor, query) {
   const range = dateRange(query);
   let category =
     query.category === undefined
@@ -46,39 +48,44 @@ export function getFeedbackStats(db, actor, query) {
       fail(403, "FORBIDDEN", "Statistics are limited to your department.");
     category = ownCategory;
   }
-  const where = `r.created_at >= ? AND r.created_at < ?${category ? " AND i.category = ?" : ""}`;
-  const args = [range.start, range.end, ...(category ? [category] : [])];
-  const totals = db
+  const where = `i.location_id IN (SELECT id FROM locations WHERE school_id=?) AND r.created_at >= ? AND r.created_at < ?${category ? " AND i.category = ?" : ""}`;
+  const args = [
+    actor.schoolId,
+    range.start,
+    range.end,
+    ...(category ? [category] : []),
+  ];
+  const totals = await db
     .prepare(
-      `SELECT COUNT(*) AS reportCount, COUNT(DISTINCT r.issue_id) AS issueCount,
-    AVG(r.rating) AS averageRating FROM reports r JOIN issues i ON i.id = r.issue_id WHERE ${where}`,
+      `SELECT COUNT(*) AS \"reportCount\", COUNT(DISTINCT r.issue_id) AS \"issueCount\",
+    AVG(r.rating)::double precision AS \"averageRating\" FROM reports r JOIN issues i ON i.id = r.issue_id WHERE ${where}`,
     )
     .get(...args);
-  const byCategory = db
+  const byCategory = await db
     .prepare(
-      `SELECT i.category, COUNT(*) AS reportCount, AVG(r.rating) AS averageRating
-    FROM reports r JOIN issues i ON i.id = r.issue_id WHERE ${where} GROUP BY i.category ORDER BY reportCount DESC, i.category`,
+      `SELECT i.category, COUNT(*) AS \"reportCount\", AVG(r.rating)::double precision AS \"averageRating\"
+    FROM reports r JOIN issues i ON i.id = r.issue_id WHERE ${where} GROUP BY i.category ORDER BY "reportCount" DESC, i.category`,
     )
     .all(...args);
-  const daily = db
+  const daily = await db
     .prepare(
-      `SELECT substr(r.created_at, 1, 10) AS date, COUNT(*) AS reportCount, AVG(r.rating) AS averageRating
+      `SELECT substr(r.created_at, 1, 10) AS date, COUNT(*) AS \"reportCount\", AVG(r.rating)::double precision AS \"averageRating\"
     FROM reports r JOIN issues i ON i.id = r.issue_id WHERE ${where} GROUP BY date ORDER BY date`,
     )
     .all(...args);
-  const byStatus = db
+  const byStatus = await db
     .prepare(
-      `SELECT i.status, COUNT(DISTINCT i.id) AS issueCount
+      `SELECT i.status, COUNT(DISTINCT i.id) AS \"issueCount\"
     FROM reports r JOIN issues i ON i.id = r.issue_id WHERE ${where} GROUP BY i.status ORDER BY i.status`,
     )
     .all(...args);
-  const topIssues = db
+  const topIssues = await db
     .prepare(
-      `SELECT i.id, i.title, i.category, i.status, i.urgency, l.name AS locationName,
-    COUNT(*) AS reportCount, AVG(r.rating) AS averageRating FROM reports r
+      `SELECT i.id, i.title, i.category, i.status, i.urgency, l.name AS \"locationName\",
+    COUNT(*) AS \"reportCount\", AVG(r.rating)::double precision AS \"averageRating\" FROM reports r
     JOIN issues i ON i.id = r.issue_id JOIN locations l ON l.id = i.location_id
-    WHERE ${where} GROUP BY i.id ORDER BY CASE i.urgency WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
-    reportCount DESC, averageRating ASC, i.id LIMIT 10`,
+    WHERE ${where} GROUP BY i.id,l.name ORDER BY CASE i.urgency WHEN 'urgent' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END,
+    "reportCount" DESC, "averageRating" ASC, i.id LIMIT 10`,
     )
     .all(...args);
   return {
@@ -91,7 +98,6 @@ export function getFeedbackStats(db, actor, query) {
     topIssues,
   };
 }
-
 function presentSummary(row) {
   return {
     id: row.id,
@@ -107,62 +113,79 @@ function presentSummary(row) {
     evidence: row.evidence_json ? JSON.parse(row.evidence_json) : null,
   };
 }
-
-export function listSummaries(db, actor, limit, offset) {
+export async function listSummaries(db, actor, limit, offset) {
   const category = actor.department === "general" ? "other" : actor.department;
-  const where = actor.role === "staff" ? " WHERE category = ?" : "";
-  const args = actor.role === "staff" ? [category] : [];
+  const where =
+    " WHERE school_id=?" + (actor.role === "staff" ? " AND category = ?" : "");
+  const args = [actor.schoolId, ...(actor.role === "staff" ? [category] : [])];
   return {
-    items: db
-      .prepare(
-        `SELECT * FROM weekly_summaries${where} ORDER BY created_at DESC, id LIMIT ? OFFSET ?`,
-      )
-      .all(...args, limit, offset)
-      .map(presentSummary),
-    total: db
-      .prepare(`SELECT COUNT(*) AS n FROM weekly_summaries${where}`)
-      .get(...args).n,
+    items: (
+      await db
+        .prepare(
+          `SELECT * FROM weekly_summaries${where} ORDER BY created_at DESC, id LIMIT ? OFFSET ?`,
+        )
+        .all(...args, limit, offset)
+    ).map(presentSummary),
+    total: (
+      await db
+        .prepare(`SELECT COUNT(*) AS n FROM weekly_summaries${where}`)
+        .get(...args)
+    ).n,
     limit,
     offset,
   };
 }
-
-export function createSummary(db, actor, input) {
+async function createSummaryImpl(db, actor, input) {
   fields(input, ["start", "end", "category", "content"], ["content"]);
-  const content = text(input.content, "content", { max: 12000 });
-  const stats = getFeedbackStats(db, actor, input);
+  const content = text(input.content, "content", {
+    max: 12000,
+  });
+  const stats = await getFeedbackStats(db, actor, input);
   const id = randomUUID();
-  db.prepare(
-    `INSERT INTO weekly_summaries
-    (id, start_at, end_at, category, content, stats_json, source, created_by, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, 'staff', ?, ?)`,
-  ).run(
-    id,
-    stats.start,
-    stats.end,
-    stats.category,
-    content,
-    JSON.stringify(stats),
-    actor.id,
-    new Date().toISOString(),
-  );
+  await db
+    .prepare(
+      `INSERT INTO weekly_summaries
+    (id, start_at, end_at, category, content, stats_json, source, created_by, created_at, school_id)
+    VALUES (?, ?, ?, ?, ?, ?, 'staff', ?, ?, ?)`,
+    )
+    .run(
+      id,
+      stats.start,
+      stats.end,
+      stats.category,
+      content,
+      JSON.stringify(stats),
+      actor.id,
+      new Date().toISOString(),
+      actor.schoolId,
+    );
   return presentSummary(
-    db.prepare("SELECT * FROM weekly_summaries WHERE id = ?").get(id),
+    await db.prepare("SELECT * FROM weekly_summaries WHERE id = ?").get(id),
   );
 }
-
-export function publishSummary(db, actor, id) {
-  const row = db.prepare("SELECT * FROM weekly_summaries WHERE id = ?").get(id);
-  if (!row) fail(404, "NOT_FOUND", "Summary not found.");
+async function publishSummaryImpl(db, actor, id) {
+  const row = await db
+    .prepare("SELECT * FROM weekly_summaries WHERE id = ?")
+    .get(id);
+  if (!row || row.school_id !== actor.schoolId)
+    fail(404, "NOT_FOUND", "Summary not found.");
   const category = actor.department === "general" ? "other" : actor.department;
   if (actor.role === "staff" && row.category !== category)
     fail(403, "FORBIDDEN", "This summary belongs to another department.");
   if (row.status !== "published") {
-    db.prepare(
-      "UPDATE weekly_summaries SET status = 'published', published_at = ? WHERE id = ?",
-    ).run(new Date().toISOString(), id);
+    await db
+      .prepare(
+        "UPDATE weekly_summaries SET status = 'published', published_at = ? WHERE id = ?",
+      )
+      .run(new Date().toISOString(), id);
   }
   return presentSummary(
-    db.prepare("SELECT * FROM weekly_summaries WHERE id = ?").get(id),
+    await db.prepare("SELECT * FROM weekly_summaries WHERE id = ?").get(id),
   );
 }
+
+export const createSummary = (db, ...args) =>
+  transaction(db, () => createSummaryImpl(db, ...args));
+
+export const publishSummary = (db, ...args) =>
+  transaction(db, () => publishSummaryImpl(db, ...args));

@@ -1,8 +1,7 @@
 import nodemailer from "nodemailer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { fail } from "./errors.js";
-
+import { fail } from "../../src/errors.js";
 export function createMailer(db, { env = process.env, transport } = {}) {
   const smtp = Boolean(
     env.SMTP_HOST && env.SMTP_FROM && env.SMTP_USER && env.SMTP_PASSWORD,
@@ -22,7 +21,10 @@ export function createMailer(db, { env = process.env, transport } = {}) {
           port: Number(env.SMTP_PORT || 587),
           secure: Number(env.SMTP_PORT || 587) === 465,
           requireTLS: Number(env.SMTP_PORT || 587) !== 465,
-          auth: { user: env.SMTP_USER, pass: env.SMTP_PASSWORD },
+          auth: {
+            user: env.SMTP_USER,
+            pass: env.SMTP_PASSWORD,
+          },
           connectionTimeout: 10000,
           socketTimeout: 15000,
         })
@@ -42,14 +44,19 @@ export function createMailer(db, { env = process.env, transport } = {}) {
       try {
         const department = actor.role === "admin" ? "" : " AND i.department=?";
         const args = actor.role === "admin" ? [] : [actor.department];
-        const rows = db
+        const rows = await db
           .prepare(
             `SELECT n.*,u.email,i.title,up.message FROM notification_outbox n
         JOIN users u ON u.id=n.user_id JOIN issues i ON i.id=n.issue_id JOIN issue_updates up ON up.id=n.update_id
         WHERE n.status IN ('pending','failed') AND n.attempts<3${department} ORDER BY n.created_at LIMIT 20`,
           )
           .all(...args);
-        const result = { sent: 0, preview: 0, failed: 0, blocked: 0 };
+        const result = {
+          sent: 0,
+          preview: 0,
+          failed: 0,
+          blocked: 0,
+        };
         for (const row of rows) {
           let status;
           let errorCode = null;
@@ -67,7 +74,9 @@ export function createMailer(db, { env = process.env, transport } = {}) {
                 disableUrlAccess: true,
               });
               if (!smtp) {
-                mkdirSync(directory, { recursive: true });
+                mkdirSync(directory, {
+                  recursive: true,
+                });
                 writeFileSync(join(directory, `${row.id}.eml`), info.message, {
                   mode: 0o600,
                 });
@@ -78,9 +87,11 @@ export function createMailer(db, { env = process.env, transport } = {}) {
             status = "failed";
             errorCode = "DELIVERY_FAILED";
           }
-          db.prepare(
-            "UPDATE notification_outbox SET status=?,attempts=attempts+1,error_code=?,updated_at=? WHERE id=?",
-          ).run(status, errorCode, new Date().toISOString(), row.id);
+          await db
+            .prepare(
+              "UPDATE notification_outbox SET status=?,attempts=attempts+1,error_code=?,updated_at=? WHERE id=?",
+            )
+            .run(status, errorCode, new Date().toISOString(), row.id);
           result[status]++;
         }
         return result;
@@ -88,17 +99,17 @@ export function createMailer(db, { env = process.env, transport } = {}) {
         flushing = false;
       }
     },
-    list(actor) {
+    async list(actor) {
       const scope = actor.role === "admin" ? "" : " WHERE i.department=?";
-      return db
+      return await db
         .prepare(
-          `SELECT n.id,n.issue_id AS issueId,n.status,n.attempts,n.error_code AS errorCode,n.created_at AS createdAt
+          `SELECT n.id,n.issue_id AS issueId,n.status,n.attempts,n.error_code AS \"errorCode\",n.created_at AS \"createdAt\"
         FROM notification_outbox n JOIN issues i ON i.id=n.issue_id${scope} ORDER BY n.created_at DESC LIMIT 100`,
         )
         .all(...(actor.role === "admin" ? [] : [actor.department]));
     },
-    retry(actor, id) {
-      const row = db
+    async retry(actor, id) {
+      const row = await db
         .prepare(
           "SELECT n.*,i.department FROM notification_outbox n JOIN issues i ON i.id=n.issue_id WHERE n.id=?",
         )
@@ -108,10 +119,14 @@ export function createMailer(db, { env = process.env, transport } = {}) {
         fail(403, "FORBIDDEN", "Another department owns this update.");
       if (row.status === "sent")
         fail(409, "ALREADY_SENT", "This notification was already sent.");
-      db.prepare(
-        "UPDATE notification_outbox SET status='pending',attempts=0,error_code=NULL WHERE id=?",
-      ).run(id);
-      return { status: "pending" };
+      await db
+        .prepare(
+          "UPDATE notification_outbox SET status='pending',attempts=0,error_code=NULL WHERE id=?",
+        )
+        .run(id);
+      return {
+        status: "pending",
+      };
     },
   };
 }

@@ -1,6 +1,5 @@
 import { createApp } from "./app.js";
 import { openDatabase } from "./db.js";
-import { startScheduler } from "./scheduler.js";
 
 function setting(name, fallback, min, max) {
   const value = process.env[name] ?? String(fallback);
@@ -9,7 +8,6 @@ function setting(name, fallback, min, max) {
   }
   return Number(value);
 }
-
 const port = setting("PORT", 3001, 1, 65535);
 const sessionHours = setting("SESSION_HOURS", 24, 1, 168);
 const origins = (
@@ -32,28 +30,26 @@ const origins = (
 if (process.env.TRUST_PROXY && !["0", "1"].includes(process.env.TRUST_PROXY)) {
   throw new Error("TRUST_PROXY must be 0 or 1.");
 }
-const db = openDatabase();
+const db = await openDatabase();
 const app = createApp({
   db,
   origins,
   sessionHours,
   trustProxy: process.env.TRUST_PROXY === "1",
 });
-app.locals.services.ai.recover();
-const scheduler = startScheduler(db, app.locals.services);
+
 const host = process.env.HOST || "127.0.0.1";
 const server = app.listen(port, host, () =>
   console.log(`UFeedback API listening on http://${host}:${port}`),
 );
-server.on("error", (error) => {
+server.on("error", async (error) => {
   console.error(`Unable to start UFeedback: ${error.code || error.message}`);
-  db.close();
+  await db.close();
   process.exitCode = 1;
 });
 function shutdown() {
-  scheduler.stop();
-  server.close(() => {
-    db.close();
+  server.close(async () => {
+    await db.close();
     process.exit(0);
   });
   setTimeout(() => process.exit(1), 10000).unref();

@@ -29,7 +29,15 @@ const ratingLabels = ["Very poor", "Poor", "Okay", "Good", "Excellent"];
 
 export function ReportPage({ route }) {
   const { token, user, meta, notify } = useApp();
-  const locations = useLoad("/locations", { public: true });
+  const schools = useLoad("/schools", { public: true });
+  const [selection, setSelection] = useState(
+    route.query.get("school") || "uw-tacoma",
+  );
+  const school = user?.schoolId || selection;
+  const locations = useLoad(
+    `/locations?schoolId=${encodeURIComponent(school)}`,
+    { public: true },
+  );
   const initial =
     route.query.get("location") ||
     new URLSearchParams(window.location.search).get("location") ||
@@ -38,8 +46,7 @@ export function ReportPage({ route }) {
     [category, setCategory] = useState("facilities"),
     [rating, setRating] = useState(0);
   const [description, setDescription] = useState(""),
-    [anonymous, setAnonymous] = useState(true),
-    [emailUpdates, setEmailUpdates] = useState(false);
+    [anonymous, setAnonymous] = useState(true);
   const [files, setFiles] = useState([]),
     [suggestions, setSuggestions] = useState([]),
     [joining, setJoining] = useState(null);
@@ -50,8 +57,19 @@ export function ReportPage({ route }) {
     locations.data &&
     !locations.data.items.some((item) => item.id === initial);
   useEffect(() => {
-    if (initial) setLocation(initial);
-  }, [initial]);
+    if (initial) {
+      setLocation(initial);
+      const controller = new AbortController();
+      api(`/locations/${encodeURIComponent(initial)}`, {
+        signal: controller.signal,
+      })
+        .then((value) => {
+          if (!user) setSelection(value.schoolId);
+        })
+        .catch(() => {});
+      return () => controller.abort();
+    }
+  }, [initial, user?.schoolId]);
   useEffect(() => {
     setJoining(null);
   }, [location, category]);
@@ -84,8 +102,8 @@ export function ReportPage({ route }) {
       setError("Choose a rating before submitting.");
       return;
     }
-    if (files.some((file) => file.size > 5 * 1024 * 1024)) {
-      setError("Each photo must be under 5 MB.");
+    if (files.some((file) => file.size > 3 * 1024 * 1024)) {
+      setError("Each photo must be under 3 MB.");
       return;
     }
     setBusy(true);
@@ -99,7 +117,6 @@ export function ReportPage({ route }) {
           rating,
           description,
           anonymous: !user || anonymous,
-          emailUpdates: !!user && emailUpdates,
           ...(joining ? { issueId: joining } : {}),
         },
       });
@@ -143,7 +160,25 @@ export function ReportPage({ route }) {
             <span className="step-number">1</span>
             <h2>Where are you?</h2>
           </div>
-          <ErrorBox error={locations.error} />
+          <label>
+            School
+            <select
+              value={school}
+              disabled={!!user}
+              onChange={(e) => {
+                setSelection(e.target.value);
+                setLocation("");
+                setSuggestions([]);
+              }}
+            >
+              {schools.data?.items.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ErrorBox error={locations.error || schools.error} />
           {invalidLocation && (
             <p className="helper warning">
               This QR location is not recognized. Choose a location below.
@@ -275,7 +310,7 @@ export function ReportPage({ route }) {
               }}
             />
             <span className="field-meta">
-              Up to 3 photos, 5 MB each. Visible to you and authorized staff.
+              Up to 3 photos, 3 MB each. Visible to you and authorized staff.
             </span>
           </label>
           <label className="check-row">
@@ -294,23 +329,7 @@ export function ReportPage({ route }) {
               </small>
             </span>
           </label>
-          {user && (
-            <label className="check-row">
-              <input
-                type="checkbox"
-                checked={emailUpdates}
-                onChange={(e) => setEmailUpdates(e.target.checked)}
-              />
-              <span>
-                Request email updates
-                <small>
-                  {meta?.features.email
-                    ? "Delivery is limited to configured test recipients."
-                    : "Email is not connected. Check your tracking page for updates."}
-                </small>
-              </span>
-            </label>
-          )}
+
           <p className="helper">
             For emergencies, use your campus emergency channel.
           </p>

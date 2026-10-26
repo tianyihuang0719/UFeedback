@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.14.0 <25" },
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
   "scripts": {
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
@@ -15,6 +17,7 @@
     "check": "node scripts/check.mjs",
     "demo": "npm --prefix backend run demo",
     "backup": "npm --prefix backend run backup",
-    "verify-backup": "npm --prefix backend run verify-backup"
+    "verify-backup": "npm --prefix backend run verify-backup",
+    "check:deployment": "node scripts/check-deployment.mjs"
   }
 }
