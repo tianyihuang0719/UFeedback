@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { api, apiBase } from "../lib/api.js";
+import { useEffect, useState } from "react";
+import { apiBase } from "../lib/api.js";
 import { useApp } from "../state.jsx";
 import { ErrorBox, Icon, PageTitle, useLoad } from "../ui.jsx";
 
@@ -8,16 +8,29 @@ export function LocationsPage() {
   const schools = useLoad("/schools", { public: true });
   const [selection, setSelection] = useState("uw-tacoma");
   const school = user?.schoolId || selection;
+  const [search, setSearch] = useState("");
+  const [page, setPage] = useState(0);
+  useEffect(() => {
+    setSearch("");
+    setPage(0);
+  }, [school]);
   const result = useLoad(`/locations?schoolId=${encodeURIComponent(school)}`, {
     public: true,
   });
+  const buildings = (result.data?.items || []).filter((item) =>
+    `${item.name} ${item.building}`
+      .toLowerCase()
+      .includes(search.trim().toLowerCase()),
+  );
+  const pageCount = Math.max(1, Math.ceil(buildings.length / 12));
+  const currentPage = Math.min(page, pageCount - 1);
   return (
     <div className="qr-page">
       <PageTitle
         title="Campus locations"
         action={
           <button className="secondary no-print" onClick={() => window.print()}>
-            Print QR codes
+            Print this page
           </button>
         }
       />
@@ -35,11 +48,36 @@ export function LocationsPage() {
           ))}
         </select>
       </label>
+      <label className="no-print">
+        Search buildings
+        <input
+          type="search"
+          value={search}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(0);
+          }}
+          placeholder="Building name or abbreviation"
+        />
+      </label>
       <ErrorBox error={result.error || schools.error} />
+      <p>
+        {buildings.length} buildings · Page {currentPage + 1} of {pageCount}
+      </p>
+      <div className="action-row no-print" aria-label="Building pages">
+        <button className="secondary" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
+          Previous
+        </button>
+        <button className="secondary" disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>
+          Next
+        </button>
+      </div>
       <div className="qr-grid">
-        {result.data?.items.map((location) => (
+        {buildings.slice(currentPage * 12, (currentPage + 1) * 12).map((location) => (
           <section className="panel qr-card" key={location.id}>
-            <p className="eyebrow">{location.building}</p>
+            {location.building !== location.name && (
+              <p className="eyebrow">{location.building}</p>
+            )}
             <h2>{location.name}</h2>
             <img
               src={`${apiBase}/locations/${encodeURIComponent(location.id)}/qr`}

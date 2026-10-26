@@ -16,7 +16,7 @@ Vercel Hobby + Supabase Free，使用平台免费域名。GitHub PR #13 已经�
 
 ## 已验证
 
-- 本地完整检查：44/44 后端测试通过，接口契约、前端构建及部署打包检查通过。
+- 本地完整检查：46/46 后端测试通过，接口契约、前端构建及部署打包检查通过。新增三校目录、逐校提交/二维码、停用地点及旧数据追踪回归。
 - GitHub CI 40304393702 四项通过，包含原生 PostgreSQL 17 的迁移、连接池、事务和统计验证。
 - 真实 HTTPS 站点：健康接口、学校列表、注册登录、学校隔离、匿名追踪、私有图片上传和读取、拒绝公开图片读取、建单和状态更新、统计、一次性密码恢复及会话撤销。
 - 浏览器已检查正式站点的反馈表单、管理员登录与统计页面。
@@ -26,8 +26,10 @@ Vercel Hobby + Supabase Free，使用平台免费域名。GitHub PR #13 已经�
 
 ## 初始设置与后续事项
 
-- 学校：University of Washington Tacoma、Demo University。
+- 学校：University of Washington Tacoma、University of Washington Bothell、University of Washington Seattle；Demo University 已停用。官方建筑目录分别 23、27、224 个，见 [地点来源](CAMPUS_LOCATIONS.md)。
 - UW Tacoma 管理员用户名：tiany。密码和恢复码保存在维护人的本地私密文件 backend/data/cloud-admin.txt，不能提交 GitHub。
+- Bothell / Seattle 管理员：tiany_bothell / tiany_seattle，凭据在 backend/data/cloud-campus-admins.txt。完整手工验收的 13 个账号角色和操作步骤见 [操作清单](ACCEPTANCE_WALKTHROUGH.md)。
+- 版本 5 升级前完成生产数据/照片备份并校验；升级后比对现有用户、反馈、问题、会话、工单、照片、处理历史、更新和周报，内容未改动。浏览器验证三校搜索、二维码分页、建筑预填和本地提交。
 - 无阻止当前非 AI 版本使用的已知部署 blocker。
 - 后续需要真实 AI 接入和质量评估，才能满足课程最终 AI 功能要求。
 - 两位队友仍需提供 GitHub 用户名，完成邀请与角色分配；继续核对最终评分项。

@@ -23,6 +23,14 @@ try {
     "Use an empty disposable database",
   );
   await seedLocations(db);
+  assert.deepEqual(
+    await db.prepare("SELECT school_id,count(*) AS buildings FROM locations WHERE active=1 GROUP BY school_id ORDER BY school_id").all(),
+    [
+      { school_id: "uw-bothell", buildings: 27 },
+      { school_id: "uw-seattle", buildings: 224 },
+      { school_id: "uw-tacoma", buildings: 23 },
+    ],
+  );
   const admin = await createUser(
     db,
     {
@@ -36,7 +44,7 @@ try {
   );
   assert.ok((await createSession(db, admin.id)).token);
   const report = await createReport(db, {
-    locationId: "GWP320",
+    locationId: "UWT-GWP",
     category: "facilities",
     rating: 2,
     description: "PostgreSQL native concurrency check",

@@ -25,6 +25,8 @@ npm --prefix backend run create-user -- --username admin --school uw-tacoma --na
 
 Public registration creates students only. Staff permissions can then be assigned through the administrator's **Account** page. Save the account recovery code; resetting a password does not require email. School membership is fixed for each account.
 
+The active campuses are UW Tacoma, UW Bothell and UW Seattle. [Campus buildings and official sources](docs/CAMPUS_LOCATIONS.md) lists the catalog; [the complete manual walkthrough](docs/ACCEPTANCE_WALKTHROUGH.md) starts with the 13-account setup for testing every role and campus.
+
 ## Commands
 
 | Command | Purpose |

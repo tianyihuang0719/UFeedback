@@ -24,7 +24,7 @@ Usernames are case-insensitive, 3–40 ASCII letters/numbers/dots/underscores/hy
 - GET /api/meta: enums and real feature flags. Production AI, email and OIDC are disabled.
 - GET /api/schools: `{items:[{id,name}]}` active schools.
 - GET /api/locations?schoolId=...: `{items:[{id,name,building,schoolId}]}`; an authenticated account always uses its own school. Guests default to uw-tacoma if omitted.
-- GET /api/locations/:id: public location metadata including schoolId, allowing old QR links to resolve their school.
+- GET /api/locations/:id: active building metadata including schoolId. Retired room/demo IDs return 404; existing report tracking remains available.
 - GET /api/locations/:id/qr: SVG linking to PUBLIC_APP_URL and `#/report?school=...&location=...`.
 - GET /api/similar?locationId=...&text=...: at most five staff-approved public issue titles; keyword matching only. Private report content is never returned.
 

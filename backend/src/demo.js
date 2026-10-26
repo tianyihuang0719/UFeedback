@@ -47,7 +47,7 @@ try {
   }
   const rows = [
     [
-      "GWP320",
+      "UWT-GWP",
       "facilities",
       2,
       "Demo: The classroom heater is not working during morning lectures.",
@@ -55,7 +55,7 @@ try {
       "open",
     ],
     [
-      "GWP320",
+      "UWT-GWP",
       "facilities",
       2,
       "Demo: Wi-Fi disconnects frequently near the back of the classroom.",
@@ -63,7 +63,7 @@ try {
       "acknowledged",
     ],
     [
-      "DINING-DEMO",
+      "UWT-UWY",
       "dining",
       3,
       "Demo: Please add more vegetarian lunch options.",
@@ -71,7 +71,7 @@ try {
       "open",
     ],
     [
-      "EVENT-DEMO",
+      "UWT-WPH",
       "events",
       5,
       "Demo: The campus welcome event was well organized and welcoming.",
@@ -79,7 +79,7 @@ try {
       "resolved",
     ],
     [
-      "GWP320",
+      "UWT-GWP",
       "facilities",
       1,
       "Demo: Water leaking at the classroom entrance makes the floor slippery.",
@@ -87,7 +87,7 @@ try {
       "acknowledged",
     ],
     [
-      "DINING-DEMO",
+      "UWT-UWY",
       "dining",
       4,
       "Demo: The lunch staff were helpful with dietary questions.",
