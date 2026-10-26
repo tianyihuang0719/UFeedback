@@ -1,0 +1,980 @@
+{
+  "startedAt": "2026-10-26T12:05:06.347Z",
+  "endedAt": "2026-10-26T13:02:42.541Z",
+  "site": "https://ufeedback-tianyi.vercel.app",
+  "gitRevision": "5a2508288c50b645078846e33c15f4a636ad0f0d",
+  "liveBundle": "/assets/index-DPIRVsOY.js",
+  "accounts": {
+    "TA": {
+      "username": "tiany",
+      "schoolId": "uw-tacoma",
+      "role": "admin",
+      "department": null
+    },
+    "BA": {
+      "username": "tiany_bothell",
+      "schoolId": "uw-bothell",
+      "role": "admin",
+      "department": null
+    },
+    "SA": {
+      "username": "tiany_seattle",
+      "schoolId": "uw-seattle",
+      "role": "admin",
+      "department": null
+    },
+    "TF": {
+      "username": "staff_facilities",
+      "schoolId": "uw-tacoma",
+      "role": "staff",
+      "department": "facilities"
+    },
+    "TD": {
+      "username": "staff_dining",
+      "schoolId": "uw-tacoma",
+      "role": "staff",
+      "department": "dining"
+    },
+    "TE": {
+      "username": "staff_events",
+      "schoolId": "uw-tacoma",
+      "role": "staff",
+      "department": "events"
+    },
+    "TG": {
+      "username": "staff_general",
+      "schoolId": "uw-tacoma",
+      "role": "staff",
+      "department": "general"
+    },
+    "BF": {
+      "username": "bothell_facilities",
+      "schoolId": "uw-bothell",
+      "role": "staff",
+      "department": "facilities"
+    },
+    "SF": {
+      "username": "seattle_facilities",
+      "schoolId": "uw-seattle",
+      "role": "staff",
+      "department": "facilities"
+    },
+    "T1": {
+      "username": "student1",
+      "schoolId": "uw-tacoma",
+      "role": "student",
+      "department": null
+    },
+    "T2": {
+      "username": "student2",
+      "schoolId": "uw-tacoma",
+      "role": "student",
+      "department": null
+    },
+    "B1": {
+      "username": "bothell_student1",
+      "schoolId": "uw-bothell",
+      "role": "student",
+      "department": null
+    },
+    "S1": {
+      "username": "seattle_student1",
+      "schoolId": "uw-seattle",
+      "role": "student",
+      "department": null
+    }
+  },
+  "reports": {
+    "F2": {
+      "reportId": "856b75f6-36d8-42c1-888e-b8f9bd65c3cf",
+      "issueId": "78c48495-2450-4084-877b-cf069e8d2424",
+      "originalIssueId": "0b6e6a8f-f3f0-4fe7-a78b-f02c3532c68f",
+      "category": "facilities",
+      "rating": 3,
+      "anonymous": false,
+      "status": "resolved",
+      "locationId": "UWT-GWP"
+    },
+    "D1": {
+      "reportId": "b89c3ca7-8f7d-482d-873c-5bd4a83841c0",
+      "issueId": "f3164ce1-431b-4e51-9882-6b61e77fa7d6",
+      "originalIssueId": "f3164ce1-431b-4e51-9882-6b61e77fa7d6",
+      "category": "dining",
+      "rating": 1,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-UWY"
+    },
+    "E1": {
+      "reportId": "32ac0465-9005-4099-81f8-fc8c4ed76130",
+      "issueId": "7519e5bc-43ad-4583-b85f-c4e264784ec6",
+      "originalIssueId": "7519e5bc-43ad-4583-b85f-c4e264784ec6",
+      "category": "events",
+      "rating": 4,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-WPH"
+    },
+    "G1": {
+      "reportId": "25a15cb9-2609-460f-acde-5ef333848b04",
+      "issueId": "7d4d5450-55cd-478f-bfa7-6215eb34881b",
+      "originalIssueId": "7d4d5450-55cd-478f-bfa7-6215eb34881b",
+      "category": "other",
+      "rating": 5,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-MAT"
+    },
+    "B-F1": {
+      "reportId": "865bcfc4-843d-446d-8eb0-54c7fc4f498e",
+      "issueId": "dd8bc2eb-0d98-4214-a7e1-ab94510eed42",
+      "originalIssueId": "dd8bc2eb-0d98-4214-a7e1-ab94510eed42",
+      "category": "facilities",
+      "rating": 2,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWB-UW1"
+    },
+    "S-F1": {
+      "reportId": "6c82c16b-f81d-4ff8-a360-847fb6095436",
+      "issueId": "22ede40a-6b36-47fa-ac2b-538d35c240f3",
+      "originalIssueId": "22ede40a-6b36-47fa-ac2b-538d35c240f3",
+      "category": "facilities",
+      "rating": 3,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWS-973189"
+    },
+    "V1": {
+      "reportId": "c6e5a85c-9ecc-486a-884b-35fe91193777",
+      "issueId": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+      "originalIssueId": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+      "category": "facilities",
+      "rating": 4,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-GWP"
+    },
+    "F1": {
+      "reportId": "a7be16b7-c480-4e57-950e-076332e7f3d3",
+      "issueId": "78c48495-2450-4084-877b-cf069e8d2424",
+      "originalIssueId": "78c48495-2450-4084-877b-cf069e8d2424",
+      "category": "facilities",
+      "rating": 2,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-GWP"
+    },
+    "F3": {
+      "reportId": "5c20ee8f-69be-4e29-880e-ea37d06874fb",
+      "issueId": "78c48495-2450-4084-877b-cf069e8d2424",
+      "originalIssueId": "78c48495-2450-4084-877b-cf069e8d2424",
+      "category": "facilities",
+      "rating": 1,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-GWP"
+    },
+    "F4": {
+      "reportId": "79dc0a1f-bc5b-4c77-9449-52dc0f9d6177",
+      "issueId": "0476d837-b7da-4d70-aa91-385868987919",
+      "originalIssueId": "0476d837-b7da-4d70-aa91-385868987919",
+      "category": "facilities",
+      "rating": 3,
+      "anonymous": true,
+      "status": "resolved",
+      "locationId": "UWT-GWP"
+    }
+  },
+  "statistics": {
+    "TA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 9,
+      "issueCount": 7,
+      "averageRating": 2.88888888888889,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 6,
+          "averageRating": 2.66666666666667
+        },
+        {
+          "category": "dining",
+          "reportCount": 1,
+          "averageRating": 1
+        },
+        {
+          "category": "events",
+          "reportCount": 1,
+          "averageRating": 4
+        },
+        {
+          "category": "other",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 9,
+          "averageRating": 2.88888888888889
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        },
+        {
+          "status": "resolved",
+          "issueCount": 6
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "78c48495-2450-4084-877b-cf069e8d2424",
+          "title": "Heating broken in GWP",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 3,
+          "averageRating": 2
+        },
+        {
+          "id": "f3164ce1-431b-4e51-9882-6b61e77fa7d6",
+          "title": "[验收-20261026-D1] Dining acceptance: service and meals at YMCA.",
+          "category": "dining",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "University YMCA Student Center",
+          "reportCount": 1,
+          "averageRating": 1
+        },
+        {
+          "id": "0476d837-b7da-4d70-aa91-385868987919",
+          "title": "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+          "title": "[验收-20261026-V1] Guest acceptance <script>void(0)</script> <b>literal text</b>.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 4
+        },
+        {
+          "id": "7519e5bc-43ad-4583-b85f-c4e264784ec6",
+          "title": "[验收-20261026-E1] Campus events acceptance at Philip Hall.",
+          "category": "events",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "William W. Philip Hall",
+          "reportCount": 1,
+          "averageRating": 4
+        },
+        {
+          "id": "7d4d5450-55cd-478f-bfa7-6215eb34881b",
+          "title": "[验收-20261026-G1] General acceptance suggestion at Mattress Factory.",
+          "category": "other",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mattress Factory",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ]
+    },
+    "BA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 2,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "dd8bc2eb-0d98-4214-a7e1-ab94510eed42",
+          "title": "[验收-20261026-B-F1] Bothell UW1 heating acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Founders Hall",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ]
+    },
+    "SA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "22ede40a-6b36-47fa-ac2b-538d35c240f3",
+          "title": "[验收-20261026-S-F1] Seattle Mary Gates lighting acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mary Gates Hall",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    },
+    "TF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 6,
+      "issueCount": 4,
+      "averageRating": 2.66666666666667,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 6,
+          "averageRating": 2.66666666666667
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 6,
+          "averageRating": 2.66666666666667
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        },
+        {
+          "status": "resolved",
+          "issueCount": 3
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "78c48495-2450-4084-877b-cf069e8d2424",
+          "title": "Heating broken in GWP",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 3,
+          "averageRating": 2
+        },
+        {
+          "id": "0476d837-b7da-4d70-aa91-385868987919",
+          "title": "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+          "title": "[验收-20261026-V1] Guest acceptance <script>void(0)</script> <b>literal text</b>.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ]
+    },
+    "TD": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "dining",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 1,
+      "byCategory": [
+        {
+          "category": "dining",
+          "reportCount": 1,
+          "averageRating": 1
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 1
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "f3164ce1-431b-4e51-9882-6b61e77fa7d6",
+          "title": "[验收-20261026-D1] Dining acceptance: service and meals at YMCA.",
+          "category": "dining",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "University YMCA Student Center",
+          "reportCount": 1,
+          "averageRating": 1
+        }
+      ]
+    },
+    "TE": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "events",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 4,
+      "byCategory": [
+        {
+          "category": "events",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "7519e5bc-43ad-4583-b85f-c4e264784ec6",
+          "title": "[验收-20261026-E1] Campus events acceptance at Philip Hall.",
+          "category": "events",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "William W. Philip Hall",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ]
+    },
+    "TG": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "other",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 5,
+      "byCategory": [
+        {
+          "category": "other",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "7d4d5450-55cd-478f-bfa7-6215eb34881b",
+          "title": "[验收-20261026-G1] General acceptance suggestion at Mattress Factory.",
+          "category": "other",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mattress Factory",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ]
+    },
+    "BF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 2,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "dd8bc2eb-0d98-4214-a7e1-ab94510eed42",
+          "title": "[验收-20261026-B-F1] Bothell UW1 heating acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Founders Hall",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ]
+    },
+    "SF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "22ede40a-6b36-47fa-ac2b-538d35c240f3",
+          "title": "[验收-20261026-S-F1] Seattle Mary Gates lighting acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mary Gates Hall",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    }
+  },
+  "baseline": {
+    "TA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    },
+    "BA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "SA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "TF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    },
+    "TD": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "dining",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "TE": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "events",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "TG": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "other",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "BF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "SF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    }
+  },
+  "summary": {
+    "id": "f3ddb7a5-fa99-401e-a670-4e0d68bf7696",
+    "status": "published",
+    "stats": {
+      "start": "2026-10-20T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 5,
+      "issueCount": 3,
+      "averageRating": 2.6,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 5,
+          "averageRating": 2.6
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 5,
+          "averageRating": 2.6
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 2
+        },
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "78c48495-2450-4084-877b-cf069e8d2424",
+          "title": "Heating broken in GWP",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 3,
+          "averageRating": 2
+        },
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+          "title": "[验收-20261026-V1] Guest acceptance <script>void(0)</script> <b>literal text</b>.",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ]
+    }
+  },
+  "features": {
+    "authentication": "username_password",
+    "aiTriage": false,
+    "email": false,
+    "emailMode": "off",
+    "photos": true,
+    "duplicateDetection": true,
+    "oidc": false,
+    "oidcLabel": null,
+    "weeklyScheduler": false
+  },
+  "tickets": {
+    "combinedIssue": [
+      {
+        "id": "c308d422-f30a-4fce-b9b6-cb3063881557",
+        "status": "cancelled",
+        "source": "staff"
+      },
+      {
+        "id": "f15e9cc9-3c75-4d3e-9705-0f3aea8c4903",
+        "status": "cancelled",
+        "source": "staff"
+      },
+      {
+        "id": "e7b02ac1-11a9-484e-b6a1-0d96801ac067",
+        "status": "resolved",
+        "source": "staff"
+      }
+    ],
+    "historyEvents": 44
+  },
+  "preservedLegacy": {
+    "location": {
+      "id": "EVENT-DEMO",
+      "name": "Demo event space",
+      "building": "Demo campus"
+    },
+    "reportCount": 1,
+    "historyCount": 1
+  },
+  "restoration": {
+    "TF": "staff/facilities",
+    "T2Password": "restored to original accounts_info value",
+    "newT2RecoveryCode": "stored only in ignored backend/data/acceptance-20261026-private.json"
+  },
+  "initialGitRevision": "f3e0427",
+  "deployment": {
+    "pullRequestUrl": "https://github.com/tianyihuang0719/UFeedback/pull/16",
+    "sourceCommit": "967c337d28ffa2954c59f6aea7145661862f1940",
+    "mergeCommit": "5a2508288c50b645078846e33c15f4a636ad0f0d",
+    "ciPassed": true,
+    "ciUrl": "https://github.com/tianyihuang0719/UFeedback/actions/runs/40326780479",
+    "reviewException": "Explicitly authorized by human maintainer in this chat",
+    "expectedBundle": "/assets/index-DPIRVsOY.js",
+    "currentBundle": "/assets/index-DPIRVsOY.js",
+    "productionRegressionPassed": true,
+    "bundle": "/assets/index-DPIRVsOY.js",
+    "productionDeploymentUrl": "https://vercel.com/tianyi4/ufeedback/6Z39i6mDWkgojGPSEgaqWvXUqCbw",
+    "verifiedAt": "2026-10-26T13:02:44.534Z",
+    "health": {
+      "status": "ok",
+      "service": "ufeedback-backend",
+      "ai": "not_connected"
+    },
+    "preservedPhotoMetadataCounts": {
+      "F1": 1,
+      "F2": 3,
+      "B-F1": 1,
+      "S-F1": 1
+    },
+    "scope": "Read existing attachment metadata only; no further photo submission after user pause.",
+    "backendTamperChecks": {
+      "crossDepartmentAssignee": 400,
+      "staffDepartmentTransfer": 403
+    },
+    "acceptanceCounts": {
+      "total": 110,
+      "passed": 105,
+      "failed": 0,
+      "notExecuted": 5
+    }
+  }
+}

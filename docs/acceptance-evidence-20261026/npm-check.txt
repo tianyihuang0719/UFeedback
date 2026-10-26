@@ -1,0 +1,78 @@
+
+> ufeedback@0.1.0 check
+> node scripts/check.mjs
+
+PASS: shared enums and 10 AI fixture records. Model performance is not evaluated by this check.
+
+> ufeedback-backend@0.1.0 test
+> node --test --test-concurrency=1 test/*.test.js test/ai/*.test.js
+
+✔ unconfigured AI makes no network request and leaves feedback available for manual review (2168.9968ms)
+✔ validated AI tool requests create one real, correctly attributed ticket and retries do not duplicate it (1599.7139ms)
+✔ tool requests outside maintenance policy cannot change data or create tickets (1543.5974ms)
+✔ staff decisions are protected, including staff edits made while the model is responding (1601.2567ms)
+✔ missing required tool goes to review, and acknowledgement failure retains an executed ticket (1644.3454ms)
+✔ daily workflow limit prevents additional billable tasks (1541.5606ms)
+✔ Responses adapter uses strict schema, bounds tool arguments and sends actual execution results back (25.8268ms)
+✔ unknown tool arguments, refusals and incomplete responses fail closed (0.7899ms)
+✔ AI summary reads the scoped stats tool, validates evidence and persists an unpublished snapshot (1520.2889ms)
+✔ summary narrative with fabricated evidence or numerical claims is rejected (1.957ms)
+✔ evaluation reports errors as inconclusive instead of counting them as correct classifications (0.6853ms)
+✔ real HTTP workflow: anonymous feedback, review, ticket, acknowledgement and resolution (2066.506ms)
+✔ registration, real password login, expiry and logout revoke sessions (1768.9937ms)
+✔ students cannot self-promote and staff are restricted to their department (1773.3683ms)
+✔ anonymous identity is hidden from staff and tracking requires ownership or a capability (1692.352ms)
+✔ ticket creation is idempotent and cancellation preserves history (1610.6132ms)
+✔ status transitions are validated, ticket status follows reopen, cancelled tickets stay cancelled (1569.5863ms)
+✔ input validation, malformed JSON and parameterized storage (1644.8272ms)
+✔ PostgreSQL persists reports, accounts and sessions across database reopen (2990.3588ms)
+✔ statistics use actual stored ratings, a half-open UTC range and department scope (1474.6659ms)
+✔ summaries retain a stats snapshot, start as staff drafts and require scoped publication (1559.2545ms)
+✔ auth rate limiting cannot be bypassed by spoofing X-Forwarded-For (1431.3701ms)
+✔ unapproved browser origins cannot create data (1382.9437ms)
+✔ admin transfers clear incompatible assignments and immediately change department access (1559.5276ms)
+✔ campus catalog exposes only three schools and distinct building catalogs; every campus supports feedback and QR codes (2112.9071ms)
+✔ version 5 retires room/demo choices while preserving old accounts, reports, sessions and tracking (1407.7537ms)
+✔ school selection fixes account scope; cross-school staff cannot read or mutate reports, summaries, assignments or statistics (2164.345ms)
+✔ username registration is case-insensitive, validates school and denies arbitrary role or email fields (1576.9857ms)
+✔ account recovery is single-use, rotates its code and revokes all old sessions (1639.8673ms)
+✔ cloud preparation refuses to modify a database used by another application (1169.2128ms)
+✔ only school administrators grant staff access; changes revoke sessions and cannot promote admins (1440.3368ms)
+✔ rate limits persist across separate application instances (1547.3416ms)
+✔ parallel ticket requests are idempotent and failed nested transactions leave no partial writes (1391.6293ms)
+✔ private Supabase storage uses server-only credentials and fails closed without writing locally (2.4896ms)
+✔ real photo upload re-encodes content, protects reads and enforces the attachment cap (2178.4394ms)
+✔ invalid raster content, extra multipart fields and oversized uploads fail without storing a photo (1478.77ms)
+✔ only staff-curated public issues appear in suggestions; joining preserves private report access (1455.5926ms)
+✔ merge retains feedback and updates while cancelling duplicate effective tickets (1396.9339ms)
+✔ notification opt-in creates private outbox entries; offline processing makes previews, not delivery claims (1373.5915ms)
+✔ SMTP mode blocks recipients outside the explicit allowlist without contacting the transport (1424.8137ms)
+✔ QR and external-service status are available without fake external success (1360.0462ms)
+✔ backup is a consistent readable snapshot with protected photos and preserves version-one data on migration (6423.4218ms)
+✔ OIDC validates browser binding, state, nonce and one-time exchange; new identities never become staff (1337.3302ms)
+✔ disabled scheduler never calls a model, and no-data weekly runs are not repeated (1250.7034ms)
+✔ tenant UPN mapping is explicit, tenant-bound and cannot automatically link a local account (1397.1299ms)
+✔ combined deployment serves frontend assets while protecting dotfiles and retaining API routing (1351.4897ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 46
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73047.8316
+
+> frontend@0.0.0 build
+> vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 25 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.51 kB │ gzip:  0.31 kB
+dist/assets/index-BauttcXT.css   24.19 kB │ gzip:  6.02 kB
+dist/assets/index-DFaxDn8m.js   273.21 kB │ gzip: 82.53 kB
+
+✓ built in 169ms
+Deployment dependency trace: 452 files, 21.2 MiB; private local data excluded. Cloud runtime still requires live verification.

@@ -1,0 +1,36 @@
+{
+  "pullRequestUrl": "https://github.com/tianyihuang0719/UFeedback/pull/16",
+  "sourceCommit": "967c337d28ffa2954c59f6aea7145661862f1940",
+  "mergeCommit": "5a2508288c50b645078846e33c15f4a636ad0f0d",
+  "ciPassed": true,
+  "ciUrl": "https://github.com/tianyihuang0719/UFeedback/actions/runs/40326780479",
+  "reviewException": "Explicitly authorized by human maintainer in this chat",
+  "expectedBundle": "/assets/index-DPIRVsOY.js",
+  "currentBundle": "/assets/index-DPIRVsOY.js",
+  "productionRegressionPassed": true,
+  "bundle": "/assets/index-DPIRVsOY.js",
+  "productionDeploymentUrl": "https://vercel.com/tianyi4/ufeedback/6Z39i6mDWkgojGPSEgaqWvXUqCbw",
+  "verifiedAt": "2026-10-26T13:02:44.534Z",
+  "health": {
+    "status": "ok",
+    "service": "ufeedback-backend",
+    "ai": "not_connected"
+  },
+  "preservedPhotoMetadataCounts": {
+    "F1": 1,
+    "F2": 3,
+    "B-F1": 1,
+    "S-F1": 1
+  },
+  "scope": "Read existing attachment metadata only; no further photo submission after user pause.",
+  "backendTamperChecks": {
+    "crossDepartmentAssignee": 400,
+    "staffDepartmentTransfer": 403
+  },
+  "acceptanceCounts": {
+    "total": 110,
+    "passed": 105,
+    "failed": 0,
+    "notExecuted": 5
+  }
+}
