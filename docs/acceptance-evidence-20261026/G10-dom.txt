@@ -1,0 +1,142 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- complementary:
+  - link "U UFeedback":
+    - /url: "#/report"
+    - generic: U
+    - generic: UFeedback
+  - navigation "Main navigation":
+    - link "New feedback +":
+      - /url: "#/report"
+      - text: New feedback
+      - generic: +
+    - link "My reports":
+      - /url: "#/my"
+      - text: My reports
+    - link "Triage inbox":
+      - /url: "#/staff"
+      - text: Triage inbox
+    - link "Insights":
+      - /url: "#/insights"
+      - text: Insights
+    - link "Location QR codes":
+      - /url: "#/locations"
+      - text: Location QR codes
+    - link "Account":
+      - /url: "#/account"
+      - text: Account
+- banner:
+  - generic: UFeedback / Staff workspace
+  - generic: T
+  - strong: Tianyi
+  - generic: Administrator
+  - button "Sign out":
+- main:
+  - link "← Back to inbox":
+    - /url: "#/staff"
+  - paragraph: Garretson Woodruff & Pratt · Facilities
+  - heading "Heating broken in GWP" [level=1]
+  - generic: Resolved
+  - generic: Normal
+  - generic: Reviewed
+  - heading "Review & routing" [level=2]
+  - paragraph: "Acceptance test: manual staff review, no external maintenance request."
+  - generic: 3 reports
+  - generic: Average rating 2.0/5
+  - paragraph: AI is not connected. Review manually.
+  - heading "Send an update to reporters" [level=2]
+  - paragraph: Visible to all reporters.
+  - textbox "Public update message":
+    - /placeholder: Share progress or the outcome.
+  - button "Send update" [disabled]
+  - button "Reopen issue"
+  - heading "Reports 3" [level=2]
+  - strong: Student
+  - generic: 3/5
+  - paragraph: "[验收-20261026-F2] GWP 320 heating is broken, named duplicate for acceptance."
+  - text: Oct 26, 5:05 AM
+  - link "Attached report photo":
+    - /url: [private blob URL redacted]
+    - img "Attached report photo"
+  - link "Attached report photo":
+    - /url: [private blob URL redacted]
+    - img "Attached report photo"
+  - link "Attached report photo":
+    - /url: [private blob URL redacted]
+    - img "Attached report photo"
+  - generic: Reviewed
+  - button "Review"
+  - button "Run AI review" [disabled]
+  - paragraph: "Staff: Acceptance test: manual staff review, no external maintenance request."
+  - strong: Anonymous student
+  - generic: 2/5
+  - paragraph: "[验收-20261026-F1] GWP 320 heating is broken"
+  - text: Oct 26, 5:09 AM
+  - link "Attached report photo":
+    - /url: [private blob URL redacted]
+    - img "Attached report photo"
+  - generic: Reviewed
+  - button "Review"
+  - button "Run AI review" [disabled]
+  - paragraph: "Staff: Acceptance F1: heating report manually checked by Facilities."
+  - strong: Anonymous student
+  - generic: 1/5
+  - paragraph: "[验收-20261026-F3] heating broken, another anonymous report."
+  - text: Oct 26, 5:12 AM
+  - generic: Reviewed
+  - button "Review"
+  - button "Run AI review" [disabled]
+  - paragraph: "Staff: Acceptance test: manual staff review, no external maintenance request."
+  - heading "Updates & audit trail" [level=2]
+  - paragraph: "[验收-20261026-F2] Source update retained after merge."
+  - text: Oct 26, 5:10 AM
+  - paragraph: "[验收-20261026-F1] Heating inspection scheduled; automatic refresh check."
+  - text: Oct 26, 5:12 AM
+  - paragraph: "[验收-20261026-F1] Acceptance test complete; test issue resolved."
+  - text: Oct 26, 5:25 AM
+  - generic "View internal audit history (36)"
+  - complementary:
+    - heading "Issue details" [level=3]
+    - text: Title
+    - textbox "Title": Heating broken in GWP
+    - text: Category
+    - combobox "Category":
+      - option "Facilities" [selected]
+      - option "Dining"
+      - option "Events"
+      - option "Other"
+    - text: Urgency
+    - combobox "Urgency":
+      - option "Low"
+      - option "Normal" [selected]
+      - option "Urgent"
+    - text: Assign to
+    - combobox "Assign to":
+      - option "Unassigned"
+      - option "staff_dining · Dining" [selected]
+      - option "staff_events · Events"
+      - option "staff_facilities · Facilities"
+      - option "staff_general · General"
+      - option "Tianyi · Admin"
+    - text: Routing reason
+    - textbox "Routing reason": "Acceptance test: manual staff review, no external maintenance request."
+    - checkbox "Share as a similar open issue The title will be visible to other students. Remove private information first." [checked]
+    - text: Share as a similar open issue
+    - generic: The title will be visible to other students. Remove private information first.
+    - alert: Choose a staff member from the issue department or an admin.
+    - button "Save details"
+    - heading "Maintenance tickets" [level=3]
+    - code: "#c308d422"
+    - generic: Cancelled
+    - paragraph: Acceptance F2 duplicate source maintenance ticket
+    - generic: Created by staff
+    - code: "#f15e9cc9"
+    - generic: Cancelled
+    - paragraph: "Acceptance F1: internal inspection ticket for heating."
+    - generic: Created by staff
+    - code: "#e7b02ac1"
+    - generic: Resolved
+    - paragraph: "Acceptance F1: replacement active ticket retained for merge."
+    - generic: Created by staff
+    - generic "Merge a duplicate"
+    - option "Choose an issue" [selected]

@@ -1,0 +1,671 @@
+{
+  "total": 110,
+  "passed": 104,
+  "failed": 1,
+  "notExecuted": 5,
+  "productionDeploymentPending": true,
+  "rows": [
+    {
+      "id": "A01",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "游客首页可匿名提交，无后台导航。"
+    },
+    {
+      "id": "A02",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "注册仅三个 UW 校区，无 Demo University。"
+    },
+    {
+      "id": "A03",
+      "status": "通过",
+      "method": "既有账号复验/本地页面",
+      "note": "复用用户预先注册的4个学生；本地新注册验证43字符恢复码、保存勾选及 Continue。"
+    },
+    {
+      "id": "A04",
+      "status": "通过",
+      "method": "既有账号复验/本地API",
+      "note": "复用6个已授权账号；本地公开注册新工作人员候选账号时角色始终为 Student。"
+    },
+    {
+      "id": "A05",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "学生进入 My reports；工作人员/管理员进入队列；刷新保留、退出清除导航。"
+    },
+    {
+      "id": "A06",
+      "status": "通过",
+      "method": "线上页面/本地API",
+      "note": "STUDENT1 大写登录同一账号；本地重复和大小写重复注册均409。"
+    },
+    {
+      "id": "A07",
+      "status": "通过",
+      "method": "线上表单/本地API",
+      "note": "缺姓名/学校、非法或超长用户名、短密码均被拒绝。"
+    },
+    {
+      "id": "A08",
+      "status": "通过",
+      "method": "线上API",
+      "note": "错误密码和不存在用户名均401，未返回会话。"
+    },
+    {
+      "id": "A09",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "Account 显示固定学校和当前身份，无自选学校或升级入口。"
+    },
+    {
+      "id": "A10",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "游客/学生后台受限；TF 降级后实际页面显示 Staff sign-in required。"
+    },
+    {
+      "id": "B01",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "TA 实际重新授予 TF Staff/Facilities，成功后旧会话失效。"
+    },
+    {
+      "id": "B02",
+      "status": "通过",
+      "method": "线上API",
+      "note": "TA/BA/SA 实际重授其余5名员工正确角色和部门；最终重新登录均成功。"
+    },
+    {
+      "id": "B03",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "全部6名员工旧会话失效，新会话学校/部门正确，后台导航恢复。"
+    },
+    {
+      "id": "B04",
+      "status": "通过",
+      "method": "线上API",
+      "note": "三校管理员和6部门队列范围正确；F1 分派管理员时 TF 仍可读，权限不依赖 assignee。"
+    },
+    {
+      "id": "B05",
+      "status": "通过",
+      "method": "线上API",
+      "note": "跨校、未知用户名授权404；无跨校权限泄露。"
+    },
+    {
+      "id": "B06",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "修改管理员被403拒绝；Student/Staff 均无 School staff access。"
+    },
+    {
+      "id": "C01",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "Tacoma 23、Bothell 27、Seattle 224。"
+    },
+    {
+      "id": "C02",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "gWp、UW1、Mary Gates 分别匹配正确校区建筑。"
+    },
+    {
+      "id": "C03",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "无结果0条，清空恢复，第二页搜索返回第一页。"
+    },
+    {
+      "id": "C04",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "Tacoma 第一页12条、末页11条，边界按钮禁用，换校清空搜索并回第一页。"
+    },
+    {
+      "id": "C05",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "T1/B1/S1 均实际验证 School 锁定；目录只含本校建筑。"
+    },
+    {
+      "id": "C06",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "GWP 建筑卡链接正确预填 Tacoma 和 UWT-GWP。"
+    },
+    {
+      "id": "C07",
+      "status": "通过",
+      "method": "线上页面/用户实测",
+      "note": "SVG 已下载；用户亲自手机扫码并明确反馈 pass。"
+    },
+    {
+      "id": "C08",
+      "status": "通过",
+      "method": "系统打印预览",
+      "note": "GWP 搜索结果打印为一页，仅目录标题和当前建筑二维码；取消后数据不变。"
+    },
+    {
+      "id": "C09",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "已选 GWP 后改搜索 YMCA，已选建筑保持 GWP。"
+    },
+    {
+      "id": "C10",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "游客先选 GWP 相似问题再切 Bothell，建筑及加入选择均清空。"
+    },
+    {
+      "id": "C11",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "B1 打开 Tacoma QR 警告且无有效建筑；选 UW1 后有效；跨校提交API400。"
+    },
+    {
+      "id": "C12",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "旧 GWP320 QR 提示不可识别；已停用目录项404。"
+    },
+    {
+      "id": "C13",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "原有 Demo event space 反馈、保存追踪码、照片元数据和历史保留；旧名称未被映射成新楼。"
+    },
+    {
+      "id": "D01",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "F1 匿名、GWP、评分2、正常图片实际提交成功；发生在照片暂停前。"
+    },
+    {
+      "id": "D02",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "Report submitted、建筑、评分、Open 和照片正确，完整码私密保存，后续仍可追踪。"
+    },
+    {
+      "id": "D03",
+      "status": "通过",
+      "method": "线上API/后台页面",
+      "note": "F2 实名创建；后台显示 Student，F1 显示 Anonymous student。"
+    },
+    {
+      "id": "D04",
+      "status": "通过",
+      "method": "线上API",
+      "note": "D1/E1/G1 覆盖 Dining/Events/General；全套评分覆盖1至5并核对保存值。"
+    },
+    {
+      "id": "D05",
+      "status": "通过",
+      "method": "线上API",
+      "note": "B1/S1 在各自校区提交 B-F1/S-F1，进入正确学校。"
+    },
+    {
+      "id": "D06",
+      "status": "通过",
+      "method": "线上API/页面",
+      "note": "游客 V1 默认匿名创建，无账号即可凭码追踪。"
+    },
+    {
+      "id": "D07",
+      "status": "通过",
+      "method": "线上表单/API",
+      "note": "缺评分、缺建筑、短/超长描述及跨校请求不创建报告；修正后正常提交。"
+    },
+    {
+      "id": "D08",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "10份测试反馈各有唯一报告ID；提交忙碌时按钮禁用，未出现重复记录。"
+    },
+    {
+      "id": "E01",
+      "status": "通过",
+      "method": "暂停前线上API/页面",
+      "note": "JPEG/PNG/WebP 均上传成功；页面用授权 blob 显示，服务端私有存储。"
+    },
+    {
+      "id": "E02",
+      "status": "未执行",
+      "method": "部分已验证",
+      "note": "API 已验证3张上限及第4张拒绝；一次多选3/4张的完整页面流程按用户要求停止。"
+    },
+    {
+      "id": "E03",
+      "status": "通过",
+      "method": "暂停前线上API",
+      "note": "超过3MiB返回413；非图片和损坏 JPEG 返回400，未保存损坏图片。"
+    },
+    {
+      "id": "E04",
+      "status": "未执行",
+      "method": "部分已验证",
+      "note": "API 累计上限通过；Add another photo 的完整页面补传流程按用户要求停止。"
+    },
+    {
+      "id": "E05",
+      "status": "通过",
+      "method": "暂停前线上API/页面",
+      "note": "授权 TF 可读；T2、其他部门/学校及无凭据游客被403/404拒绝。"
+    },
+    {
+      "id": "E06",
+      "status": "未执行",
+      "method": "用户暂停",
+      "note": "报告成功但照片失败后从追踪页补传的分支未继续执行。"
+    },
+    {
+      "id": "F01",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "T1 的匿名和实名报告均可从账号找到，与本机码独立。"
+    },
+    {
+      "id": "F02",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "隔离浏览器游客 Saved on this browser 仅显示已保存 V1。"
+    },
+    {
+      "id": "F03",
+      "status": "通过",
+      "method": "独立线上浏览器",
+      "note": "干净 IAB 无凭据时要求恢复；完整 V1 码恢复正确反馈。"
+    },
+    {
+      "id": "F04",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "仅ID、错误密钥和其他报告完整码均不能读取目标报告。"
+    },
+    {
+      "id": "F05",
+      "status": "通过",
+      "method": "独立线上浏览器/API",
+      "note": "T2 未保存 F1 码时无法读取描述和照片；不会被 Edge 原有保存码污染。"
+    },
+    {
+      "id": "F06",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "清除本机码后服务器记录仍在；再次输入完整码成功恢复 V1。"
+    },
+    {
+      "id": "F07",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "T2 清除本机码后，账号仍能从 Account reports 找到 F3。"
+    },
+    {
+      "id": "F08",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "追踪页保持打开，工作人员发更新后自动出现；未手动刷新，状态仍 Open。"
+    },
+    {
+      "id": "F09",
+      "status": "未执行",
+      "method": "本地补充通过",
+      "note": "线上本人报告少于26条，按清单记未执行；本地27条已验证25+2分页和首末页按钮。"
+    },
+    {
+      "id": "G01",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "TF 默认 Open，6名员工仅能读取各校各部门队列。"
+    },
+    {
+      "id": "G02",
+      "status": "通过",
+      "method": "线上API",
+      "note": "BA/BF、SA/SF 只看各自学校，TA 可见 Tacoma 四类别。"
+    },
+    {
+      "id": "G03",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "标题搜索、状态、紧急度、审核、类别筛选与 Refresh 均正确。"
+    },
+    {
+      "id": "G04",
+      "status": "未执行",
+      "method": "线上部分/本地补充",
+      "note": "线上空结果与恢复通过；线上不足26问题，翻页未执行；本地27问题分页及搜索回第一页通过。"
+    },
+    {
+      "id": "G05",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "原文、评分均值、照片、审核与历史正确；匿名不泄露身份，实名显示姓名。"
+    },
+    {
+      "id": "G06",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "标题、紧急度、原因、同部门分派及 Unassigned 保存/刷新保留；修复后重验。"
+    },
+    {
+      "id": "G07",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "人工分类/子类/情绪/紧急度/理由保存，source=staff。"
+    },
+    {
+      "id": "G08",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "保留待审及取消待审均保存正确。"
+    },
+    {
+      "id": "G09",
+      "status": "通过",
+      "method": "线上API/修复回归页面",
+      "note": "普通员工转部门403；管理员转移后权限立即变更；修复后自动清空失效分派。"
+    },
+    {
+      "id": "G10",
+      "status": "失败",
+      "method": "初测失败后已修复",
+      "note": "初测管理员菜单列出其他部门；代码已修复，本地回归和GitHub CI通过，生产部署待维护人审核豁免。"
+    },
+    {
+      "id": "H01",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "F1 公开标题 Heating broken in GWP，Share 保存并生效。"
+    },
+    {
+      "id": "H02",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "T2 只看到公开标题、数量和状态，不看到 F1/F2 私密原文或身份。"
+    },
+    {
+      "id": "H03",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "F3 实际加入 F1，相同 issueId、报告数增加；问题不增加。"
+    },
+    {
+      "id": "H04",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "My issue is different 后实际无照片提交 F4，创建独立 issueId。"
+    },
+    {
+      "id": "H05",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "换建筑/类别清除加入选择；撤销公开或解决后不再可加入。"
+    },
+    {
+      "id": "H06",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "F2 实际合并进 F1，源页显示合并提示及跳转，目标3份报告。"
+    },
+    {
+      "id": "H07",
+      "status": "通过",
+      "method": "线上API",
+      "note": "F2 原追踪码仍有效，看到目标处理结果及合并前更新。"
+    },
+    {
+      "id": "H08",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "菜单仅允许相容目标；跨校、跨类别/地点和已解决目标写入均被拒绝。"
+    },
+    {
+      "id": "H09",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "源目标均有工单时，目标有效工单保留；源工单取消并留历史。"
+    },
+    {
+      "id": "I01",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "F1 实际创建内部工单并写历史，未连接学校官方系统。"
+    },
+    {
+      "id": "I02",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "有效工单时创建表单隐藏；重复API返回同工单，只有1个有效。"
+    },
+    {
+      "id": "I03",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "Cancel 后 Keep ticket 正确退出取消，工单仍有效。"
+    },
+    {
+      "id": "I04",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "确认取消保留原因和审计；可重建替代工单。"
+    },
+    {
+      "id": "I05",
+      "status": "通过",
+      "method": "线上API",
+      "note": "Dining/Events/General 创建维修工单409。"
+    },
+    {
+      "id": "I06",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "公开更新可见且不改状态；空消息按钮禁用。"
+    },
+    {
+      "id": "I07",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "Open→Acknowledged，工单和历史同步。"
+    },
+    {
+      "id": "I08",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "Acknowledged→Resolved；Open 页面无直接 Resolve 按钮；工单同步完成。"
+    },
+    {
+      "id": "I09",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "Resolved 可重开；取消工单不复活，历史保留。"
+    },
+    {
+      "id": "I10",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "Acknowledged 也可重开；最后重新确认并解决。"
+    },
+    {
+      "id": "I11",
+      "status": "通过",
+      "method": "线上API/追踪",
+      "note": "Bothell、Seattle 本校 Facilities 完整审核/工单/更新/确认/解决闭环。"
+    },
+    {
+      "id": "I12",
+      "status": "通过",
+      "method": "线上API",
+      "note": "Dining、Events、General 完整审核/更新/确认/解决，无维修工单。"
+    },
+    {
+      "id": "J01",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "UTC 日期区间及 Through 当天包含行为已核对；日期用真实按键提交。"
+    },
+    {
+      "id": "J02",
+      "status": "通过",
+      "method": "线上API/页面",
+      "note": "独立枚举授权报告核对总数、不同问题、评分均值和已解决数。"
+    },
+    {
+      "id": "J03",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "时间图、类别、Top concerns 与授权问题详情相符。"
+    },
+    {
+      "id": "J04",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "管理员切类别统计改变；员工固定部门；三校统计隔离。"
+    },
+    {
+      "id": "J05",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "空区间0计数、均分—；反向区间拒绝并显示错误。"
+    },
+    {
+      "id": "J06",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "人工 TF 周报保存 Draft，统计快照固化。"
+    },
+    {
+      "id": "J07",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "TF 周报 Published，仅工作人员工作区可见，无邮件发送。"
+    },
+    {
+      "id": "J08",
+      "status": "通过",
+      "method": "线上API/页面",
+      "note": "新增 F4 后 TF 实时6份报告，已存快照仍5份；快照对象逐字段相同。"
+    },
+    {
+      "id": "J09",
+      "status": "通过",
+      "method": "线上API",
+      "note": "跨校与其他部门看不到 TF 周报；员工也看不到全类别管理员周报。"
+    },
+    {
+      "id": "J10",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "AI按钮禁用，模型/周报生成端点503；AI/OIDC/SMTP/调度均关闭。"
+    },
+    {
+      "id": "K01",
+      "status": "通过",
+      "method": "线上API/页面入口",
+      "note": "T2 连续旋转恢复码；旧码失效，新码私密保存。"
+    },
+    {
+      "id": "K02",
+      "status": "通过",
+      "method": "线上API",
+      "note": "错误当前密码401，不生成新码。"
+    },
+    {
+      "id": "K03",
+      "status": "通过",
+      "method": "线上API/页面入口",
+      "note": "Forgot password 字段正确；有效码实际重置并生成下一枚码。"
+    },
+    {
+      "id": "K04",
+      "status": "通过",
+      "method": "线上API/独立页面",
+      "note": "临时新密码可登录、旧密码失败、已用码不可重用、旧会话失效；之后恢复原密码。"
+    },
+    {
+      "id": "K05",
+      "status": "通过",
+      "method": "线上API",
+      "note": "旧/不完整恢复码及短新密码失败，账号保持正确状态。"
+    },
+    {
+      "id": "K06",
+      "status": "通过",
+      "method": "线上API",
+      "note": "TF→Dining 撤销会话、清分派、限制 Dining；最终恢复 Facilities。"
+    },
+    {
+      "id": "K07",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "TF降Student后无后台导航，直接链接受限；最终恢复Staff并从页面登录成功。"
+    },
+    {
+      "id": "K08",
+      "status": "通过",
+      "method": "本地短会话",
+      "note": "真实3.6秒会话过期后后台要求登录，刷新仍拒绝；未冒充生产等待24小时。"
+    },
+    {
+      "id": "L01",
+      "status": "通过",
+      "method": "线上API/独立页面",
+      "note": "游客、学生、其他部门、其他学校对非授权问题均不能读取/修改。"
+    },
+    {
+      "id": "L02",
+      "status": "通过",
+      "method": "线上API",
+      "note": "报告、人员、分派、合并、工单、统计、周报按学校和部门隔离；照片暂停前也已验证。"
+    },
+    {
+      "id": "L03",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "完整报告码可访问对应报告；码只存本机私密文件。"
+    },
+    {
+      "id": "L04",
+      "status": "通过",
+      "method": "线上页面",
+      "note": "无害 script/HTML 字符串作为普通文本展示。"
+    },
+    {
+      "id": "L05",
+      "status": "通过",
+      "method": "本地页面",
+      "note": "一次503请求显示错误，刷新恢复，未重复创建反馈；照片失败分支归E06未执行。"
+    },
+    {
+      "id": "L06",
+      "status": "通过",
+      "method": "390像素窄屏",
+      "note": "登录、注册、无照片提交、追踪、后台详情/设置、建筑搜索和翻页可操作，无正文水平溢出。"
+    },
+    {
+      "id": "L07",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "未知页面 Page not found；未知报告/地点/照片/API均404，无他人数据。"
+    },
+    {
+      "id": "L08",
+      "status": "通过",
+      "method": "本地压力/线上正常操作",
+      "note": "本地第21次认证、第61次提交、第301次API分别429；线上正常登录遇限流即遵守 Retry-After，随后成功。"
+    },
+    {
+      "id": "L09",
+      "status": "通过",
+      "method": "线上页面/API",
+      "note": "初测刷新、关闭重开、重新登录后报告/工单/周报仍在，原历史反馈保持可读；部署后复验待执行。"
+    }
+  ],
+  "recordedAt": "2026-10-26T12:52:23.560Z",
+  "supersededBy": "case-results.json"
+}
