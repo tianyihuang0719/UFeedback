@@ -40,11 +40,13 @@ Never commit `.env`, credentials, databases, backups or uploaded photos.
 
 ## Deployment and status
 
+Live course deployment: [UFeedback](https://ufeedback-tianyi.vercel.app/). Production follows `main`; see the verification record below.
+
 Follow [DEPLOYMENT.md](docs/DEPLOYMENT.md). Production uses a Supabase PostgreSQL transaction pooler and private Storage bucket. Vercel serves the UI and API from one origin. No disk persistence or background process is required.
 
 The zero-cost release explicitly disables model calls, school SSO and SMTP. Updates appear in **My reports** and private tracking. AI adapters and offline evaluation remain available for a later separately authorized integration; this release does not yet satisfy the course's final AI requirement.
 
-See [verification status](docs/PROGRESS.md), [operations](docs/OPERATIONS.md), [API](backend/docs/API.md) and [scope changes](docs/PROJECT.md). Cloud deployment must be checked against real accounts before it is considered verified.
+See [verification status](docs/PROGRESS.md), [operations](docs/OPERATIONS.md), [API](backend/docs/API.md) and [scope changes](docs/PROJECT.md) for tested flows and remaining course work.
 
 ## Collaboration
 

@@ -1,41 +1,19 @@
 # UFeedback backend
 
-Express + SQLite API. Application behavior and current configuration are exposed by GET /api/meta. Root README is the main startup guide; the full contract is [docs/API.md](docs/API.md).
+Express + PostgreSQL API. Local development uses embedded PGlite; production uses Supabase PostgreSQL and private Storage through Vercel. Follow the [root setup guide](../README.md) and [API contract](docs/API.md).
 
-## Features
+Username accounts choose a school at registration. Public users are students; a school administrator assigns staff roles. Privileged access checks school and department. Recovery codes are one-time secrets, and resetting a password revokes existing sessions.
 
-Local accounts and expiring sessions; student/staff/admin permissions; reports, issues, tickets and audit; manual and optional AI review; private photos; curated similar issues and merging; real statistics and draft/published summaries; notification outbox; optional OIDC; durable AI queue and scheduled weekly drafts.
+Photos accept JPEG/PNG/WebP below 3 MiB, up to three per report, and are re-encoded without metadata. Every read requires ownership, a private tracking code or authorized staff access. The storage bucket is private.
 
-## Local setup
-
-From the root run npm run setup, then npm run dev. For backend-only startup use npm run dev:backend. Default database is backend/data/ufeedback.sqlite; automatic numbered migrations preserve prior records.
-
-Administrators/staff are created with the management command, never by public role selection:
+Run root setup/dev/check commands. To create a privileged account, use:
 
 ```text
-npm --prefix backend run create-user -- --email staff@example.test --name Staff --role staff --department facilities
+npm --prefix backend run create-user -- --username staff --school uw-tacoma --name Staff --role staff --department facilities
 ```
 
-Password entry is hidden. Staff departments are facilities, dining, events and general. No default passwords exist.
+The CLI prompts privately for a password. No default credentials are committed. Existing SQLite data is preserved and can be imported into a separate empty PostgreSQL database.
 
-## External adapters
+The zero-cost production entry disables AI, SSO, SMTP and background scheduling. Offline adapter/security regression fixtures remain in test/legacy. Live AI integration remains a separate course requirement.
 
-AI requires AI_ENABLED=1, OPENAI_API_KEY and OPENAI_MODEL. The adapter uses the Responses API and validates output locally. Each workflow has bounded calls and output tokens, a timeout and a shared daily task cap; this is not a monetary billing cap. Failures preserve feedback for staff review. Human overrides are protected.
-
-OIDC requires issuer, application credentials, callback and public app URL. It uses PKCE, state, nonce, signature verification and a one-time exchange. It never auto-links a local account by matching email or assigns staff/admin from email domain. See the school-specific claim policy in [external connections](../docs/EXTERNAL_CONNECTIONS.md).
-
-Without SMTP, processing an opted-in notification writes a private .eml preview. SMTP additionally requires an explicit recipient allowlist. Sending to general unverified addresses is intentionally unsupported. A successful transport response is not proof of inbox delivery; live delivery still needs testing.
-
-Photos accept one JPEG/PNG/WebP per upload, 5 MB maximum, 20 megapixels maximum, up to three per report. Files are decoded, re-encoded to WebP and stripped of metadata. Every read checks owner/tracking capability or staff department permission. The upload folder is not public static content.
-
-## Background tasks
-
-The server checks durable AI jobs every 30 seconds and recovers interrupted running jobs on restart. Paid calls remain off without explicit configuration. Optional weekly summaries cover the previous complete Monday-to-Monday UTC week, stay as drafts, and are deduplicated by week/category. Weekly failures have at most three automatic attempts. A configured admin automation account is required; in-app manual generation remains available. Keep one API instance for this SQLite course deployment.
-
-## Verification
-
-npm test runs real HTTP and offline provider/identity tests, without contacting paid external services. Browser flows are verified separately. Operational commands and rollback-safe restore instructions are in [operations](../docs/OPERATIONS.md).
-
-## Remaining external verification
-
-Real model behavior/cost, SMTP sender and recipient delivery, real Google/Microsoft/UW sign-in, public HTTPS, persistent-volume restart behavior and deployed scheduling are not verified without those resources.
+See [deployment](../docs/DEPLOYMENT.md), [operations](../docs/OPERATIONS.md) and [verified progress](../docs/PROGRESS.md). The test suite covers real HTTP workflows, permissions, concurrent recovery, migration and snapshot restoration; CI also uses native PostgreSQL 17.
