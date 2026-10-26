@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible failure
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Node version, browser and branch/commit.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Screenshots or request IDs. Remove passwords and tokens.

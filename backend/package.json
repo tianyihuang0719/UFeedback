@@ -1,0 +1,18 @@
+{
+  "name": "ufeedback-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UFeedback course project: persistent feedback, authentication and internal maintenance tickets",
+  "engines": { "node": ">=24.14.0 <25" },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "test": "node --test",
+    "seed": "node --env-file-if-exists=.env src/cli.js seed",
+    "create-user": "node --env-file-if-exists=.env src/cli.js create-user"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

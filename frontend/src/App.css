@@ -1,0 +1,23 @@
+.workspace { max-width: 1100px; margin: 0 auto; padding: 32px 28px; }
+header { display: flex; align-items: center; gap: 12px; }
+header strong { font-size: 22px; letter-spacing: -0.6px; }
+.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #153d36; color: white; font-size: 23px; font-weight: 800; }
+.tag { margin-left: auto; font-size: 12px; color: #68736e; border: 1px solid #d9e0d9; border-radius: 99px; padding: 7px 12px; }
+.intro { padding: 86px 0 30px; max-width: 740px; }
+.eyebrow { color: #46766a; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; }
+h1 { font-size: clamp(36px, 6vw, 62px); line-height: 1.08; letter-spacing: -2.8px; font-weight: 600; margin: 20px 0; }
+.lead { font-size: 18px; line-height: 1.65; color: #5a6760; max-width: 650px; }
+.connection { display: flex; align-items: flex-start; gap: 13px; background: #edf3ee; border: 1px solid #dbe6dc; padding: 21px; border-radius: 12px; }
+.connection strong { font-size: 14px; }
+.connection p { margin: 6px 0 0; font-size: 13px; color: #58695c; }
+.indicator { margin-top: 5px; width: 9px; height: 9px; border-radius: 50%; background: #a6aa8a; flex: 0 0 auto; }
+.indicator[data-state="connected"] { background: #2d8463; }
+.indicator[data-state="error"] { background: #b9693b; }
+.modules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 26px 0 54px; }
+article { border: 1px solid #e0e4dc; background: #fffef9; border-radius: 12px; padding: 25px; }
+.number { color: #819086; font-size: 12px; }
+h2 { font-size: 19px; letter-spacing: -0.4px; margin-top: 24px; }
+article p { color: #69736a; font-size: 14px; line-height: 1.7; min-height: 72px; }
+.module-state { font-size: 11px; color: #3c6455; }
+footer { border-top: 1px solid #dfe4da; padding-top: 22px; color: #7c857c; font-size: 12px; }
+@media (max-width: 720px) { .workspace { padding: 24px 20px; } .tag { max-width: 126px; font-size: 10px; } .intro { padding-top: 54px; } .modules { grid-template-columns: 1fr; } article p { min-height: auto; } h1 { letter-spacing: -1.5px; } }

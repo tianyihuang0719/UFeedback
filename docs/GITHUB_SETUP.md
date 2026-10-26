@@ -1,0 +1,43 @@
+# GitHub 初始化与访问
+
+目标仓库：**https://github.com/tianyihuang0719/UFeedback**，私有，默认分支 main。
+
+## 仓库内容已经准备
+
+- 两个模块独立锁定依赖，统一 Node.js 版本和根目录命令。
+- `.env.example`、本地数据库忽略规则、种子地点和私有账号创建命令。
+- API 契约、角色目录边界、共享枚举和 AI 初步评估样例。
+- CI、PR 模板、feature/bug 模板、starter task 数据。
+- CODEOWNERS 目前只有注释示例，没有可用队友账号时不伪造自动审核人。
+
+## 仓库规则
+
+目标设置：仅 Squash 合并、合并后删除功能分支、启用 Issues。目标 main 保护：至少另一人一次批准、四项 CI 通过、分支与 main 同步、讨论已解决、禁止强推和删除。
+
+**实际服务端保护是否生效，必须以 GitHub API 或设置页面确认。** 私有仓库的保护能力取决于账户计划；如果 GitHub 返回不支持，这套规则只能先按团队约定执行，不应把仓库改为公开来绕过限制。可以后启用 GitHub Education/Pro 等适合的计划。
+
+可复查：
+
+```text
+gh api repos/tianyihuang0719/UFeedback/branches/main/protection
+gh run list --repo tianyihuang0719/UFeedback
+```
+
+初始化的实际验证结果及剩余事项记录在 [Setup issue](https://github.com/tianyihuang0719/UFeedback/issues/9)。不要把“配置文件已写好”当作“GitHub 已强制启用”。
+
+## 队友加入
+
+1. 两位队友各自创建 GitHub 账号并提供用户名。
+2. 仓库所有者在 Settings → Collaborators 添加，队友接受邀请。
+3. 给每人分配 A/B/C 和任务，按 TEAM.md 填写 CODEOWNERS 的实际账号。用户名必须有仓库写权限。
+4. 各自在自己电脑 clone、setup、创建本地账号和运行 check。
+
+在邀请被接受前，其他人无法 clone 私有仓库。当前没有队友用户名，因此没有发送邀请或分配具体 assignee。
+
+## 后续协作入口
+
+- Tasks: https://github.com/tianyihuang0719/UFeedback/issues
+- Review: https://github.com/tianyihuang0719/UFeedback/pulls
+- Checks: https://github.com/tianyihuang0719/UFeedback/actions
+
+日常操作见根目录 CONTRIBUTING.md。推送功能分支只是备份/共享工作；通过 PR 合并后才进入 main，其他人才会在下次 pull main 时拿到。

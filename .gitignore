@@ -1,24 +1,25 @@
-# Dependencies and generated application files
-node_modules/
-.next/
-dist/
-build/
-coverage/
-.venv/
-venv/
-__pycache__/
-*.py[cod]
+# Dependencies and generated output
+**/node_modules/
+**/dist/
+**/coverage/
+tmp/
+*.log
 
-# Local configuration and secrets
+# Private local configuration and runtime data
 .env
 .env.*
 !.env.example
-!.env.*.example
+!**/.env.example
+**/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
 
-# Scratch files and document previews
-work/
-~$*
-*.tmp
-*.log
+# Local editors and operating systems
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/
+.codex/
+.agents/
