@@ -34,6 +34,7 @@ assert.ok(
   included.some((x) => x.includes("/sharp/")),
   "image processing missing from deployment",
 );
+assert.ok(included.includes("backend/certs/supabase-ca-2021.crt"), "Supabase verification certificate missing from deployment");
 assert.ok(
   !included.some((x) =>
     /(?:^|\/)\.env(?:\.|$)|\.sqlite$|^backend\/data\//.test(x),

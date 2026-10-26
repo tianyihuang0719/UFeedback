@@ -10,14 +10,21 @@ export async function openDatabase(
   let engine, pool;
   if (url) {
     const connection = new URL(url);
+    let ssl;
     if (!["localhost", "127.0.0.1", "[::1]"].includes(connection.hostname)) {
-      connection.searchParams.set("sslmode", "verify-full");
+      ssl = { rejectUnauthorized: true };
+      if (/^(?:[a-z0-9-]+\.pooler\.supabase\.com|db\.[a-z0-9]+\.supabase\.co)$/.test(connection.hostname)) {
+        ssl.ca = await readFile(new URL("../certs/supabase-ca-2021.crt", import.meta.url), "utf8");
+      }
+      // A URL sslmode must not override the verified CA/hostname configuration.
+      for (const key of ["sslmode", "sslrootcert", "sslcert", "sslkey", "ssl", "uselibpqcompat"]) connection.searchParams.delete(key);
     }
     const { default: pg } = await import("pg");
     pg.types.setTypeParser(20, Number);
     pg.types.setTypeParser(1700, Number);
     pool = new pg.Pool({
       connectionString: connection.href,
+      ...(ssl ? { ssl } : {}),
       max: 3,
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 10000,

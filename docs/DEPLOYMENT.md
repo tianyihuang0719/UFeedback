@@ -35,6 +35,8 @@
 
 云端准备命令只接受空的专用数据库或带有 UFeedback 身份标记的数据库，遇到其他应用的表会停止。迁移 004 创建项目标记，线上入口也会核对该标记，避免误连其他项目。
 
+Supabase 数据库连接使用控制台提供的公开 CA 证书 `backend/certs/supabase-ca-2021.crt`，同时验证证书链和主机名。证书来自 [官方数据库证书下载](https://supabase-downloads.s3-ap-southeast-1.amazonaws.com/prod/ssl/prod-ca-2021.crt)，不是服务密钥；不要使用关闭证书验证的连接配置。
+
 ## 上线验收
 
 - `/health` 返回 ok；首页、静态资源、学校列表和 QR 可访问。
