@@ -14,7 +14,9 @@
 
 目标设置：仅 Squash 合并、合并后删除功能分支、启用 Issues。目标 main 保护：至少另一人一次批准、四项 CI 通过、分支与 main 同步、讨论已解决、禁止强推和删除。
 
-**实际服务端保护是否生效，必须以 GitHub API 或设置页面确认。** 私有仓库的保护能力取决于账户计划；如果 GitHub 返回不支持，这套规则只能先按团队约定执行，不应把仓库改为公开来绕过限制。可以后启用 GitHub Education/Pro 等适合的计划。
+**初始化实际结果：私有仓库与合并设置已生效；首次四项 CI 全部通过；main 强制保护未启用。** GitHub 保护接口返回 HTTP 403，要求升级 GitHub Pro 或改为公开仓库。仓库继续保持私有，这套审核/检查规则先按团队约定执行。是否采用适合的 Education/Pro 计划由仓库所有者后续决定。
+
+首次 CI：[40278296862](https://github.com/tianyihuang0719/UFeedback/actions/runs/40278296862)。Contract checks、Backend tests、Frontend build、Container build 均为 success。这是构建验证，不代表已经公开部署。
 
 可复查：
 
