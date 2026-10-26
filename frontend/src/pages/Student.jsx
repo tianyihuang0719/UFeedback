@@ -136,9 +136,7 @@ export function ReportPage({ route }) {
   }
   return (
     <>
-      <PageTitle eyebrow="YOUR CAMPUS, YOUR VOICE" title="New feedback">
-        Tell us what happened. Follow the progress. See what changes.
-      </PageTitle>
+      <PageTitle title="New feedback" />
       <div className="student-layout">
         <form className="panel report-form" onSubmit={submit}>
           <div className="section-heading">
@@ -381,11 +379,8 @@ export function TrackPage({ id, route }) {
   return (
     <>
       <PageTitle
-        eyebrow="FOLLOW YOUR FEEDBACK"
         title={route.query.get("sent") ? "Report submitted" : "Report progress"}
-      >
-        Every update stays here, from the first review to the final response.
-      </PageTitle>
+      />
       {result.error ? (
         <div className="panel narrow">
           <ErrorBox error={result.error} />
@@ -456,7 +451,7 @@ export function TrackPage({ id, route }) {
           </div>
           <aside>
             <section className="panel">
-              <h3>What happens next</h3>
+              <h3>Status history</h3>
               <div className="timeline">
                 {["open", "acknowledged", "resolved"].map((value, i) => {
                   const reached =
@@ -547,9 +542,7 @@ export function MyReportsPage() {
   );
   return (
     <>
-      <PageTitle eyebrow="YOUR FEEDBACK" title="My reports">
-        Follow the issues you have helped bring to light.
-      </PageTitle>
+      <PageTitle title="My reports" />
       <ErrorBox error={server.error} />
       {!user && (
         <div className="info-box">

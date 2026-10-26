@@ -13,7 +13,7 @@ import {
 import "./App.css";
 
 function Workspace() {
-  const { user, meta, signOut } = useApp();
+  const { user, signOut } = useApp();
   const route = useRoute();
   const staff = user && ["staff", "admin"].includes(user.role);
   const nav = [
@@ -101,7 +101,6 @@ function Workspace() {
           </span>
           <span>UFeedback</span>
         </a>
-        <div className="sidebar-label">YOUR WORKSPACE</div>
         <nav aria-label="Main navigation">
           {nav.map(([path, icon, label]) => {
             const active =
@@ -122,21 +121,6 @@ function Workspace() {
             );
           })}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="connection-note">
-            <span className={meta ? "online" : "offline"} />
-            <div>
-              <b>{meta ? "Workspace ready" : "Connecting…"}</b>
-              <small>
-                {meta?.features.aiTriage
-                  ? "AI-assisted triage"
-                  : meta
-                    ? "Staff review available"
-                    : "Waiting for server"}
-              </small>
-            </div>
-          </div>
-        </div>
       </aside>
       <div className="main-shell">
         <header className="topbar">

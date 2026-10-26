@@ -75,9 +75,7 @@ export function InsightsPage() {
     data?.byStatus.find((item) => item.status === "resolved")?.issueCount || 0;
   return (
     <>
-      <PageTitle eyebrow="LISTEN. UNDERSTAND. IMPROVE." title="Campus insights">
-        See the patterns behind individual reports and turn them into action.
-      </PageTitle>
+      <PageTitle title="Campus insights" />
       <div className="filter-bar">
         <label>
           From
@@ -321,7 +319,7 @@ export function InsightsPage() {
             </article>
           ))
         ) : (
-          <Empty title="No summaries yet">Create your first draft above.</Empty>
+          <Empty title="No summaries yet" />
         )}
       </section>
     </>

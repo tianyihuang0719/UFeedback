@@ -145,17 +145,13 @@ export function LocationsPage() {
   return (
     <div className="qr-page">
       <PageTitle
-        eyebrow="FEEDBACK STARTS HERE"
         title="Campus locations"
         action={
           <button className="secondary no-print" onClick={() => window.print()}>
             Print QR codes
           </button>
         }
-      >
-        Scan a code to open the feedback form with the location already
-        selected.
-      </PageTitle>
+      />
       <ErrorBox error={result.error} />
       <div className="qr-grid">
         {result.data?.items.map((location) => (
@@ -228,16 +224,13 @@ export function NotificationsPage() {
   return (
     <>
       <PageTitle
-        eyebrow="KEEP THE LOOP CLOSED"
         title="Notification outbox"
         action={
           <button className="secondary" disabled={busy} onClick={process}>
             {busy ? "Processing…" : "Process pending updates"}
           </button>
         }
-      >
-        Email updates are queued only for signed-in reporters who opted in.
-      </PageTitle>
+      />
       <div className="info-box">
         {result.data?.mode === "smtp_allowlist"
           ? "Email delivery is restricted to configured test recipients."

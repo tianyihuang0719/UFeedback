@@ -66,7 +66,7 @@ export function Empty({ title, children }) {
     <div className="empty">
       <Icon name="inbox" size={30} />
       <h3>{title}</h3>
-      <p>{children}</p>
+      {children && <p>{children}</p>}
     </div>
   );
 }
@@ -82,9 +82,7 @@ export function PageTitle({ title, children, action }) {
     <div className="page-title">
       <div>
         <h1>{title}</h1>
-        {children && typeof children !== "string" && (
-          <div className="subtitle">{children}</div>
-        )}
+        {children && <div className="subtitle">{children}</div>}
       </div>
       {action}
     </div>
@@ -144,7 +142,6 @@ export function Protected({ children }) {
     children
   ) : (
     <Empty title="Staff sign-in required">
-      Use your staff account to access this workspace.{" "}
       <a href="#/login">Sign in</a>
     </Empty>
   );

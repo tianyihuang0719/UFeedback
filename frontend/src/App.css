@@ -62,6 +62,7 @@
 .sidebar nav {
   display: grid;
   gap: 7px;
+  margin-top: 40px;
 }
 .sidebar nav a {
   display: flex;

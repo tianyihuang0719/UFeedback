@@ -39,16 +39,13 @@ export function InboxPage() {
   return (
     <>
       <PageTitle
-        eyebrow="STAFF WORKSPACE"
         title="Triage inbox"
         action={
           <button className="secondary" onClick={result.reload}>
             Refresh
           </button>
         }
-      >
-        A clear view of the issues that need your attention.
-      </PageTitle>
+      />
       <div className="filter-bar">
         <label className="search-label">
           Search
@@ -198,10 +195,7 @@ export function IssuePage({ id }) {
           <p className="helper">
             {issue.location.name} · {labels[issue.department]}
           </p>
-          <PageTitle
-            eyebrow={`${issue.location.name} · ${labels[issue.department]}`}
-            title={issue.title}
-          >
+          <PageTitle title={issue.title}>
             <span className="inline-badges">
               <Badge value={issue.status} />
               <Badge value={issue.urgency} />
