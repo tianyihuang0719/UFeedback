@@ -1,0 +1,6 @@
+Command: npm --prefix frontend run lint
+Exit code: 0
+Errors: 0
+Warnings: 21
+Warning categories: no-unused-vars, only-export-components, set-state-in-effect, exhaustive-deps.
+This is the captured result summary. The change introduces no reported lint error.

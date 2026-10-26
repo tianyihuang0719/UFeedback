@@ -1,0 +1,708 @@
+{
+  "at": "2026-10-26T13:02:42.541Z",
+  "baseline": {
+    "TA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    },
+    "BA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "SA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "TF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    },
+    "TD": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "dining",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "TE": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "events",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "TG": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "other",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "BF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    },
+    "SF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 0,
+      "issueCount": 0,
+      "averageRating": null,
+      "byCategory": [],
+      "daily": [],
+      "byStatus": [],
+      "topIssues": []
+    }
+  },
+  "verified": {
+    "TA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 9,
+      "issueCount": 7,
+      "averageRating": 2.88888888888889,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 6,
+          "averageRating": 2.66666666666667
+        },
+        {
+          "category": "dining",
+          "reportCount": 1,
+          "averageRating": 1
+        },
+        {
+          "category": "events",
+          "reportCount": 1,
+          "averageRating": 4
+        },
+        {
+          "category": "other",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 9,
+          "averageRating": 2.88888888888889
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        },
+        {
+          "status": "resolved",
+          "issueCount": 6
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "78c48495-2450-4084-877b-cf069e8d2424",
+          "title": "Heating broken in GWP",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 3,
+          "averageRating": 2
+        },
+        {
+          "id": "f3164ce1-431b-4e51-9882-6b61e77fa7d6",
+          "title": "[验收-20261026-D1] Dining acceptance: service and meals at YMCA.",
+          "category": "dining",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "University YMCA Student Center",
+          "reportCount": 1,
+          "averageRating": 1
+        },
+        {
+          "id": "0476d837-b7da-4d70-aa91-385868987919",
+          "title": "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+          "title": "[验收-20261026-V1] Guest acceptance <script>void(0)</script> <b>literal text</b>.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 4
+        },
+        {
+          "id": "7519e5bc-43ad-4583-b85f-c4e264784ec6",
+          "title": "[验收-20261026-E1] Campus events acceptance at Philip Hall.",
+          "category": "events",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "William W. Philip Hall",
+          "reportCount": 1,
+          "averageRating": 4
+        },
+        {
+          "id": "7d4d5450-55cd-478f-bfa7-6215eb34881b",
+          "title": "[验收-20261026-G1] General acceptance suggestion at Mattress Factory.",
+          "category": "other",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mattress Factory",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ]
+    },
+    "BA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 2,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "dd8bc2eb-0d98-4214-a7e1-ab94510eed42",
+          "title": "[验收-20261026-B-F1] Bothell UW1 heating acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Founders Hall",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ]
+    },
+    "SA": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": null,
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "22ede40a-6b36-47fa-ac2b-538d35c240f3",
+          "title": "[验收-20261026-S-F1] Seattle Mary Gates lighting acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mary Gates Hall",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    },
+    "TF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 6,
+      "issueCount": 4,
+      "averageRating": 2.66666666666667,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 6,
+          "averageRating": 2.66666666666667
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 6,
+          "averageRating": 2.66666666666667
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "open",
+          "issueCount": 1
+        },
+        {
+          "status": "resolved",
+          "issueCount": 3
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "78c48495-2450-4084-877b-cf069e8d2424",
+          "title": "Heating broken in GWP",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 3,
+          "averageRating": 2
+        },
+        {
+          "id": "0476d837-b7da-4d70-aa91-385868987919",
+          "title": "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+          "title": "uyypy",
+          "category": "facilities",
+          "status": "open",
+          "urgency": "normal",
+          "locationName": "Demo event space",
+          "reportCount": 1,
+          "averageRating": 3
+        },
+        {
+          "id": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+          "title": "[验收-20261026-V1] Guest acceptance <script>void(0)</script> <b>literal text</b>.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Garretson Woodruff & Pratt",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ]
+    },
+    "TD": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "dining",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 1,
+      "byCategory": [
+        {
+          "category": "dining",
+          "reportCount": 1,
+          "averageRating": 1
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 1
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "f3164ce1-431b-4e51-9882-6b61e77fa7d6",
+          "title": "[验收-20261026-D1] Dining acceptance: service and meals at YMCA.",
+          "category": "dining",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "University YMCA Student Center",
+          "reportCount": 1,
+          "averageRating": 1
+        }
+      ]
+    },
+    "TE": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "events",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 4,
+      "byCategory": [
+        {
+          "category": "events",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "7519e5bc-43ad-4583-b85f-c4e264784ec6",
+          "title": "[验收-20261026-E1] Campus events acceptance at Philip Hall.",
+          "category": "events",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "William W. Philip Hall",
+          "reportCount": 1,
+          "averageRating": 4
+        }
+      ]
+    },
+    "TG": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "other",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 5,
+      "byCategory": [
+        {
+          "category": "other",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "7d4d5450-55cd-478f-bfa7-6215eb34881b",
+          "title": "[验收-20261026-G1] General acceptance suggestion at Mattress Factory.",
+          "category": "other",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mattress Factory",
+          "reportCount": 1,
+          "averageRating": 5
+        }
+      ]
+    },
+    "BF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 2,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "dd8bc2eb-0d98-4214-a7e1-ab94510eed42",
+          "title": "[验收-20261026-B-F1] Bothell UW1 heating acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Founders Hall",
+          "reportCount": 1,
+          "averageRating": 2
+        }
+      ]
+    },
+    "SF": {
+      "start": "2026-10-26T00:00:00.000Z",
+      "end": "2026-10-27T00:00:00.000Z",
+      "category": "facilities",
+      "reportCount": 1,
+      "issueCount": 1,
+      "averageRating": 3,
+      "byCategory": [
+        {
+          "category": "facilities",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "daily": [
+        {
+          "date": "2026-10-26",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ],
+      "byStatus": [
+        {
+          "status": "resolved",
+          "issueCount": 1
+        }
+      ],
+      "topIssues": [
+        {
+          "id": "22ede40a-6b36-47fa-ac2b-538d35c240f3",
+          "title": "[验收-20261026-S-F1] Seattle Mary Gates lighting acceptance.",
+          "category": "facilities",
+          "status": "resolved",
+          "urgency": "normal",
+          "locationName": "Mary Gates Hall",
+          "reportCount": 1,
+          "averageRating": 3
+        }
+      ]
+    }
+  },
+  "publishedSummarySnapshot": {
+    "start": "2026-10-20T00:00:00.000Z",
+    "end": "2026-10-27T00:00:00.000Z",
+    "category": "facilities",
+    "reportCount": 5,
+    "issueCount": 3,
+    "averageRating": 2.6,
+    "byCategory": [
+      {
+        "category": "facilities",
+        "reportCount": 5,
+        "averageRating": 2.6
+      }
+    ],
+    "daily": [
+      {
+        "date": "2026-10-26",
+        "reportCount": 5,
+        "averageRating": 2.6
+      }
+    ],
+    "byStatus": [
+      {
+        "status": "open",
+        "issueCount": 2
+      },
+      {
+        "status": "resolved",
+        "issueCount": 1
+      }
+    ],
+    "topIssues": [
+      {
+        "id": "78c48495-2450-4084-877b-cf069e8d2424",
+        "title": "Heating broken in GWP",
+        "category": "facilities",
+        "status": "resolved",
+        "urgency": "normal",
+        "locationName": "Garretson Woodruff & Pratt",
+        "reportCount": 3,
+        "averageRating": 2
+      },
+      {
+        "id": "8d6ba6c7-9b9e-4353-8d4f-c293bb4df7f8",
+        "title": "uyypy",
+        "category": "facilities",
+        "status": "open",
+        "urgency": "normal",
+        "locationName": "Demo event space",
+        "reportCount": 1,
+        "averageRating": 3
+      },
+      {
+        "id": "5c7abc53-161a-43f0-9da9-3d84c29760f4",
+        "title": "[验收-20261026-V1] Guest acceptance <script>void(0)</script> <b>literal text</b>.",
+        "category": "facilities",
+        "status": "open",
+        "urgency": "normal",
+        "locationName": "Garretson Woodruff & Pratt",
+        "reportCount": 1,
+        "averageRating": 4
+      }
+    ]
+  }
+}

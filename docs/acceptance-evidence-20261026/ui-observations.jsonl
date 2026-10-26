@@ -1,0 +1,64 @@
+{"time":"2026-10-26T12:05:33.816Z","ids":["C07"],"status":"PASS","method":"production-browser","detail":"用户亲自确认实体手机扫码通过。"}
+{"time":"2026-10-26T12:05:34.880Z","ids":["C02","C03","C04"],"status":"PASS","method":"production-browser","detail":"Tacoma 搜索不分大小写，零结果/清空及每页12条、末页11条、搜索回第一页正确。"}
+{"time":"2026-10-26T12:06:20.194Z","ids":["C02","C04"],"status":"PASS","method":"production-browser","detail":"UW1 对应 Bothell Founders Hall；Mary Gates 对应 Seattle。学校切换清空搜索并回第一页。"}
+{"time":"2026-10-26T12:06:21.825Z","ids":["C07"],"status":"PASS","method":"production-browser","detail":"浏览器成功下载 GWP 二维码 SVG。"}
+{"time":"2026-10-26T12:06:44.920Z","ids":["C06","C09"],"status":"PASS","method":"production-browser","detail":"二维码链接预填 Tacoma/GWP；改变建筑搜索词仍保留已选 GWP。"}
+{"time":"2026-10-26T12:06:45.195Z","ids":["C10"],"status":"PASS","method":"production-browser","detail":"游客切换到 Bothell 后原建筑清空，新目录只包含本校建筑。"}
+{"time":"2026-10-26T12:06:59.696Z","ids":["A02","A07"],"status":"PASS","method":"production-browser","detail":"注册只有三校；缺姓名、缺学校、非法用户名和短密码被表单约束拦截。"}
+{"time":"2026-10-26T12:07:15.402Z","ids":["A05","A06"],"status":"PASS","method":"production-browser","detail":"STUDENT1 大写登录同一学生，进入 My reports；刷新保持会话。"}
+{"time":"2026-10-26T12:07:16.393Z","ids":["A09","B06"],"status":"PASS","method":"production-browser","detail":"学生 Account 显示固定 Tacoma 归属，无自行升级和 School staff access。"}
+{"time":"2026-10-26T12:07:22.474Z","ids":["D07"],"status":"PASS","method":"production-browser","detail":"不选评分时显示 Choose a rating before submitting，未创建报告。"}
+{"time":"2026-10-26T12:10:26.002Z","ids":["G01","G03","G04"],"status":"PASS","method":"production-browser","detail":"TF 默认 Open；页面搜索无匹配显示空状态，清空及 Refresh 恢复。"}
+{"time":"2026-10-26T12:10:39.854Z","ids":["G06","H01"],"status":"PASS","method":"production-browser","detail":"F1 页面保存公开标题、Urgent、处理原因和 TF 分派；刷新保留。"}
+{"time":"2026-10-26T12:11:26.137Z","ids":["G07","G08"],"status":"PASS","method":"production-browser","detail":"页面人工审核保存 heating/negative/urgent/reason；先保留待审，再取消完成审核。"}
+{"time":"2026-10-26T12:11:28.912Z","ids":["I01","I02","I03"],"status":"PASS","method":"production-browser","detail":"页面创建内部工单；有效工单存在时创建表单隐藏；Keep ticket 退出取消流程并保留工单。"}
+{"time":"2026-10-26T12:11:32.240Z","ids":["I04"],"status":"PASS","method":"production-browser","detail":"确认取消后保留取消记录；同一问题可建立替代工单。"}
+{"time":"2026-10-26T12:11:52.823Z","ids":["F03","F04","L03","L04"],"status":"PASS","method":"production-browser","detail":"独立浏览器无凭据时要求恢复；仅ID或他报告完整码不能恢复 V1；正确码恢复成功，script/HTML 字面显示。"}
+{"time":"2026-10-26T12:11:53.179Z","ids":["F02","F06"],"status":"PASS","method":"production-browser","detail":"隔离浏览器 Saved on this browser 可见 V1；清除本机码后记录消失，API 已验证服务器记录仍在。"}
+{"time":"2026-10-26T12:11:53.855Z","ids":["F05"],"status":"PASS","method":"production-browser","detail":"独立 IAB 的 T2 无 F1 追踪码，无法读取 F1 私密内容和照片。"}
+{"time":"2026-10-26T12:12:13.749Z","ids":["H02","H04","H05"],"status":"PASS","method":"production-browser","detail":"相似问题只显示公开标题/数量；My issue is different 取消选择；切换类别清除加入状态。"}
+{"time":"2026-10-26T12:12:14.444Z","ids":["H03"],"status":"PASS","method":"production-browser","detail":"T2 通过 Add my report to this issue 提交 F3；追踪页指向 Heating broken in GWP。"}
+{"time":"2026-10-26T12:12:36.195Z","ids":["F07"],"status":"PASS","method":"production-browser","detail":"T2 清除本机码后，Account reports 仍可找到匿名 F3。"}
+{"time":"2026-10-26T12:12:55.841Z","ids":["F08","I06"],"status":"PASS","method":"production-browser","detail":"保持 T2 追踪页打开，无手动刷新即出现工作人员公开更新，状态仍 Open。"}
+{"time":"2026-10-26T12:13:06.407Z","ids":["H06","H09"],"status":"PASS","method":"production-browser","detail":"F2 通过页面合入 F1，目标显示3份报告；有效目标工单保留，源工单取消并保留历史。"}
+{"time":"2026-10-26T12:13:06.566Z","ids":["H06"],"status":"PASS","method":"production-browser","detail":"原 F2 问题页面显示合并提示及目标跳转。"}
+{"time":"2026-10-26T12:13:08.649Z","ids":["I07","I08"],"status":"PASS","method":"production-browser","detail":"页面 Open 只有 Acknowledge；确认后出现 Mark resolved，完成 Resolved。"}
+{"time":"2026-10-26T12:13:23.328Z","ids":["I09","I10"],"status":"PASS","method":"production-browser","detail":"Resolved 和 Acknowledged 均可重新打开；最后再次 Acknowledge → Resolve 完成闭环。"}
+{"time":"2026-10-26T12:13:51.953Z","ids":["J01","J03","J06","J10"],"status":"PASS","method":"production-browser","detail":"TF 统计按 UTC 日期显示图表和 Top concerns，无跨类别选择；AI按钮禁用，人工周报保存为 Draft。"}
+{"time":"2026-10-26T12:13:52.404Z","ids":["J07"],"status":"PASS","method":"production-browser","detail":"人工周报发布后显示 Published，仅在工作人员工作区。"}
+{"time":"2026-10-26T12:17:24.776Z","ids":["E02","E03","E04","E06"],"status":"SKIP","method":"production-browser","detail":"按用户最新要求，停止继续照片提交、补传与异常流程；当前未提交表单已退出。此前已完成的 API 照片检查单独保留。"}
+{"time":"2026-10-26T12:17:43.588Z","ids":["C08"],"status":"PASS","method":"production-browser","detail":"打印预览为单页 GWP 二维码及目录标题，无导航/翻页按钮；取消打印后数据不变。"}
+{"time":"2026-10-26T12:17:43.772Z","ids":["C12"],"status":"PASS","method":"production-browser","detail":"旧 GWP320 二维码显示地点不可识别，需选择现有建筑。"}
+{"time":"2026-10-26T12:17:43.826Z","ids":["L07"],"status":"PASS","method":"production-browser","detail":"未知页面显示 Page not found。"}
+{"time":"2026-10-26T12:20:06.727Z","ids":["B01","B06"],"status":"PASS","method":"production-browser","detail":"管理员 Account 有 School staff access；可选 Staff/Student 及四部门，无法创建其他管理员。"}
+{"time":"2026-10-26T12:20:22.077Z","ids":["B01","B03"],"status":"PASS","method":"production-browser","detail":"TA 在页面重新授予 TF Facilities；TF 旧浏览器会话刷新后失效，要求重新登录。"}
+{"time":"2026-10-26T12:21:27.738Z","ids":["K04"],"status":"PASS","method":"production-browser","detail":"T2 密码恢复后，原独立浏览器会话刷新已失效。"}
+{"time":"2026-10-26T12:21:32.618Z","ids":["K03"],"status":"PASS","method":"production-browser","detail":"Forgot password 页面包含 Username、Recovery code、New password；实际密码恢复已通过线上 API 验证。"}
+{"time":"2026-10-26T12:22:03.504Z","ids":["K07","A10"],"status":"PASS","method":"production-browser","detail":"TF 降为 Student 后登录进入 My reports，无后台导航；直接进入 staff 显示 Staff sign-in required。"}
+{"time":"2026-10-26T12:22:59.408Z","ids":["F09"],"status":"PASS","method":"isolated-local-browser","detail":"本地独立内存数据库27份本人反馈；第一页25条，第二页2条，末页 Next 禁用，Previous 可返回。生产未制造大量记录。"}
+{"time":"2026-10-26T12:23:26.384Z","ids":["L05"],"status":"PASS","method":"isolated-local-browser","detail":"本地仅让 My reports 一次请求返回503；页面显示错误，刷新后27条记录恢复，无重复提交。"}
+{"time":"2026-10-26T12:23:50.226Z","ids":["G04"],"status":"PASS","method":"isolated-local-browser","detail":"本地27个问题队列25+2分页，末页禁用 Next；从第二页搜索自动回第一页。"}
+{"time":"2026-10-26T12:24:38.828Z","ids":["J05"],"status":"PASS","method":"isolated-local-browser","detail":"本地真实键盘提交日期后，2020-12-01 至 2020-12-02 无数据，计数0、均分 —，无错误。自动填日期需要实际按键提交。"}
+{"time":"2026-10-26T12:24:51.739Z","ids":["J05"],"status":"PASS","method":"production-browser","detail":"生产管理员页面无数据区间显示0、0、—、0，均分不伪造。"}
+{"time":"2026-10-26T12:24:51.900Z","ids":["J05"],"status":"PASS","method":"production-browser","detail":"反向日期区间被接口拒绝，页面显示范围错误。"}
+{"time":"2026-10-26T12:24:52.509Z","ids":["J01","J04"],"status":"PASS","method":"production-browser","detail":"生产页面 From/Through 当天包含验收数据；TA 切换 Dining 后只显示 D1，统计随类别变化。"}
+{"time":"2026-10-26T12:25:24.189Z","ids":["H04","H05"],"status":"PASS","method":"production-browser","detail":"更换建筑清除相似问题选择；My issue is different 后不带照片提交 F4，建立独立问题。"}
+{"time":"2026-10-26T12:25:59.272Z","ids":["K08"],"status":"PENDING","method":"isolated-local-browser","detail":"本地 SESSION_HOURS=0.001（3.6秒）登录已成功，接下来等待真实过期。"}
+{"time":"2026-10-26T12:26:10.887Z","ids":["K08"],"status":"PASS","method":"isolated-local-browser","detail":"本地3.6秒会话真实等到过期后，后台导航消失并要求 Staff sign-in；刷新仍被拒绝。未伪称生产等待24小时。"}
+{"time":"2026-10-26T12:27:11.997Z","ids":["G10"],"status":"FAIL","method":"production-browser","detail":"TA 在 Facilities 问题的 Assign to 下拉框能选择 Dining/Events/General 人员；点击 Save details 后后端拒绝并提示 Choose staff in the issue department。服务端权限正确，但违反清单“下拉框不能选其他部门人员”。"}
+{"time":"2026-10-26T12:27:46.883Z","ids":["A03","A04"],"status":"PASS","method":"isolated-local-browser","detail":"复用线上13个既有账号；补充本地公开注册验证：Seattle 学生注册产生43字符恢复码，勾选已保存后才可 Continue，成功进入学生账号。"}
+{"time":"2026-10-26T12:28:49.318Z","ids":["L06"],"status":"PASS","method":"isolated-local-browser","detail":"390×844 实测登录、注册、无照片提交、追踪、后台详情及设置、建筑搜索和翻页；正文无水平溢出（scrollWidth375≤viewport390），按钮可操作。"}
+{"time":"2026-10-26T12:28:50.113Z","ids":["L06","F06","L09"],"status":"PASS","method":"production-browser","detail":"同一390像素视口访问正式站点，V1 清除后凭完整码仍可恢复，显示最终 Resolved 和公开更新。"}
+{"time":"2026-10-26T12:32:43.070Z","ids":["C10"],"status":"PASS","method":"production-browser","detail":"游客已选择 GWP 相似问题后切到 Bothell：建筑和加入选择都清空，只能选 Bothell 目录。"}
+{"time":"2026-10-26T12:32:43.409Z","ids":["C13"],"status":"PASS","method":"production-browser","detail":"原浏览器已保存的旧追踪码仍可打开历史 uyypy 报告，地点保持 Demo event space，未伪装为新建筑；仅只读查看。"}
+{"time":"2026-10-26T12:36:41.385Z","ids":["C05","C11"],"status":"PASS","method":"production-browser","detail":"B1 建筑目录学校固定 Bothell；打开 Tacoma QR 提示不可识别且建筑为空；改选 UW1 后本校建筑有效。跨校 POST 已由线上 API 400 拒绝验证。"}
+{"time":"2026-10-26T12:36:50.355Z","ids":["C05"],"status":"PASS","method":"production-browser","detail":"学校数据加载后，S1 建筑目录固定 Seattle；T1/B1/S1 均已验证目录锁校。"}
+{"time":"2026-10-26T12:36:53.031Z","ids":["B03","K07"],"status":"PASS","method":"production-browser","detail":"TF 最终恢复后从页面重新登录，出现 Triage inbox / Insights 和 Facilities team。"}
+{"time":"2026-10-26T12:36:54.247Z","ids":["L09"],"status":"PASS","method":"production-browser","detail":"权限恢复后新的工作人员浏览器会话仍可读取已发布周报和原始统计快照。"}
+{"time":"2026-10-26T12:38:02.240Z","ids":["L09"],"status":"PASS","method":"production-browser","detail":"关闭游客追踪标签后重开同一报告，已保存追踪码继续有效，显示最终处理结果。"}
+{"time":"2026-10-26T12:44:17.576Z","ids":["G10","G06","G09"],"status":"PASS","method":"isolated-local-browser","detail":"修复后本地回归：四部门名单准确（other→general）；跨部门自动清空旧分派并可保存/刷新；合法同部门分派可保存；管理员分派跨类别保留。"}
+{"time":"2026-10-26T12:45:33.568Z","ids":["G10"],"status":"PASS","method":"isolated-local-browser","detail":"修复后普通 Facilities 工作人员仍仅可分派本部门；管理员四部门选项与角色边界回归均通过。"}
+{"time":"2026-10-26T13:00:35.380Z","ids":["G10"],"status":"PASS","method":"production-browser","detail":"生产新版本已加载：F1 Facilities 菜单只含 Unassigned、本校 Facilities 和管理员，其他部门不再出现。"}
+{"time":"2026-10-26T13:00:37.239Z","ids":["G10","G09"],"status":"PASS","method":"production-browser","detail":"生产回归：合法 Facilities 分派保存/刷新保留；切到 Dining 自动清空旧分派，保存/刷新成功。"}
+{"time":"2026-10-26T13:01:16.309Z","ids":["G10","G06","G09"],"status":"PASS","method":"production-browser","detail":"生产回归全通过：四部门准确过滤、other映射General、跨部门自动清空、管理员保留、合法分派保存刷新；F4最终恢复Facilities/Unassigned/Resolved。"}
+{"time":"2026-10-26T13:01:17.345Z","ids":["G10","L04","L09"],"status":"PASS","method":"production-browser","detail":"生产部署后普通员工仍仅可分派本部门；旧游客追踪码仍可恢复V1，HTML仅为文本，main中无script元素。"}

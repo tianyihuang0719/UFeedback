@@ -1,0 +1,94 @@
+- link "Skip to content":
+  - /url: "#main-content"
+- complementary:
+  - link "U UFeedback":
+    - /url: "#/report"
+    - generic: U
+    - generic: UFeedback
+  - navigation "Main navigation":
+    - link "New feedback +":
+      - /url: "#/report"
+      - text: New feedback
+      - generic: +
+    - link "My reports":
+      - /url: "#/my"
+      - text: My reports
+    - link "Triage inbox":
+      - /url: "#/staff"
+      - text: Triage inbox
+    - link "Insights":
+      - /url: "#/insights"
+      - text: Insights
+    - link "Location QR codes":
+      - /url: "#/locations"
+      - text: Location QR codes
+    - link "Account":
+      - /url: "#/account"
+      - text: Account
+- banner:
+  - generic: UFeedback / Staff workspace
+  - generic: T
+  - strong: Tianyi
+  - generic: Administrator
+  - button "Sign out":
+- main:
+  - link "← Back to inbox":
+    - /url: "#/staff"
+  - paragraph: Garretson Woodruff & Pratt · Facilities
+  - heading "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice." [level=1]
+  - generic: Resolved
+  - generic: Normal
+  - generic: Reviewed
+  - heading "Review & routing" [level=2]
+  - paragraph: "Acceptance test: manual staff review, no external maintenance request."
+  - generic: 1 reports
+  - generic: Average rating 3.0/5
+  - paragraph: AI is not connected. Review manually.
+  - heading "Send an update to reporters" [level=2]
+  - paragraph: Visible to all reporters.
+  - textbox "Public update message":
+    - /placeholder: Share progress or the outcome.
+  - button "Send update" [disabled]
+  - button "Reopen issue"
+  - heading "Reports 1" [level=2]
+  - strong: Anonymous student
+  - generic: 3/5
+  - paragraph: "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice."
+  - text: Oct 26, 5:25 AM
+  - generic: Reviewed
+  - button "Review"
+  - button "Run AI review" [disabled]
+  - paragraph: "Staff: Acceptance test: manual staff review, no external maintenance request."
+  - heading "Updates & audit trail" [level=2]
+  - paragraph: "[验收-20261026-F4] Acceptance test complete; test issue resolved."
+  - text: Oct 26, 5:25 AM
+  - generic "View internal audit history (8)"
+  - complementary:
+    - heading "Issue details" [level=3]
+    - text: Title
+    - textbox "Title": "[验收-20261026-F4] Independent heating issue after cancelling a similar-issue choice."
+    - text: Category
+    - combobox "Category":
+      - option "Facilities" [selected]
+      - option "Dining"
+      - option "Events"
+      - option "Other"
+    - text: Urgency
+    - combobox "Urgency":
+      - option "Low"
+      - option "Normal" [selected]
+      - option "Urgent"
+    - text: Assign to
+    - combobox "Assign to":
+      - option "Unassigned" [selected]
+      - option "staff_facilities · Facilities"
+      - option "Tianyi · Admin"
+    - text: Routing reason
+    - textbox "Routing reason": "Acceptance test: manual staff review, no external maintenance request."
+    - checkbox "Share as a similar open issue The title will be visible to other students. Remove private information first."
+    - text: Share as a similar open issue
+    - generic: The title will be visible to other students. Remove private information first.
+    - button "Save details"
+    - heading "Maintenance tickets" [level=3]
+    - generic "Merge a duplicate"
+    - option "Choose an issue" [selected]
