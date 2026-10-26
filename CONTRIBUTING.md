@@ -54,7 +54,7 @@ Open a PR on GitHub with base `main`, link the task (`Closes #123`), explain the
 
 - Repository bootstrap verification happens before teammates have accounts; the maintainer verifies this one setup handoff. After teammates join, feature PRs follow the peer review requirement below.
 - Another teammate checks the code and affected user flow. The author cannot approve their own PR.
-- All four CI jobs should pass: Contract checks, Backend tests, Frontend build, Container build.
+- All four CI jobs should pass: Contract checks, Backend tests, Frontend build, Deployment checks.
 - Fix requested changes, resolve conversations and refresh from `main` if required.
 - Use **Squash and merge**, then delete the completed remote task branch.
 - Update local `main` with `git switch main` and `git pull --ff-only origin main` before the next task.

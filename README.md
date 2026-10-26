@@ -1,76 +1,51 @@
 # UFeedback
 
-Campus feedback that gets acted on. Team 09 course project.
+Team 09 campus feedback application. React + Express, PostgreSQL, private photos and username accounts. The deployment target is **Vercel Hobby + Supabase Free**.
 
-## Current status
+Students choose a school when registering, then submit feedback, attach photos and track staff updates. Guests can report anonymously using a private tracking code. Staff review their school's queue, create internal maintenance tickets, post updates and view statistics. School administrators assign staff roles. School selection is self-declared; it does not verify enrollment.
 
-- Implemented: persistent backend, local accounts and department permissions, report submission/tracking, staff processing, internal tickets, status history, real statistics and manual summary drafts.
-- Prepared: React/Vite starter connected to the API, isolated AI work area, shared vocabulary, starter evaluation cases, CI, issue/PR templates and team workflow.
-- Remaining: student/staff product pages, real AI and tool integration, AI summaries, final feature scope and public deployment.
+## Local development
 
-The frontend currently shows a development connection check, not the finished product. No live model calls or paid services are required for baseline setup or CI.
-
-## First-time setup
-
-Install Git and Node.js **24.18.0** (24.14+ in the 24.x line is supported). Create a GitHub account and accept repository access from the owner.
+Use Node.js 24.18.0, Git and repository access:
 
 ```text
-git clone https://github.com/tianyihuang0719/UFeedback.git
-cd UFeedback
 npm run setup
 npm run dev
 ```
 
-Windows PowerShell: use `npm.cmd` if execution policy blocks `npm`.
+Windows: use `npm.cmd` if PowerShell blocks `npm`. Open http://127.0.0.1:5173. Each developer has an independent local PostgreSQL database powered by PGlite; no cloud account or Docker is needed.
 
-Open **http://127.0.0.1:5173**. Backend: **http://127.0.0.1:3001**.
+Setup preserves `.env` and runtime data. When it finds the previous SQLite database and an empty new database, it imports records without changing the source. Existing password hashes remain valid. Imported usernames are listed privately in `backend/data/legacy-accounts.json`.
 
-`setup` installs exact dependencies from each module's lockfile, copies missing local environment examples without overwriting existing configuration, and creates demo locations. Each teammate has an independent local database.
-
-To create a local staff/admin account:
+Create your local administrator (password is prompted privately):
 
 ```text
-npm --prefix backend run create-user -- --email admin@example.test --name Admin --role admin
+npm --prefix backend run create-user -- --username admin --school uw-tacoma --name Admin --role admin
 ```
 
-The command prompts privately for a password of at least 12 characters. There are no shared default credentials. Self-service registration creates students only.
+Public registration creates students only. Staff permissions can then be assigned through the administrator's **Account** page. Save the account recovery code; resetting a password does not require email. School membership is fixed for each account.
 
-## Common commands
+## Commands
 
-| Command from repository root | Purpose |
+| Command | Purpose |
 | --- | --- |
-| `npm run setup` | First setup, or refresh dependencies when lockfiles change; stop dev servers first |
-| `npm run dev` | Start both services; frontend hot reloads, restart this command after backend changes |
-| `npm run dev:backend` | Backend only, with watch mode |
-| `npm run dev:frontend` | Frontend only |
-| `npm run check` | Shared contract/fixture checks, backend tests, frontend build |
-| `npm test` | Backend tests |
-| `npm run build` | Frontend production build |
+| `npm run check` | Contracts, backend regression tests, frontend build, deployment configuration |
+| `npm run demo` | Seed labeled examples; requires a private `DEMO_PASSWORD` |
+| `npm run backup` | Database and photo snapshot in ignored local storage |
+| `npm run verify-backup -- <directory>` | Verify snapshot checksums and photos |
+| `npm --prefix backend run restore -- <directory>` | Restore into an empty database and private photo store |
+| `npm --prefix backend run prepare:cloud` | Apply migrations and prepare a private Supabase bucket using configured credentials |
 
-## Work areas
+Never commit `.env`, credentials, databases, backups or uploaded photos.
 
-```text
-frontend/                 A: React student and staff experience
-backend/src/              B: APIs, authentication, domain rules and database
-backend/src/ai/           C: model adapters, prompts and AI orchestration
-backend/test/ai/          C: offline AI boundary and evaluation tests
-backend/fixtures/ai/      C: synthetic evaluation data
-shared/                  Shared contract; coordinate changes
-docs/                    Onboarding, decisions, team workflow and proposal
-.github/                 CI, review templates and starter tasks
-scripts/                 Cross-platform setup and checks
-```
+## Deployment and status
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [team ownership](docs/TEAM.md), [GitHub setup](docs/GITHUB_SETUP.md), and the [API contract](backend/docs/API.md).
+Follow [DEPLOYMENT.md](docs/DEPLOYMENT.md). Production uses a Supabase PostgreSQL transaction pooler and private Storage bucket. Vercel serves the UI and API from one origin. No disk persistence or background process is required.
 
-## Daily collaboration
+The zero-cost release explicitly disables model calls, school SSO and SMTP. Updates appear in **My reports** and private tracking. AI adapters and offline evaluation remain available for a later separately authorized integration; this release does not yet satisfy the course's final AI requirement.
 
-Keep `main` runnable. Start each new task from updated `main`, use a short-lived task branch, push commits to that branch, then open a pull request. Review and pass CI before merging. Synchronize an unfinished branch with `origin/main` before continuing; pushing a branch does not merge it.
+See [verification status](docs/PROGRESS.md), [operations](docs/OPERATIONS.md), [API](backend/docs/API.md) and [scope changes](docs/PROJECT.md). Cloud deployment must be checked against real accounts before it is considered verified.
 
-The initial repository import is the one bootstrap commit directly on `main`; ongoing work uses PRs. Do not share `.env`, real student data, local SQLite files or provider credentials through Git.
+## Collaboration
 
-## Definition of done
-
-The user flow works against real APIs, errors and permission boundaries are handled, checks pass, API/schema changes are documented, and another teammate reviews the PR. A scaffold, sample dataset or Dockerfile alone does not count as a completed feature or verified deployment.
-
-Detailed backend operation and deployment notes: [backend/README.md](backend/README.md). Development progress estimates and remaining decisions: [docs/PROGRESS.md](docs/PROGRESS.md).
+Push short-lived task branches and open PRs into `main`; run checks and request a teammate's review. See [CONTRIBUTING.md](CONTRIBUTING.md) and [TEAM.md](docs/TEAM.md). The private repository's current GitHub plan does not enforce branch protection; review is a team agreement.

@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/data
+**/.env*
+!**/.env.example
+backend/test
+backend/fixtures
+frontend/dist
+tmp
+docs
+
+.[!.]*/
