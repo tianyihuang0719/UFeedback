@@ -10,7 +10,7 @@
 - Vercel：个人 Hobby 项目，由仓库所有者负责部署；队友通过 GitHub PR 协作。
 - Supabase：Free organization 下的新项目。无需启用 Supabase Auth，登录由本项目实现。
 
-账号已登录不等于项目已创建。已选项目名 `ufeedback`，初始管理员用户名 `tiany`，学校为 University of Washington Tacoma 和明确标注的 Demo University。数据库密码由项目所有者保存；不要发到 GitHub 或写入 VITE_*。
+账号已登录不等于项目已创建。已选项目名 `ufeedback`，Tacoma 管理员用户名 `tiany`，Bothell / Seattle 分别为 `tiany_bothell` / `tiany_seattle`。当前仅支持三个 UW 校区；Demo University 已停用。数据库密码由项目所有者保存；不要发到 GitHub 或写入 VITE_*。
 
 ## 顺序
 
@@ -43,7 +43,7 @@ Supabase 数据库连接使用控制台提供的公开 CA 证书 `backend/certs/
 
 - `/health` 返回 ok；首页、静态资源、学校列表和 QR 可访问。
 - 注册、用户名登录、恢复码一次性重置、注销和过期会话符合预期。
-- 两所学校各建测试账号，确认报告、照片、工单、人员、统计和周报不越权。
+- 三个校区各建测试账号，确认报告、照片、工单、人员、统计和周报不越权。完整步骤见 [操作清单](ACCEPTANCE_WALKTHROUGH.md)。
 - 匿名报告能用追踪码恢复；没有追踪码/授权账号不能读取。
 - 上传小于 3 MB 的图片，确认重编码、私有授权下载、每报告最多三张。
 - 工作人员审核、创建工单、更新状态，学生可看到更新。

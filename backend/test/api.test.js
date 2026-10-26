@@ -8,7 +8,7 @@ import { openDatabase, seedLocations } from "../src/db.js";
 import { createSession, createUser, hashToken } from "../src/auth.js";
 import { createReport, trackReport } from "../src/domain.js";
 const sample = {
-  locationId: "GWP320",
+  locationId: "UWT-GWP",
   category: "facilities",
   rating: 2,
   description: "The heater is broken and the classroom is very cold.",
@@ -648,11 +648,11 @@ test("PostgreSQL persists reports, accounts and sessions across database reopen"
   );
   assert.equal(
     (await db.prepare("SELECT COUNT(*) AS n FROM locations").get()).n,
-    4,
+    274,
   );
   assert.equal(
     (await db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).n,
-    4,
+    5,
   );
   const tracked = await trackReport(
     db,
