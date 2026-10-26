@@ -1,19 +1,11 @@
-# AI owner workspace
+# AI integration
 
-This module is reserved for role C. No live model integration is implemented yet.
+provider.js implements an explicitly enabled OpenAI Responses adapter. service.js binds decisions and tools to server-loaded records, enforces permissions/budgets and persists outcomes. evaluate.js is an opt-in live evaluation runner.
 
-Work here without editing the backend owner's routing, authentication, SQL schema or domain services unless you coordinate first.
+Triage first produces the six agreed fields. A separate tool-selection step may request createMaintenanceTicket; the server only allows facilities + urgent + needsReview=false, with no model-selected issue/location/authority. Tool outcomes go back to the provider; acknowledgement failure retains an already executed ticket.
 
-## Planned boundary
+Staff overrides are protected. Concurrent issue changes invalidate AI context. Grouped reports do not silently replace shared staff routing. Invalid, refused, incomplete or unavailable responses leave a reviewable report.
 
-- Export an async triage function consuming a server-provided report context.
-- Return category, subcategory, sentiment, urgency, one-line reason and needsReview, using `shared/contracts.json` vocabulary.
-- Treat report text as untrusted content. Execution permissions, report identity, location and allowed side effects come from the server, not model-supplied authority.
-- For the agentic requirement, let the model request a narrowly scoped maintenance tool. The backend owner validates and executes it, checks for duplicate tickets and records the actual result.
-- Do not silently replace failed model calls with successful AI labels. Persist feedback and send failures to review.
-- Weekly summaries consume backend statistics and link to source issue IDs; keep drafts until staff publish them.
-- Provider secrets are server-side only, kept in local ignored environment files or deployment secrets.
+Summary generation requires a getFeedbackStats tool call, uses an actor-scoped immutable snapshot, validates referenced IDs and keeps narrative free of numerical digits; exact counts/averages are rendered from the snapshot. This structural grounding does not prove every semantic statement; staff review is still required before publication.
 
-Coordinate an integration PR with role B. Merely returning a string such as "ticket created" is not a real tool execution.
-
-Starter cases: `backend/fixtures/ai/reports.json`. Add AI evaluation tests under `backend/test/ai/` so the existing backend test command discovers them. Current case expectations are provisional team judgments, not a validated campus safety policy.
+Default tests use injected offline transports. They verify boundaries, not model accuracy. Live evaluation requires explicit opt-in, configured credentials and budget. Ten synthetic cases are preliminary judgments, not a representative campus safety benchmark.

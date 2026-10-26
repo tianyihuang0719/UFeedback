@@ -1,18 +1,28 @@
 # UFeedback
 
-Campus feedback that gets acted on. Team 09 course project.
+Team 09 campus feedback application. React frontend, Express API, SQLite storage.
 
-## Current status
+## Implemented locally
 
-- Implemented: persistent backend, local accounts and department permissions, report submission/tracking, staff processing, internal tickets, status history, real statistics and manual summary drafts.
-- Prepared: React/Vite starter connected to the API, isolated AI work area, shared vocabulary, starter evaluation cases, CI, issue/PR templates and team workflow.
-- Remaining: student/staff product pages, real AI and tool integration, AI summaries, final feature scope and public deployment.
+- Student reporting, QR location prefill, anonymous recovery codes, My Reports and account login.
+- Staff inbox, department permissions, assignment, manual review, internal maintenance tickets, status updates and reporter tracking.
+- Authorized photo upload, metadata-stripping re-encoding, curated similar issues and duplicate merging.
+- Real statistics, manual summary drafts and publication.
+- Optional OpenAI Responses integration with validated classifications, bounded tool execution, failure handling, source audit and grounded AI summary drafts.
+- Optional OIDC sign-in with PKCE, browser-bound state/nonce, signature checks and one-time app-session exchange.
+- Opt-in notification outbox, offline email previews and allowlisted SMTP transport.
+- Weekly-job infrastructure, safe database migrations, demo data and database/photo snapshot verification.
+- Black/white/grayscale responsive UI with concise task-focused copy.
 
-The frontend currently shows a development connection check, not the finished product. No live model calls or paid services are required for baseline setup or CI.
+## External connections
 
-## First-time setup
+AI and OIDC remain disabled without configuration. Email defaults to local preview; it does not send email. Public deployment, real model quality/cost, live mail delivery and actual school sign-in still require external resources and live verification. Offline tests are not evidence that a provider or deployment has been tested.
 
-Install Git and Node.js **24.18.0** (24.14+ in the 24.x line is supported). Create a GitHub account and accept repository access from the owner.
+See [external connection checklist](docs/EXTERNAL_CONNECTIONS.md) and [current verification](docs/PROGRESS.md).
+
+## Start locally
+
+Use Node.js 24.18.0 (24.14+ in the 24.x line), Git, and repository access.
 
 ```text
 git clone https://github.com/tianyihuang0719/UFeedback.git
@@ -23,54 +33,54 @@ npm run dev
 
 Windows PowerShell: use `npm.cmd` if execution policy blocks `npm`.
 
-Open **http://127.0.0.1:5173**. Backend: **http://127.0.0.1:3001**.
+Open **http://127.0.0.1:5173**. API: **http://127.0.0.1:3001**.
 
-`setup` installs exact dependencies from each module's lockfile, copies missing local environment examples without overwriting existing configuration, and creates demo locations. Each teammate has an independent local database.
+Setup copies missing .env examples, installs locked dependencies and initializes locations. It preserves existing configuration and database records. Each teammate has an independent local database.
 
-To create a local staff/admin account:
+Create an administrator with your own private password:
 
 ```text
 npm --prefix backend run create-user -- --email admin@example.test --name Admin --role admin
 ```
 
-The command prompts privately for a password of at least 12 characters. There are no shared default credentials. Self-service registration creates students only.
+The command prompts privately. Student accounts can register through the UI. There are no default shared passwords.
 
-## Common commands
+## Optional demo data
 
-| Command from repository root | Purpose |
-| --- | --- |
-| `npm run setup` | First setup, or refresh dependencies when lockfiles change; stop dev servers first |
-| `npm run dev` | Start both services; frontend hot reloads, restart this command after backend changes |
-| `npm run dev:backend` | Backend only, with watch mode |
-| `npm run dev:frontend` | Frontend only |
-| `npm run check` | Shared contract/fixture checks, backend tests, frontend build |
-| `npm test` | Backend tests |
-| `npm run build` | Frontend production build |
+Set a private `DEMO_PASSWORD` of at least 12 characters in your terminal, run `npm run demo`, then remove the environment variable. This creates explicitly labeled synthetic reports and local admin/student/facilities/dining accounts at `@demo.test`. It does not reset existing passwords. No real email is sent in default preview mode.
 
-## Work areas
+PowerShell example prompts without placing the password in terminal history:
 
-```text
-frontend/                 A: React student and staff experience
-backend/src/              B: APIs, authentication, domain rules and database
-backend/src/ai/           C: model adapters, prompts and AI orchestration
-backend/test/ai/          C: offline AI boundary and evaluation tests
-backend/fixtures/ai/      C: synthetic evaluation data
-shared/                  Shared contract; coordinate changes
-docs/                    Onboarding, decisions, team workflow and proposal
-.github/                 CI, review templates and starter tasks
-scripts/                 Cross-platform setup and checks
+```powershell
+$taskDemoSecret = Read-Host 'Choose a local demo password' -AsSecureString
+$env:DEMO_PASSWORD = [System.Net.NetworkCredential]::new('', $taskDemoSecret).Password
+npm.cmd run demo
+Remove-Item Env:\DEMO_PASSWORD
 ```
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md), [team ownership](docs/TEAM.md), [GitHub setup](docs/GITHUB_SETUP.md), and the [API contract](backend/docs/API.md).
+## Commands
 
-## Daily collaboration
+| Command from root                               | Purpose                                                          |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| `npm run setup`                                 | Install locked dependencies; stop dev servers first              |
+| `npm run dev`                                   | Start both services; restart after backend changes               |
+| `npm run dev:backend`                           | API with watch mode                                              |
+| `npm run dev:frontend`                          | React dev server                                                 |
+| `npm run check`                                 | Shared contract checks, offline/backend tests and frontend build |
+| `npm test`                                      | Backend and offline integration tests; no paid calls             |
+| `npm run build`                                 | Build frontend                                                   |
+| `npm run demo`                                  | Add labeled demo data, with private DEMO_PASSWORD                |
+| `npm run backup`                                | Create a new consistent database/photo snapshot                  |
+| `npm run verify-backup -- <snapshot-directory>` | Verify database integrity and referenced photos                  |
 
-Keep `main` runnable. Start each new task from updated `main`, use a short-lived task branch, push commits to that branch, then open a pull request. Review and pass CI before merging. Synchronize an unfinished branch with `origin/main` before continuing; pushing a branch does not merge it.
+Backup/restore details: [operations](docs/OPERATIONS.md). Live AI evaluation is a separate explicit opt-in command documented under external connections.
 
-The initial repository import is the one bootstrap commit directly on `main`; ongoing work uses PRs. Do not share `.env`, real student data, local SQLite files or provider credentials through Git.
+## Deployable package
 
-## Definition of done
+The root Dockerfile packages the frontend and backend into one Node container. Root Compose uses one persistent data volume. It is prepared for a single-instance course deployment, not a horizontally scaled or ephemeral-disk deployment. Public URL, HTTPS/proxy, storage, secrets and backups must be configured and verified before public use.
 
-The user flow works against real APIs, errors and permission boundaries are handled, checks pass, API/schema changes are documented, and another teammate reviews the PR. A scaffold, sample dataset or Dockerfile alone does not count as a completed feature or verified deployment.
+## Collaboration
 
-Detailed backend operation and deployment notes: [backend/README.md](backend/README.md). Development progress estimates and remaining decisions: [docs/PROGRESS.md](docs/PROGRESS.md).
+Use a short-lived task branch and a PR into main. Run checks and request peer review. See [CONTRIBUTING.md](CONTRIBUTING.md), [TEAM.md](docs/TEAM.md) and the [API contract](backend/docs/API.md).
+
+GitHub's current account plan does not enforce branch protection for this private repository. The project remains private; review/green-CI requirements are a team agreement.

@@ -1,7 +1,5 @@
-# AI evaluation tests
+# Offline AI tests
 
-Role C owns this directory. Add `*.test.js` files here; `npm --prefix backend test` discovers them automatically.
+The default backend test command discovers automation.test.js. These tests use injected fake transports/providers and make no paid calls. They cover configuration gating, strict output shapes, allowed tools, actual ticket side effects, idempotence, staff overrides, concurrency, failure handling, budget limits, grounded summary evidence and evaluation error accounting.
 
-Separate offline boundary tests from live-provider evaluation. Live calls must be explicitly enabled with credentials and a budget; CI must not depend on paid model calls.
-
-Evaluate category, urgency, needs-review behavior, tool invocation, duplicate prevention, and summary grounding. Report false positives and missed urgent cases separately. No evaluation suite is implemented in this directory yet.
+To measure real model outputs later, follow docs/EXTERNAL_CONNECTIONS.md. Record per-case outcomes and denominator coverage; do not treat errors as correct classifications or claim population accuracy from the small synthetic dataset.

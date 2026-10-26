@@ -1,63 +1,9 @@
-# 项目状态与决策
+# Project notes
 
-## 已确认
+Current scope and decisions: [docs/PROJECT.md](../../docs/PROJECT.md).
 
-- Phase I 提案已经完成，现在正式开发。
-- 最终目标是可部署的课程项目，包含真实前端、后端、数据库、AI 和登录。
-- 校方系统用应用内部实现。
-- AI 必须完成可辨认的用户任务。优先实现反馈分流和受约束的维修建单，再实现基于真实统计的周报。
-- 教师要求控制范围；不必为 Phase I 额外补详细架构或实现材料。
+Current implementation and verification: [docs/PROGRESS.md](../../docs/PROGRESS.md).
 
-## 本轮实现边界
+External connection requirements: [docs/EXTERNAL_CONNECTIONS.md](../../docs/EXTERNAL_CONNECTIONS.md).
 
-已实现并验证后端核心；不代表整个应用已经完成。接口公开声明未实现的功能。
-
-## 当前采用的可调整默认值
-
-| 决策 | 默认值 |
-| --- | --- |
-| 服务 | Node.js 24 + Express |
-| 数据库 | SQLite，单实例和持久化磁盘 |
-| 登录 | 应用内邮箱标识 + 密码；角色由服务端控制 |
-| 类别 | facilities / dining / events / other |
-| 评分 | 1 很差，5 很好；与紧急程度分开 |
-| 紧急程度 | low / normal / urgent |
-| 状态 | open → acknowledged → resolved；允许重新打开 |
-| 部门权限 | staff 仅本部门，admin 跨部门 |
-| 匿名 | 对工作人员隐藏；未登录提交依靠随机查询凭证追踪 |
-| 通知 | 先提供查询页可见更新 |
-| 重复问题 | 当前一条反馈对应一个问题，后期再合并 |
-
-## 尚缺的信息
-
-以下信息没有提供，不能据此承诺具体最终日期：
-
-- 最终截止与中间检查日期、完整评分表。
-- 三位成员技能和可投入时间；不沿用提案中的人员绑定。
-- 模型供应商、模型权限及调用预算。
-- 部署平台、域名和持久化磁盘条件。
-- 是否必须使用学校 SSO、邮件通知、照片上传。
-
-## 建议任务边界
-
-- 前端负责人：学生端、工作人员端、手机适配、连接 API。
-- 后端负责人：数据库、接口、权限、状态和工单。
-- AI 与验证负责人：分类、工具调用、周报、样例评估、联调和部署协调。
-
-公共接口与数据库结构由后端负责人统一维护。每条流程接通就验证，避免最后集中联调。
-
-## 当前交付清单
-
-- [x] 账号与权限
-- [x] 数据持久化
-- [x] 反馈提交与查询
-- [x] 工作人员处理、指派和回复
-- [x] 内部维修工单与审计
-- [x] 统计及人工周报草稿接口
-- [x] 核心接口自动验证
-- [x] 本地启动与接口说明
-- [ ] 学生与工作人员前端
-- [ ] 真实 AI 分类和工具调用
-- [ ] AI 周报与定时任务
-- [ ] 按最终评分标准补齐通知、照片等要求
-- [ ] 容器构建、公开部署和实际环境验收
+This pointer replaces the initial backend-only checklist to avoid conflicting status records.

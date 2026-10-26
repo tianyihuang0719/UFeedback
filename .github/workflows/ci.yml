@@ -70,4 +70,4 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - run: docker build --tag ufeedback-api:ci backend
+      - run: docker build --tag ufeedback-app:ci .
