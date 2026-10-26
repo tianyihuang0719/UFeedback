@@ -1,0 +1,9 @@
+# Add real GitHub usernames once both teammates have accounts and write access.
+# Commented examples are not active review assignments.
+# /frontend/                         @frontend-owner
+# /backend/                          @backend-owner
+# /backend/src/ai/                   @ai-owner
+# /backend/test/ai/                  @ai-owner
+# /backend/fixtures/ai/              @ai-owner
+# /shared/                           @frontend-owner @backend-owner @ai-owner
+# /.github/                          @repository-maintainer

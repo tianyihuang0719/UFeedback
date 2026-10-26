@@ -1,51 +1,76 @@
-# ApplyTrack
+# UFeedback
 
-AI Internship and Job Application Assistant
+Campus feedback that gets acted on. Team 09 course project.
 
-ApplyTrack 是一个课程 Web 应用项目，帮助大学生和应届毕业生集中管理实习及工作申请，并准备面试。
+## Current status
 
-## 当前状态
+- Implemented: persistent backend, local accounts and department permissions, report submission/tracking, staff processing, internal tickets, status history, real statistics and manual summary drafts.
+- Prepared: React/Vite starter connected to the API, isolated AI work area, shared vocabulary, starter evaluation cases, CI, issue/PR templates and team workflow.
+- Remaining: student/staff product pages, real AI and tool integration, AI summaries, final feature scope and public deployment.
 
-- 已选定项目主题，并完成 Module 1 的英文初步项目想法。
-- 初步想法正文为 130 个英文单词。
-- Word 文件中的团队成员姓名仍需补充；课程要求每组 2–3 名学生，推荐 3 人。
-- 当前只有项目文档，应用程序尚未开始实现，技术栈尚未确定。
-- 后续以本目录作为项目主目录。
+The frontend currently shows a development connection check, not the finished product. No live model calls or paid services are required for baseline setup or CI.
 
-## 项目文件
+## First-time setup
+
+Install Git and Node.js **24.18.0** (24.14+ in the 24.x line is supported). Create a GitHub account and accept repository access from the owner.
 
 ```text
-applytrack/
-  README.md       项目说明与当前进度
-  AGENTS.md       后续协作约定
-  .gitignore      本地临时文件与敏感配置的忽略规则
-  outputs/        作业文档和其他可交付文件
-  work/           文档生成脚本和预览等临时材料
+git clone https://github.com/tianyihuang0719/UFeedback.git
+cd UFeedback
+npm run setup
+npm run dev
 ```
 
-现有文档：`outputs/ApplyTrack_Initial_Project_Idea.docx`。
+Windows PowerShell: use `npm.cmd` if execution policy blocks `npm`.
 
-## 初步范围
+Open **http://127.0.0.1:5173**. Backend: **http://127.0.0.1:3001**.
 
-用户可以记录公司与岗位、保存职位描述、更新申请状态，并查看面试日期。AI 可以分析已保存的职位描述，提取关键技能并生成面试练习题。
+`setup` installs exact dependencies from each module's lockfile, copies missing local environment examples without overwriting existing configuration, and creates demo locations. Each teammate has an independent local database.
 
-简单的工具调用场景：用户要求准备某场面试时，AI 调用后端功能读取相应申请记录，生成准备清单，并将用户选择的任务保存到待办事项中。
+To create a local staff/admin account:
 
-这仍是初步方向。具体功能和技术选择随后续课程要求细化。
+```text
+npm --prefix backend run create-user -- --email admin@example.test --name Admin --role admin
+```
 
-## 下一步
+The command prompts privately for a password of at least 12 characters. There are no shared default credentials. Self-service registration creates students only.
 
-- [ ] 补齐团队成员完整姓名，并确认 Canvas 项目分组。
-- [ ] 根据 Module 2 作业要求完善项目提案与范围。
-- [ ] 确认课程要求的技术栈与最小可演示流程。
-- [ ] 实现申请记录的新增、查看、编辑与删除。
-- [ ] 增加面试日期和准备任务管理。
-- [ ] 接入 AI 分析与一个完整的工具调用流程。
-- [ ] 验证核心流程并准备课程演示。
+## Common commands
 
-## 已完成的初步项目想法
+| Command from repository root | Purpose |
+| --- | --- |
+| `npm run setup` | First setup, or refresh dependencies when lockfiles change; stop dev servers first |
+| `npm run dev` | Start both services; frontend hot reloads, restart this command after backend changes |
+| `npm run dev:backend` | Backend only, with watch mode |
+| `npm run dev:frontend` | Frontend only |
+| `npm run check` | Shared contract/fixture checks, backend tests, frontend build |
+| `npm test` | Backend tests |
+| `npm run build` | Frontend production build |
 
-We are considering ApplyTrack, a web application that helps college students and recent graduates organize internship and job applications. Users could record companies and positions, save job descriptions, track application status, and view upcoming interviews in one place. The application would address the difficulty of keeping track of multiple opportunities and remembering what to prepare for each interview. An AI assistant could analyze a saved job description to identify key skills and generate relevant practice questions. It could also use simple tools to retrieve an application record and add interview preparation tasks to the user's checklist. For example, a user could ask the assistant to create a preparation checklist for an upcoming interview. Our initial focus would be application tracking and interview preparation, with features refined as the course progresses.
+## Work areas
 
-## 本地资料来源
+```text
+frontend/                 A: React student and staff experience
+backend/src/              B: APIs, authentication, domain rules and database
+backend/src/ai/           C: model adapters, prompts and AI orchestration
+backend/test/ai/          C: offline AI boundary and evaluation tests
+backend/fixtures/ai/      C: synthetic evaluation data
+shared/                  Shared contract; coordinate changes
+docs/                    Onboarding, decisions, team workflow and proposal
+.github/                 CI, review templates and starter tasks
+scripts/                 Cross-platform setup and checks
+```
 
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [team ownership](docs/TEAM.md), [GitHub setup](docs/GITHUB_SETUP.md), and the [API contract](backend/docs/API.md).
+
+## Daily collaboration
+
+Keep `main` runnable. Start each new task from updated `main`, use a short-lived task branch, push commits to that branch, then open a pull request. Review and pass CI before merging. Synchronize an unfinished branch with `origin/main` before continuing; pushing a branch does not merge it.
+
+The initial repository import is the one bootstrap commit directly on `main`; ongoing work uses PRs. Do not share `.env`, real student data, local SQLite files or provider credentials through Git.
+
+## Definition of done
+
+The user flow works against real APIs, errors and permission boundaries are handled, checks pass, API/schema changes are documented, and another teammate reviews the PR. A scaffold, sample dataset or Dockerfile alone does not count as a completed feature or verified deployment.
+
+Detailed backend operation and deployment notes: [backend/README.md](backend/README.md). Development progress estimates and remaining decisions: [docs/PROGRESS.md](docs/PROGRESS.md).

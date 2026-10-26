@@ -1,0 +1,13 @@
+{
+  "apiVersion": "0.1",
+  "categories": ["facilities", "dining", "events", "other"],
+  "departments": ["facilities", "dining", "events", "general"],
+  "urgencies": ["low", "normal", "urgent"],
+  "statuses": ["open", "acknowledged", "resolved"],
+  "rating": { "min": 1, "max": 5, "minLabel": "Very poor", "maxLabel": "Excellent" },
+  "triage": {
+    "required": ["category", "subcategory", "sentiment", "urgency", "reason", "needsReview"],
+    "sentiments": ["negative", "neutral", "positive"],
+    "maxReasonLength": 500
+  }
+}
