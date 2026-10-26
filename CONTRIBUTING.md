@@ -52,6 +52,7 @@ Open a PR on GitHub with base `main`, link the task (`Closes #123`), explain the
 
 ## Review and merge
 
+- Repository bootstrap verification happens before teammates have accounts; the maintainer verifies this one setup handoff. After teammates join, feature PRs follow the peer review requirement below.
 - Another teammate checks the code and affected user flow. The author cannot approve their own PR.
 - All four CI jobs should pass: Contract checks, Backend tests, Frontend build, Container build.
 - Fix requested changes, resolve conversations and refresh from `main` if required.

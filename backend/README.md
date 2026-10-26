@@ -71,7 +71,7 @@ npm.cmd test
 
 ## 单实例部署
 
-已经提供 Dockerfile 和 Compose 配置。此电脑没有 Docker，本轮未执行容器构建；本地 Node 启动和接口测试单独验证。
+已经提供 Dockerfile 和 Compose 配置。此电脑没有 Docker；容器构建由仓库 GitHub Actions 的 Container build 检查执行。首次云端构建已通过，公开部署与实际运行验收仍待完成。
 
 有 Docker 的环境中，从此目录运行：
 
