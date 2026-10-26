@@ -4,15 +4,34 @@
   "private": true,
   "type": "module",
   "description": "UFeedback course project: persistent feedback, authentication and internal maintenance tickets",
-  "engines": { "node": ">=24.14.0 <25" },
+  "engines": {
+    "node": ">=24.14.0 <25"
+  },
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
-    "test": "node --test",
+    "test": "node --test --test-concurrency=1 test/*.test.js test/ai/*.test.js",
     "seed": "node --env-file-if-exists=.env src/cli.js seed",
-    "create-user": "node --env-file-if-exists=.env src/cli.js create-user"
+    "create-user": "node --env-file-if-exists=.env src/cli.js create-user",
+    "demo": "node --env-file-if-exists=.env src/demo.js",
+    "backup": "node --env-file-if-exists=.env src/operations.js backup",
+    "verify-backup": "node --env-file-if-exists=.env src/operations.js verify",
+    "evaluate:ai": "node --env-file-if-exists=.env src/ai/evaluate.js",
+    "test:postgres": "node test/native-postgres.mjs",
+    "prepare:cloud": "node --env-file-if-exists=.env src/cloud-setup.js",
+    "restore": "node --env-file-if-exists=.env src/operations.js restore"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "@electric-sql/pglite": "^0.5.11",
+    "express": "^5.1.0",
+    "multer": "^2.5.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@vercel/nft": "^1.11.0",
+    "nodemailer": "^10.2.1",
+    "openid-client": "^6.8.8"
   }
 }

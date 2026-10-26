@@ -1,42 +1,159 @@
-import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync, readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { AsyncLocalStorage } from "node:async_hooks";
+import { readFile, mkdir } from "node:fs/promises";
+import { resolve, dirname } from "node:path";
 
-export function openDatabase(path = process.env.DATABASE_PATH || './data/ufeedback.sqlite') {
-  if (path !== ':memory:') mkdirSync(dirname(resolve(path)), { recursive: true });
-  const db = new DatabaseSync(path, { timeout: 5000 });
-  db.exec('PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;');
-  const schema = readFileSync(new URL('./schema.sql', import.meta.url), 'utf8');
-  transaction(db, () => {
-    db.exec(schema);
-    db.prepare('INSERT OR IGNORE INTO schema_migrations(version, applied_at) VALUES (1, ?)')
-      .run(new Date().toISOString());
-  });
+// Development and hosting both execute PostgreSQL. PGlite needs no cloud account.
+export async function openDatabase(
+  path = process.env.LOCAL_DATABASE_DIR || "./data/postgres",
+  { url = process.env.DATABASE_URL, migrate = !process.env.VERCEL } = {},
+) {
+  let engine, pool;
+  if (url) {
+    const connection = new URL(url);
+    let ssl;
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(connection.hostname)) {
+      ssl = { rejectUnauthorized: true };
+      if (/^(?:[a-z0-9-]+\.pooler\.supabase\.com|db\.[a-z0-9]+\.supabase\.co)$/.test(connection.hostname)) {
+        ssl.ca = await readFile(new URL("../certs/supabase-ca-2021.crt", import.meta.url), "utf8");
+      }
+      // A URL sslmode must not override the verified CA/hostname configuration.
+      for (const key of ["sslmode", "sslrootcert", "sslcert", "sslkey", "ssl", "uselibpqcompat"]) connection.searchParams.delete(key);
+    }
+    const { default: pg } = await import("pg");
+    pg.types.setTypeParser(20, Number);
+    pg.types.setTypeParser(1700, Number);
+    pool = new pg.Pool({
+      connectionString: connection.href,
+      ...(ssl ? { ssl } : {}),
+      max: 3,
+      idleTimeoutMillis: 10000,
+      connectionTimeoutMillis: 10000,
+      allowExitOnIdle: true,
+    });
+    pool.on("error", () => console.error("Database connection interrupted."));
+    engine = pool;
+  } else {
+    if (process.env.VERCEL)
+      throw new Error("DATABASE_URL is required on Vercel.");
+    const { PGlite } = await import("@electric-sql/pglite");
+    if (path !== ":memory:")
+      await mkdir(dirname(resolve(path)), { recursive: true });
+    engine = new PGlite(path === ":memory:" ? undefined : resolve(path));
+    await engine.waitReady;
+  }
+  const context = new AsyncLocalStorage();
+  let savepoint = 0;
+  function sql(source) {
+    let index = 0;
+    return source.replace(/\?/g, () => `$${++index}`);
+  }
+  const db = {
+    kind: pool ? "postgres" : "pglite",
+    prepare(source) {
+      const statement = sql(source);
+      const execute = (args) =>
+        (context.getStore() || engine).query(statement, args);
+      return {
+        async all(...args) {
+          return (await execute(args)).rows;
+        },
+        async get(...args) {
+          return (await execute(args)).rows[0];
+        },
+        async run(...args) {
+          const result = await execute(args);
+          return { changes: result.rowCount ?? result.affectedRows ?? 0 };
+        },
+      };
+    },
+    async exec(source) {
+      const client = context.getStore() || engine;
+      return client.exec ? client.exec(source) : client.query(source);
+    },
+    async transaction(callback) {
+      const nested = context.getStore();
+      if (nested) {
+        const name = `nested_${++savepoint}`;
+        await nested.query(`SAVEPOINT ${name}`);
+        try {
+          const result = await callback();
+          await nested.query(`RELEASE SAVEPOINT ${name}`);
+          return result;
+        } catch (error) {
+          await nested.query(`ROLLBACK TO SAVEPOINT ${name}`);
+          await nested.query(`RELEASE SAVEPOINT ${name}`);
+          throw error;
+        }
+      }
+      if (!pool)
+        return engine.transaction((client) => context.run(client, callback));
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        await client.query("SELECT pg_advisory_xact_lock(7312049)");
+        const result = await context.run(client, callback);
+        await client.query("COMMIT");
+        return result;
+      } catch (error) {
+        await client.query("ROLLBACK");
+        throw error;
+      } finally {
+        client.release();
+      }
+    },
+    async close() {
+      return pool ? pool.end() : engine.close();
+    },
+  };
+  if (migrate) {
+    try {
+      await migrateDatabase(db);
+    } catch (error) {
+      await db.close();
+      throw error;
+    }
+  }
   return db;
 }
-
-// Keep callbacks synchronous: no network calls or await while holding a transaction.
-export function transaction(db, callback) {
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    const result = callback();
-    db.exec('COMMIT');
-    return result;
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
-  }
+export const transaction = (db, callback) => db.transaction(callback);
+export async function migrateDatabase(db) {
+  await db.transaction(async () => {
+    await db.exec(
+      "CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)",
+    );
+    for (const [version, file] of [
+      [1, "./schema.sql"],
+      [2, "./migrations/002-local-features.sql"],
+      [3, "./migrations/003-schools.sql"],
+      [4, "./migrations/004-project-identity.sql"],
+    ]) {
+      if (
+        await db
+          .prepare("SELECT version FROM schema_migrations WHERE version=?")
+          .get(version)
+      )
+        continue;
+      await db.exec(await readFile(new URL(file, import.meta.url), "utf8"));
+      await db
+        .prepare("INSERT INTO schema_migrations VALUES (?,?)")
+        .run(version, new Date().toISOString());
+    }
+  });
 }
-
-export function seedLocations(db) {
+export async function seedLocations(db) {
   const rows = [
-    ['GWP320', 'GWP 320', 'GWP'],
-    ['DINING-DEMO', 'Demo dining hall', 'Demo campus'],
-    ['EVENT-DEMO', 'Demo event space', 'Demo campus'],
+    ["GWP320", "GWP 320", "GWP", "uw-tacoma"],
+    ["DINING-DEMO", "Demo dining hall", "Demo campus", "uw-tacoma"],
+    ["EVENT-DEMO", "Demo event space", "Demo campus", "uw-tacoma"],
+    ["DEMO-LIBRARY", "Demo library", "Demo campus", "demo-university"],
   ];
-  transaction(db, () => {
-    const insert = db.prepare('INSERT OR IGNORE INTO locations(id, name, building) VALUES (?, ?, ?)');
-    for (const row of rows) insert.run(...row);
+  await transaction(db, async () => {
+    for (const row of rows)
+      await db
+        .prepare(
+          "INSERT INTO locations(id,name,building,school_id) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
+        )
+        .run(...row);
   });
   return rows.length;
 }
