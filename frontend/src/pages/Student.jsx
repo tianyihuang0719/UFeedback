@@ -34,6 +34,10 @@ export function ReportPage({ route }) {
     route.query.get("school") || "uw-tacoma",
   );
   const school = user?.schoolId || selection;
+  const [locationSearch, setLocationSearch] = useState("");
+  useEffect(() => {
+    setLocationSearch("");
+  }, [school]);
   const locations = useLoad(
     `/locations?schoolId=${encodeURIComponent(school)}`,
     { public: true },
@@ -185,6 +189,15 @@ export function ReportPage({ route }) {
             </p>
           )}
           <label>
+            Search buildings
+            <input
+              type="search"
+              value={locationSearch}
+              onChange={(e) => setLocationSearch(e.target.value)}
+              placeholder="Building name or abbreviation"
+            />
+          </label>
+          <label>
             Campus location
             <select
               value={location}
@@ -192,11 +205,15 @@ export function ReportPage({ route }) {
               required
             >
               <option value="">Choose a location</option>
-              {locations.data?.items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} · {item.building}
-                </option>
-              ))}
+              {locations.data?.items
+                .filter((item) => item.id === location ||
+                  `${item.name} ${item.building}`.toLowerCase()
+                    .includes(locationSearch.trim().toLowerCase()))
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}{item.building !== item.name ? ` · ${item.building}` : ""}
+                  </option>
+                ))}
             </select>
           </label>
           <div className="section-heading">

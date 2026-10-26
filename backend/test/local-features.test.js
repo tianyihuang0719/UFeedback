@@ -45,7 +45,7 @@ function temporary(t) {
   return folder;
 }
 const sample = {
-  locationId: "GWP320",
+  locationId: "UWT-GWP",
   category: "facilities",
   rating: 2,
   description: "The classroom heater is not working.",
@@ -286,7 +286,7 @@ test("only staff-curated public issues appear in suggestions; joining preserves 
     })
   ).body;
   assert.equal(
-    (await request("/api/similar?locationId=GWP320&text=heater")).body.items
+    (await request("/api/similar?locationId=UWT-GWP&text=heater")).body.items
       .length,
     0,
   );
@@ -299,7 +299,7 @@ test("only staff-curated public issues appear in suggestions; joining preserves 
     },
     admin,
   );
-  const matches = (await request("/api/similar?locationId=GWP320&text=heater"))
+  const matches = (await request("/api/similar?locationId=UWT-GWP&text=heater"))
     .body.items;
   assert.equal(matches.length, 1);
   assert.equal(Object.hasOwn(matches[0], "description"), false);
@@ -328,7 +328,7 @@ test("only staff-curated public issues appear in suggestions; joining preserves 
         method: "POST",
         body: {
           ...sample,
-          locationId: "DINING-DEMO",
+          locationId: "UWT-UWY",
           issueId: initial.issue.id,
         },
       })
@@ -489,7 +489,7 @@ test("SMTP mode blocks recipients outside the explicit allowlist without contact
 test("QR and external-service status are available without fake external success", async (t) => {
   const { request } = await setup(t);
   assert.equal(
-    (await request("/api/locations/GWP320/qr")).type,
+    (await request("/api/locations/UWT-GWP/qr")).type,
     "image/svg+xml; charset=utf-8",
   );
   assert.equal((await request("/api/locations/unknown/qr")).status, 404);
@@ -526,7 +526,7 @@ test("backup is a consistent readable snapshot with protected photos and preserv
     );
     assert.equal(
       (await db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).n,
-      4,
+      5,
     );
     const report = await createReport(db, {
       ...sample,
@@ -846,5 +846,5 @@ test("combined deployment serves frontend assets while protecting dotfiles and r
   assert.equal((await request("/")).status, 200);
   assert.match((await request("/")).body.toString(), /UFeedback/);
   assert.equal((await request("/.env")).status, 404);
-  assert.equal((await request("/api/locations")).body.items.length, 3);
+  assert.equal((await request("/api/locations")).body.items.length, 23);
 });

@@ -58,7 +58,7 @@ try {
     }
     const count = await seedLocations(db);
     console.log(
-      `Initialized ${count} demo locations. No demo users or passwords were created.`,
+      `Initialized ${count} campus buildings. No users or passwords were created.`,
     );
   } else if (command === "create-user") {
     const args = process.argv.slice(3);

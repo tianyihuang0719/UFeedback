@@ -8,7 +8,7 @@ import { createStorage } from "../src/storage.js";
 import { assertDedicatedDatabase } from "../src/deployment.js";
 const password = "Private-test-password-123!";
 const sample = {
-  locationId: "GWP320",
+  locationId: "UWT-GWP",
   category: "facilities",
   rating: 2,
   description: "Broken classroom heating",
@@ -21,8 +21,8 @@ async function setup(t) {
   for (const [name, school, role] of [
     ["admin", "uw-tacoma", "admin"],
     ["student", "uw-tacoma", "student"],
-    ["otheradmin", "demo-university", "admin"],
-    ["otherstudent", "demo-university", "student"],
+    ["otheradmin", "uw-bothell", "admin"],
+    ["otherstudent", "uw-bothell", "student"],
   ]) {
     const user = await createUser(
       db,
@@ -163,21 +163,21 @@ test("school selection fixes account scope; cross-school staff cannot read or mu
         user: users.otherstudent,
       })
     ).body.items[0].schoolId,
-    "demo-university",
+    "uw-bothell",
   );
 });
 test("username registration is case-insensitive, validates school and denies arbitrary role or email fields", async (t) => {
   const { request } = await setup(t);
   const body = {
     username: "NewUser",
-    schoolId: "demo-university",
+    schoolId: "uw-bothell",
     password,
     displayName: "New user",
   };
   const one = await request("/auth/register", { method: "POST", body });
   assert.equal(one.status, 201);
   assert.equal(one.body.user.username, "newuser");
-  assert.equal(one.body.user.schoolId, "demo-university");
+  assert.equal(one.body.user.schoolId, "uw-bothell");
   assert.equal(one.body.user.role, "student");
   assert.match(one.body.recoveryCode, /^[A-Za-z0-9_-]{43}$/);
   assert.equal(

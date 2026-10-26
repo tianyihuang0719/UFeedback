@@ -126,6 +126,7 @@ export async function migrateDatabase(db) {
       [2, "./migrations/002-local-features.sql"],
       [3, "./migrations/003-schools.sql"],
       [4, "./migrations/004-project-identity.sql"],
+      [5, "./migrations/005-campus-buildings.sql"],
     ]) {
       if (
         await db
@@ -141,19 +142,10 @@ export async function migrateDatabase(db) {
   });
 }
 export async function seedLocations(db) {
-  const rows = [
-    ["GWP320", "GWP 320", "GWP", "uw-tacoma"],
-    ["DINING-DEMO", "Demo dining hall", "Demo campus", "uw-tacoma"],
-    ["EVENT-DEMO", "Demo event space", "Demo campus", "uw-tacoma"],
-    ["DEMO-LIBRARY", "Demo library", "Demo campus", "demo-university"],
-  ];
-  await transaction(db, async () => {
-    for (const row of rows)
-      await db
-        .prepare(
-          "INSERT INTO locations(id,name,building,school_id) VALUES (?,?,?,?) ON CONFLICT DO NOTHING",
-        )
-        .run(...row);
-  });
-  return rows.length;
+  // The versioned migration owns the catalog. Re-running setup must not restore
+  // retired demo choices or overwrite future catalog migrations.
+  await migrateDatabase(db);
+  return (
+    await db.prepare("SELECT COUNT(*) AS n FROM locations WHERE active=1").get()
+  ).n;
 }

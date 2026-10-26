@@ -19,7 +19,7 @@ const decision = {
   needsReview: false,
 };
 const sample = {
-  locationId: "GWP320",
+  locationId: "UWT-GWP",
   category: "facilities",
   rating: 2,
   description: "The heater is broken in an occupied cold classroom.",
