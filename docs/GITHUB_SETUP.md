@@ -46,6 +46,10 @@ gh run list --repo tianyihuang0719/UFeedback
 
 ## 当前开发版本（2026-10-26）
 
-完整应用与零费用部署调整已同步到 [PR #13](https://github.com/tianyihuang0719/UFeedback/pull/13)，PR #13 已经仓库所有者批准并合并 main；旧 PR #11 已被它取代。正式站点从 main 部署。
+完整应用、零费用部署和三校建筑目录已合入 `main`。之后的 [PR #16](https://github.com/tianyihuang0719/UFeedback/pull/16) 修复了 G10 员工指派筛选，[PR #17](https://github.com/tianyihuang0719/UFeedback/pull/17) 保存了验收结果与证据。旧 PR #11 已被后续实现取代并归档。正式站点为 [UFeedback](https://ufeedback-tianyi.vercel.app/)，从 `main` 部署。
 
-[CI 40303069538](https://github.com/tianyihuang0719/UFeedback/actions/runs/40303069538) 四项全部通过：44 项后端回归、接口契约、前端构建、部署依赖及原生 PostgreSQL 17 检查。Container build 已由 Deployment checks 取代。
+[验收报告版本的 main CI](https://github.com/tianyihuang0719/UFeedback/actions/runs/40328268919) 四项全部通过：46 项后端回归、接口契约、前端构建、部署依赖及原生 PostgreSQL 17 检查。当前检查名称为 Contract checks、Backend tests、Frontend build、Deployment checks；上面的 Container build 仅是初始化历史记录。
+
+最新状态以 [main CI 列表](https://github.com/tianyihuang0719/UFeedback/actions/workflows/ci.yml?query=branch%3Amain)、[PROGRESS.md](PROGRESS.md) 和 [实际验收报告](ACCEPTANCE_RESULTS_2026-10-26.md) 为准。110 项中 105 项通过、5 项未执行，不能标为全量验收完成。仓库维护与文档同步见 [PR #18](https://github.com/tianyihuang0719/UFeedback/pull/18)。
+
+2026-10-26 复核时，仓库协作者仍只有所有者；队友接入后再更新 CODEOWNERS、任务负责人和审核安排。任务列表区分已完成的人工流程与尚待真实模型验证的 AI 工作。

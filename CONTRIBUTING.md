@@ -20,7 +20,7 @@ git pull --ff-only origin main
 git switch -c feat/student-report
 ```
 
-Branch names describe tasks: `feat/student-report`, `fix/session-expiry`, `docs/demo-guide`.
+Branch names describe tasks: `feat/student-report`, `fix/session-expiry`, `docs/demo-guide`, or `chore/repository-hygiene`.
 
 Do not create a permanent frontend/backend/AI branch. Merge small complete changes regularly to keep integration manageable.
 
@@ -68,6 +68,10 @@ If GitHub plan limitations prevent enforcing branch protection on a private repo
 - Commit lockfiles when changing dependencies. Run `npm run setup` after pulling changed lockfiles, with dev servers stopped.
 - Each computer has its own local database and `.env`. Pull/push synchronizes code and seed scripts, not personal runtime data.
 - Add schema or seeded demo-data changes as code; do not commit binary databases.
+- School membership is self-declared and fixed. Every privileged read and write must enforce both school and department scope.
+- Keep provider credentials, runtime databases, private account files and uploaded photos out of Git. `VITE_*` values are public browser configuration.
+- The production target is Vercel Hobby with Supabase Free. AI is disabled in the Vercel entry. OIDC, SMTP and scheduler fixtures stay in `backend/test/legacy`; do not reconnect them or describe fixture results as live service verification.
+- Preserve migration and security regression coverage. Live paid model evaluation remains opt-in.
 
 ## Conflict rules
 

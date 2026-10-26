@@ -19,9 +19,5 @@ tmp/
 # Local editors and operating systems
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/
-.vercel/
-
 .[!.]*/
 !/.github/

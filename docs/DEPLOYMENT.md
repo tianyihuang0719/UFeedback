@@ -4,6 +4,8 @@
 
 当前正式站点：[UFeedback](https://ufeedback-tianyi.vercel.app/)。Vercel 项目 `ufeedback` 从 `main` 发布；Supabase 专用项目 `ufeedback` 位于 us-east-1。首次上线与重新部署的数据保留已验收，详见 PROGRESS.md。以下步骤用于后续维护或重新建立独立环境。
 
+最新完整操作记录见 [2026-10-26 验收报告](ACCEPTANCE_RESULTS_2026-10-26.md)：13 个账号，110 项中 105 项通过、5 项未执行；G10 指派名单问题已修复并完成生产回归。未执行的照片页面和生产分页分支不计作通过，不能以部署成功替代这些验收。
+
 ## 需要的账号
 
 - 现有 GitHub：私有个人仓库 `tianyihuang0719/UFeedback`。
