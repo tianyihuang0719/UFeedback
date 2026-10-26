@@ -1,6 +1,6 @@
 # 外部资源
 
-当前部署只需要 GitHub、Vercel Hobby、Supabase Free。详细配置与免费限制统一见 [DEPLOYMENT.md](DEPLOYMENT.md)。Vercel 和 Supabase 账号已由用户在 Edge 登录；是否已创建项目需在部署阶段核实。
+当前部署只需要 GitHub、Vercel Hobby、Supabase Free。私有仓库 `tianyihuang0719/UFeedback`、Vercel 项目 `ufeedback` 和 Supabase 专用项目 `ufeedback` 已建立并完成上线验证。正式地址为 [UFeedback](https://ufeedback-tianyi.vercel.app/)，从 `main` 发布。详细配置与免费限制统一见 [DEPLOYMENT.md](DEPLOYMENT.md)，实际验收范围见 [验收报告](ACCEPTANCE_RESULTS_2026-10-26.md)。
 
 暂不需要 NetID/OIDC、学校 API、邮箱/SMTP、付费域名、常驻服务器或模型密钥。
 

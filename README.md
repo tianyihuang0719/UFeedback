@@ -4,6 +4,17 @@ Team 09 campus feedback application. React + Express, PostgreSQL, private photos
 
 Students choose a school when registering, then submit feedback, attach photos and track staff updates. Guests can report anonymously using a private tracking code. Staff review their school's queue, create internal maintenance tickets, post updates and view statistics. School administrators assign staff roles. School selection is self-declared; it does not verify enrollment.
 
+## Current release — October 26, 2026
+
+[Open the live app](https://ufeedback-tianyi.vercel.app/) · [Latest main CI](https://github.com/tianyihuang0719/UFeedback/actions/workflows/ci.yml?query=branch%3Amain) · [Acceptance results and evidence](docs/ACCEPTANCE_RESULTS_2026-10-26.md)
+
+- Three UW campuses: Tacoma, Bothell and Seattle, with school and department access controls.
+- Reporting, private tracking, staff assignments, internal maintenance tickets, status updates, insights and manual weekly summaries are deployed.
+- The 13-account walkthrough recorded **105 passes out of 110 cases**, with **5 cases not executed** and no unresolved failure. The assignment selector defect G10 was fixed and passed production regression.
+- Three photo-page cases were paused at the owner's request. Two production pagination cases lacked enough samples; both passed supplemental local checks with 27 records. These five cases are not counted as passes.
+- `npm run check` passes all **46 backend tests**, contract checks, frontend build and deployment checks. CI also checks native PostgreSQL 17. See [current progress](docs/PROGRESS.md) for verification details and remaining work.
+- Production AI, school SSO and email are disabled. Real AI integration and quality evaluation remain required course work.
+
 ## Local development
 
 Use Node.js 24.18.0, Git and repository access:
@@ -42,7 +53,7 @@ Never commit `.env`, credentials, databases, backups or uploaded photos.
 
 ## Deployment and status
 
-Live course deployment: [UFeedback](https://ufeedback-tianyi.vercel.app/). Production follows `main`; see the verification record below.
+Live course deployment: [UFeedback](https://ufeedback-tianyi.vercel.app/). Production follows `main`; see the [verification record](docs/PROGRESS.md).
 
 Follow [DEPLOYMENT.md](docs/DEPLOYMENT.md). Production uses a Supabase PostgreSQL transaction pooler and private Storage bucket. Vercel serves the UI and API from one origin. No disk persistence or background process is required.
 

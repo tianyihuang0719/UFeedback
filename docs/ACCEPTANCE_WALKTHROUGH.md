@@ -4,6 +4,8 @@
 
 适用：三个 UW 校区、用户名登录、人工处理、AI 关闭的当前版本。每项可勾选；这是供你执行的清单，不代表下列所有操作都已经在生产环境执行过。
 
+2026-10-26 的实际执行结果见 [验收与修复报告](ACCEPTANCE_RESULTS_2026-10-26.md)：110 项中 105 项通过、5 项未执行，G10 已修复并完成生产回归。本清单保留为后续复测模板。
+
 正式地址：[UFeedback](https://ufeedback-tianyi.vercel.app/)。登录入口：[Sign in](https://ufeedback-tianyi.vercel.app/#/login)。建筑目录：[Campus locations](https://ufeedback-tianyi.vercel.app/#/locations)。
 
 ## 1. 账号、浏览器和材料
