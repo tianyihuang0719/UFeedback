@@ -8,5 +8,4 @@ backend/fixtures
 frontend/dist
 tmp
 docs
-.codex
-.agents
+.[!.]*/
