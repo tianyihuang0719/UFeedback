@@ -46,6 +46,6 @@ gh run list --repo tianyihuang0719/UFeedback
 
 ## 当前开发版本（2026-10-26）
 
-完整应用与零费用部署调整已同步到 [PR #13](https://github.com/tianyihuang0719/UFeedback/pull/13)，分支 codex/zero-cost-deployment；旧 PR #11 已被它取代。尚未合并 main。
+完整应用与零费用部署调整已同步到 [PR #13](https://github.com/tianyihuang0719/UFeedback/pull/13)，PR #13 已经仓库所有者批准并合并 main；旧 PR #11 已被它取代。正式站点从 main 部署。
 
 [CI 40303069538](https://github.com/tianyihuang0719/UFeedback/actions/runs/40303069538) 四项全部通过：44 项后端回归、接口契约、前端构建、部署依赖及原生 PostgreSQL 17 检查。Container build 已由 Deployment checks 取代。

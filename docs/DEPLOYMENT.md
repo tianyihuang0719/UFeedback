@@ -2,6 +2,8 @@
 
 目标：Vercel Hobby 托管前端与 API，Supabase Free 提供 PostgreSQL 与私有图片存储。使用平台免费域名。不启用 Pro、付费试用、自定义域名购买或 AI 服务。
 
+当前正式站点：[UFeedback](https://ufeedback-tianyi.vercel.app/)。Vercel 项目 `ufeedback` 从 `main` 发布；Supabase 专用项目 `ufeedback` 位于 us-east-1。首次上线与重新部署的数据保留已验收，详见 PROGRESS.md。以下步骤用于后续维护或重新建立独立环境。
+
 ## 需要的账号
 
 - 现有 GitHub：私有个人仓库 `tianyihuang0719/UFeedback`。
