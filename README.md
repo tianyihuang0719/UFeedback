@@ -61,6 +61,10 @@ The zero-cost release explicitly disables model calls, school SSO and SMTP. Upda
 
 See [verification status](docs/PROGRESS.md), [operations](docs/OPERATIONS.md), [API](backend/docs/API.md) and [scope changes](docs/PROJECT.md) for tested flows and remaining course work.
 
+## Documentation
+
+The docs under `docs/` are written in Chinese. English versions of each one live in [`docs/en/`](docs/en/) with the same filenames. If the two differ, the Chinese original is the source of truth. [API.md](backend/docs/API.md) and [CONTRIBUTING.md](CONTRIBUTING.md) are English only.
+
 ## Collaboration
 
 Push short-lived task branches and open PRs into `main`; run checks and request a teammate's review. See [CONTRIBUTING.md](CONTRIBUTING.md) and [TEAM.md](docs/TEAM.md). The private repository's current GitHub plan does not enforce branch protection; review is a team agreement.
