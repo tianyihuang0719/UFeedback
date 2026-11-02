@@ -53,11 +53,11 @@ const serious = [...warnings].filter(
     !/^Failed to resolve dependency "(?:@img\/|@electric-sql\/|pg-native|supports-color|cloudflare:)/.test(
       x.message,
     ) &&
-    !/^Failed to parse .*\/node_modules\/@img\/sharp-libvips-[^/]+\/lib\/libvips-cpp\.so\.[\d.]+ as (?:script|module):/.test(x.message),
+    !/^Failed to parse .*\/node_modules\/@img\/sharp-libvips-[^/]+\/lib\/libvips-cpp\.(?:so\.[\d.]+|[\d.]+\.dylib) as (?:script|module):/.test(x.message),
 );
 if (serious.length)
   throw new Error(serious.map((x) => x.message.split("\n")[0]).join("\n"));
-// nft also inspects libvips' native shared library as JavaScript on Linux.
+// nft also inspects libvips' native shared library as JavaScript on Linux (.so) and macOS (.dylib).
 // Keep that binary in the bundle and verify the installed native decoder works.
 const probe = await sharp({ create: { width: 1, height: 1, channels: 3, background: "white" } }).webp().toBuffer();
 assert.equal((await sharp(probe).metadata()).format, "webp");
