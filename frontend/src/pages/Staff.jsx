@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api.js";
-import { navigate, useApp } from "../state.jsx";
+import { navigate, useApp, useRoute } from "../state.jsx";
 import {
   Badge,
   Empty,
@@ -14,6 +14,8 @@ import {
 } from "../ui.jsx";
 
 export function InboxPage() {
+  const route = useRoute();
+  const selectedIssueId = route.query.get("issue");
   const [filters, setFilters] = useState({
       status: "open",
       urgency: "",
@@ -36,6 +38,24 @@ export function InboxPage() {
     setFilters((v) => ({ ...v, [key]: value }));
     setOffset(0);
   }
+  function chooseView(view) {
+    setFilters((current) => ({
+      ...current,
+      status: view === "all" ? "" : "open",
+      urgency: view === "urgent" ? "urgent" : "",
+      reviewStatus: view === "review" ? "needs_review" : "",
+    }));
+    setOffset(0);
+  }
+  const activeView =
+    filters.reviewStatus === "needs_review"
+      ? "review"
+      : filters.urgency === "urgent"
+        ? "urgent"
+        : filters.status === "open"
+          ? "open"
+          : "all";
+  const activeIssueId = selectedIssueId || items[0]?.id;
   return (
     <>
       <PageTitle
@@ -79,74 +99,232 @@ export function InboxPage() {
         ))}
       </div>
       <ErrorBox error={result.error} />
-      <section className="panel flush">
-        <div className="list-heading">
-          <b>{result.data?.total ?? "—"} issues</b>
-          <span>Urgent first</span>
-        </div>
-        {result.loading ? (
-          <p className="loading">Loading inbox…</p>
-        ) : items.length ? (
-          <div className="issue-table">
-            {items.map((item) => (
-              <a
-                className="issue-row"
-                key={item.id}
-                href={`#/staff/issues/${item.id}`}
+      <div className={`staff-inbox ${selectedIssueId ? "has-selection" : ""}`}>
+        <section className="panel flush inbox-list">
+          <div className="list-heading">
+            <b>{result.data?.total ?? "—"} issues</b>
+            <span>Urgent first</span>
+          </div>
+          <div className="inbox-views" aria-label="Issue queue views">
+            {[
+              ["open", "Open"],
+              ["review", "Needs review"],
+              ["urgent", "Urgent"],
+              ["all", "All"],
+            ].map(([value, title]) => (
+              <button
+                className={activeView === value ? "active" : ""}
+                type="button"
+                key={value}
+                aria-pressed={activeView === value}
+                onClick={() => chooseView(value)}
               >
-                <span className={`priority-dot ${item.urgency}`} />
-                <div className="issue-row-main">
-                  <b>{item.title}</b>
-                  <small>
-                    <Icon name="pin" size={13} />
-                    {item.location.name} · {labels[item.category]} ·{" "}
-                    {item.reportCount} reports
-                  </small>
-                </div>
-                <div className="issue-row-badges">
-                  <Badge value={item.urgency} />
-                  <Badge value={item.status} />
-                  {item.reviewStatus === "needs_review" && (
-                    <Badge value="needs_review" />
-                  )}
-                </div>
-                <small className="issue-date">
-                  {formatDate(item.createdAt)}
-                </small>
-                <Icon name="arrow" size={17} />
-              </a>
+                {title}
+              </button>
             ))}
           </div>
-        ) : (
-          <Empty title="The queue is clear">
-            No issues match these filters.
-          </Empty>
-        )}
-        {result.data && (
-          <div className="pager">
-            <button
-              className="secondary"
-              disabled={!offset}
-              onClick={() => setOffset((v) => v - 25)}
-            >
-              Previous
-            </button>
-            <span>
-              {result.data.total
-                ? `${offset + 1}–${Math.min(offset + 25, result.data.total)} of ${result.data.total}`
-                : "0 results"}
-            </span>
-            <button
-              className="secondary"
-              disabled={offset + 25 >= result.data.total}
-              onClick={() => setOffset((v) => v + 25)}
-            >
-              Next
-            </button>
-          </div>
-        )}
-      </section>
+          {result.loading ? (
+            <p className="loading">Loading inbox…</p>
+          ) : items.length ? (
+            <div className="issue-table">
+              {items.map((item) => (
+                <a
+                  className={`issue-row ${activeIssueId === item.id ? "is-active" : ""}`}
+                  key={item.id}
+                  href={`#/staff?issue=${encodeURIComponent(item.id)}`}
+                  aria-current={activeIssueId === item.id ? "true" : undefined}
+                >
+                  <span className={`priority-dot ${item.urgency}`} />
+                  <div className="issue-row-main">
+                    <b>{item.title}</b>
+                    <small>
+                      <Icon name="pin" size={13} />
+                      {item.location.name} · {labels[item.category]} ·{" "}
+                      {item.reportCount} reports
+                    </small>
+                  </div>
+                  <div className="issue-row-badges">
+                    <Badge value={item.urgency} />
+                    <Badge value={item.status} />
+                    {item.reviewStatus === "needs_review" && (
+                      <Badge value="needs_review" />
+                    )}
+                  </div>
+                  <small className="issue-date">
+                    Reported {formatDate(item.createdAt)}
+                  </small>
+                  <Icon name="arrow" size={17} />
+                </a>
+              ))}
+            </div>
+          ) : (
+            <Empty title="The queue is clear">
+              No issues match these filters.
+            </Empty>
+          )}
+          {result.data && (
+            <div className="pager">
+              <button
+                className="secondary"
+                disabled={!offset}
+                onClick={() => setOffset((v) => v - 25)}
+              >
+                Previous
+              </button>
+              <span>
+                {result.data.total
+                  ? `${offset + 1}–${Math.min(offset + 25, result.data.total)} of ${result.data.total}`
+                  : "0 results"}
+              </span>
+              <button
+                className="secondary"
+                disabled={offset + 25 >= result.data.total}
+                onClick={() => setOffset((v) => v + 25)}
+              >
+                Next
+              </button>
+            </div>
+          )}
+        </section>
+        <InboxIssuePanel id={activeIssueId} />
+      </div>
     </>
+  );
+}
+
+function InboxIssuePanel({ id }) {
+  const { token, notify } = useApp();
+  const result = useLoad(id ? `/staff/issues/${id}` : null);
+  const issue = result.data;
+  const ticket = issue?.tickets?.find(
+    (item) => item.source === "ai" && item.status !== "cancelled",
+  );
+  const active = useRoute().query.get("issue");
+  return (
+    <section className="panel inbox-detail">
+      {active && (
+        <button
+          className="text-button inbox-mobile-back"
+          type="button"
+          onClick={() => navigate("/staff")}
+        >
+          ← Back to queue
+        </button>
+      )}
+      <ErrorBox error={result.error} />
+      {result.loading || !issue ? (
+        <p className="loading">
+          {result.error ? "Issue details unavailable." : "Loading issue…"}
+        </p>
+      ) : (
+        <>
+          <div className="inbox-issue-heading">
+            <div>
+              <p className="helper">
+                {issue.location.name} · {labels[issue.department]}
+              </p>
+              <h2>{issue.title}</h2>
+            </div>
+            <a className="text-button" href={`#/staff/issues/${issue.id}`}>
+              Full details <Icon name="arrow" size={15} />
+            </a>
+          </div>
+          <div className="inline-badges inbox-issue-badges">
+            <Badge value={issue.status} />
+            <Badge value={issue.urgency} />
+            <Badge value={issue.reviewStatus} />
+          </div>
+          <div className="meta-row inbox-issue-meta">
+            <span>{issue.reportCount} reports</span>
+            <span>
+              Average rating {issue.averageRating?.toFixed(1) ?? "—"}/5
+            </span>
+          </div>
+          <section className="ai-panel inbox-ai-panel">
+            <div className="card-top">
+              <h3>AI triage</h3>
+              <span className="muted">Per-report recommendation</span>
+            </div>
+            {issue.triageReason ? (
+              <p>{issue.triageReason}</p>
+            ) : (
+              <p className="helper">
+                Run AI review on a report to get a routing recommendation.
+              </p>
+            )}
+          </section>
+          {ticket && (
+            <AiTicketUndo
+              ticket={ticket}
+              token={token}
+              notify={notify}
+              onSaved={result.reload}
+            />
+          )}
+          <div className="inbox-reports-heading">
+            <h3>Reports</h3>
+          </div>
+          {issue.reports.map((report) => (
+            <article className="inbox-report" key={report.id}>
+              <div className="card-top">
+                <strong>
+                  {report.anonymous
+                    ? "Anonymous student"
+                    : report.reporter?.displayName || "Student"}
+                </strong>
+                <span className="rating-chip">{report.rating}/5</span>
+              </div>
+              <p className="pre-wrap">{report.description}</p>
+              <small className="muted">{formatDate(report.createdAt)}</small>
+              <ManualReview
+                key={`${report.id}:${JSON.stringify(report.triage)}`}
+                report={report}
+                onSaved={result.reload}
+              />
+            </article>
+          ))}
+        </>
+      )}
+    </section>
+  );
+}
+
+function AiTicketUndo({ ticket, token, notify, onSaved }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+  async function undo() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/staff/tickets/${ticket.id}/cancel`, {
+        method: "POST",
+        token,
+        body: { reason: "Undone by staff from AI triage." },
+      });
+      onSaved();
+      notify("AI-created maintenance ticket cancelled.");
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="ai-ticket-note">
+      <div>
+        <strong>AI created a maintenance ticket</strong>
+        <p>{ticket.reason}</p>
+      </div>
+      <button
+        className="text-button"
+        type="button"
+        disabled={busy || ticket.status === "resolved"}
+        onClick={undo}
+      >
+        {busy ? "Undoing…" : "Undo"}
+      </button>
+      <ErrorBox error={error} />
+    </div>
   );
 }
 
@@ -495,9 +673,21 @@ function ManualReview({ report, onSaved }) {
     sentiment: report.triage?.sentiment || "neutral",
     urgency: report.triage?.urgency || "normal",
     reason: report.triage?.reason || "",
-    needsReview: false,
+    needsReview: report.triage?.needsReview || false,
   }));
   const change = (key, value) => setForm((v) => ({ ...v, [key]: value }));
+  function cancelEdit() {
+    setForm({
+      category: report.triage?.category || report.category,
+      subcategory: report.triage?.subcategory || "general",
+      sentiment: report.triage?.sentiment || "neutral",
+      urgency: report.triage?.urgency || "normal",
+      reason: report.triage?.reason || "",
+      needsReview: report.triage?.needsReview || false,
+    });
+    setError(null);
+    setOpen(false);
+  }
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
@@ -541,9 +731,9 @@ function ManualReview({ report, onSaved }) {
         <button
           className="text-button"
           type="button"
-          onClick={() => setOpen(!open)}
+          onClick={() => (open ? cancelEdit() : setOpen(true))}
         >
-          {open ? "Close review" : "Review"}
+          {open ? "Cancel editing" : "Edit labels"}
         </button>
         <button
           className="text-button"
@@ -560,10 +750,34 @@ function ManualReview({ report, onSaved }) {
       </div>
       <ErrorBox error={error} />
       {report.triage && (
-        <p className="helper">
-          {report.triage.source === "ai" ? "AI" : "Staff"}:{" "}
-          {report.triage.reason}
-        </p>
+        <div className="triage-result">
+          <div className="triage-result-top">
+            <Badge value={report.triageStatus} />
+            <span>{report.triage.source === "ai" ? "AI" : "Staff"}</span>
+          </div>
+          <dl className="triage-fields">
+            <div>
+              <dt>Category</dt>
+              <dd>{labels[report.triage.category]}</dd>
+            </div>
+            <div>
+              <dt>Sentiment</dt>
+              <dd>{report.triage.sentiment}</dd>
+            </div>
+            <div>
+              <dt>Urgency</dt>
+              <dd>{labels[report.triage.urgency]}</dd>
+            </div>
+            <div>
+              <dt>Subcategory</dt>
+              <dd>{report.triage.subcategory}</dd>
+            </div>
+            <div className="triage-reason">
+              <dt>Reason</dt>
+              <dd>{report.triage.reason}</dd>
+            </div>
+          </dl>
+        </div>
       )}
       {open && (
         <form className="review-form" onSubmit={submit}>
@@ -636,9 +850,19 @@ function ManualReview({ report, onSaved }) {
             />
             <span>Keep in needs-review queue</span>
           </label>
-          <button className="secondary" disabled={busy}>
-            Save review
-          </button>
+          <div className="review-form-actions">
+            <button className="primary" disabled={busy}>
+              Save review
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              disabled={busy}
+              onClick={cancelEdit}
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       )}
     </div>

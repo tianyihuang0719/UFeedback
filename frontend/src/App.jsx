@@ -105,7 +105,6 @@ function Workspace() {
               >
                 <Icon name={icon} />
                 {label}
-                {path === "/report" && <span className="nav-plus">+</span>}
               </a>
             );
           })}
