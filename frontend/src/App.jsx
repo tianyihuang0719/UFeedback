@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { AppProvider, useApp, useRoute } from "./state.jsx";
 import { Icon, Protected, labels } from "./ui.jsx";
-import { ReportPage, TrackPage, MyReportsPage } from "./pages/Student.jsx";
-import { InboxPage, IssuePage } from "./pages/Staff.jsx";
-import { InsightsPage } from "./pages/Insights.jsx";
-import { LocationsPage } from "./pages/Other.jsx";
-import { LoginPage, AccountPage } from "./pages/Auth.jsx";
+import { ReportPage, TrackPage, MyReportsPage } from "./components/Student.jsx";
+import { InboxPage, IssuePage } from "./components/Staff.jsx";
+import { InsightsPage } from "./components/Insights.jsx";
+import { LocationsPage } from "./components/Other.jsx";
+import { LoginPage, AccountPage } from "./components/Auth.jsx";
 import "./App.css";
 
 function Workspace() {
