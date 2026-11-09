@@ -9,7 +9,7 @@ for (const folder of ["backend", "frontend"]) {
     throw new Error("Run npm run setup first.");
 }
 const children = [
-  spawn(process.execPath, ["--env-file-if-exists=.env", "src/server.js"], {
+  spawn(process.execPath, ["--env-file-if-exists=.env", "server.js"], {
     cwd: join(root, "backend"),
     stdio: "inherit",
     windowsHide: true,

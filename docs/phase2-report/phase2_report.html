@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>UFeedback Phase II Report</title>
+<style>
+  @page { size: letter; margin: 0.9in 0.85in; }
+  html { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #111; }
+  body { margin: 0; }
+  h1 { font-size: 22pt; margin: 0 0 4pt; }
+  h2 { font-size: 15pt; margin: 22pt 0 8pt; padding-bottom: 3pt; border-bottom: 1.5px solid #111; page-break-after: avoid; }
+  h3 { font-size: 12pt; margin: 16pt 0 6pt; page-break-after: avoid; }
+  p { margin: 0 0 8pt; }
+  ul, ol { margin: 0 0 8pt 18pt; padding: 0; }
+  li { margin-bottom: 3pt; }
+  table { border-collapse: collapse; width: 100%; margin: 6pt 0 12pt; font-size: 9.5pt; page-break-inside: auto; }
+  th, td { border: 1px solid #999; padding: 4pt 6pt; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  tr { page-break-inside: avoid; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 9pt; background: #f2f2f2; padding: 0 2pt; }
+  pre { font-family: Menlo, Consolas, monospace; font-size: 8.5pt; background: #f6f6f6; border: 1px solid #ccc; padding: 7pt 9pt; white-space: pre-wrap; margin: 6pt 0 12pt; page-break-inside: avoid; }
+  figure { margin: 10pt 0 14pt; page-break-inside: avoid; }
+  figure img { display: block; max-width: 100%; border: 1px solid #ccc; }
+  figcaption { font-size: 9pt; color: #444; margin-top: 4pt; }
+  .cover { margin-bottom: 28pt; }
+  .cover table { width: auto; font-size: 10.5pt; }
+  .cover td { border: none; padding: 2pt 14pt 2pt 0; }
+  .muted { color: #555; }
+  .break { page-break-before: always; }
+  svg text { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>UFeedback: Campus Feedback That Gets Acted On</h1>
+  <p class="muted">Phase II Report: Project Scope, System Design, and Working Prototype</p>
+  <table>
+    <tr><td>Course</td><td>TCSS 460: Client/Server Programming for Internet Applications, Autumn 2026</td></tr>
+    <tr><td>Instructor</td><td>E. Al-Masri</td></tr>
+    <tr><td>Group</td><td>Group 9, UFeedback</td></tr>
+    <tr><td>Members</td><td>Nicholas Jordan, Celestin Ryf, Tianyi Huang</td></tr>
+    <tr><td>Date</td><td>November 8, 2026</td></tr>
+    <tr><td>Repository</td><td>https://github.com/tianyihuang0719/UFeedback</td></tr>
+    <tr><td>Live prototype</td><td>https://ufeedback-tianyi.vercel.app/</td></tr>
+  </table>
+</div>
+
+<h2>Part A. Project Scope and Phase I Revisions</h2>
+
+<h3>A.1 Problem and intended users</h3>
+<p>Students run into problems with campus facilities, dining, and events every day, and there is no simple way to report them. Feedback ends up scattered across emails, end-of-term surveys, and hallway conversations. Staff cannot see patterns or tell which issues are urgent, and students rarely hear back, so many stop reporting.</p>
+<p>UFeedback makes a report take under a minute and turns reports into tracked work. A student scans a QR code posted in a room or picks a building, chooses a category, rates the experience, and describes the problem. Reports about the same thing are grouped into one issue. Staff work an inbox of issues scoped to their campus and department, open internal maintenance tickets, and post updates that reporters can see.</p>
+<ul>
+  <li><strong>Students</strong> report problems, anonymously or signed in, and follow the status of their report.</li>
+  <li><strong>Facilities, dining, and events staff</strong> triage issues, assign owners, open tickets, and reply to reporters.</li>
+  <li><strong>Administrators</strong> manage staff roles for their campus and read statistics and weekly summaries.</li>
+</ul>
+
+<h3>A.2 Primary features</h3>
+<ul>
+  <li>Quick reporting: location from a QR code or a searchable building list, four categories, a 1 to 5 rating, a description, optional photos, and an anonymous option. Guests get a private tracking code; signed-in students see their reports under My reports.</li>
+  <li>Issue grouping: while a student types, matching open public issues at the same location are suggested so the student can join an existing issue instead of filing a duplicate. Staff can merge duplicates later.</li>
+  <li>Staff triage inbox: filter by status, category, urgency, review state, and location; edit category, urgency, and reason; assign a staff member; move an issue through open, acknowledged, and resolved.</li>
+  <li>Internal maintenance tickets with status history and an audit trail.</li>
+  <li>Reporter updates: every status change or staff message appears on the student's tracking page.</li>
+  <li>Statistics and weekly summaries: report counts and rating averages by category and date range, and a draft-then-publish summary for staff.</li>
+  <li>Accounts and permissions: username and password registration with a one-time recovery code; three UW campuses with data isolated by school and staff restricted to their department.</li>
+  <li>AI triage (planned for Phase III): a model classifies each report, explains its reasoning in one line, and may request a maintenance ticket, which the server validates before executing.</li>
+</ul>
+
+<h3>A.3 Revisions based on Phase I feedback</h3>
+<p>Grader comment on Phase I: "Good proposal with well-defined tools and safeguards. However, the MVP is quite large. Suggestion: consider deferring photo upload, UW NetID sign-in, and email notifications so the triage flow is finished first."</p>
+<table>
+  <tr><th style="width:24%">Feedback item</th><th>Revision</th><th style="width:14%">Status</th></tr>
+  <tr><td>UW NetID / OAuth sign-in</td><td>Replaced with username and password accounts. The student picks their campus at registration. Password reset uses a one-time recovery code instead of email. The OIDC code was removed from the runtime path.</td><td>Done</td></tr>
+  <tr><td>Email notifications</td><td>Replaced with in-app tracking. Signed-in students see updates under My reports; guests use their tracking code. SMTP is out of scope.</td><td>Done</td></tr>
+  <tr><td>Photo upload</td><td>A basic private upload was built during backend setup, but it is treated as non-MVP: no further work, photo acceptance cases paused, not part of the Phase II demo.</td><td>Deferred</td></tr>
+  <tr><td>Finish the triage flow first</td><td>The manual triage inbox, tickets, status changes, and reporter updates are complete and deployed. AI triage on top of this flow is the Phase III focus.</td><td>Manual done, AI next</td></tr>
+</table>
+<p>Other scope changes since Phase I: hosting stays at zero cost (Vercel Hobby and Supabase Free, no cron jobs or paid add-ons); support for three UW campuses was added so the permission model could be exercised with test accounts; duplicate suggestions use keyword matching on staff-approved public issue titles rather than AI similarity search.</p>
+
+<h3>A.4 Feature priority</h3>
+<table>
+  <tr><th style="width:32%">Feature</th><th style="width:12%">Priority</th><th>Description</th></tr>
+  <tr><td>Submit a report</td><td>Core</td><td>Location, category, rating, description, anonymous option; returns a tracking code</td></tr>
+  <tr><td>Track a report</td><td>Core</td><td>Status timeline and staff updates by tracking code or under My reports</td></tr>
+  <tr><td>Accounts and roles</td><td>Core</td><td>Username registration and login, recovery code, student / staff / admin roles, campus and department scoping</td></tr>
+  <tr><td>Staff triage inbox</td><td>Core</td><td>Filterable issue queue, issue detail, edit labels, assign, change status, post updates</td></tr>
+  <tr><td>Internal maintenance tickets</td><td>Core</td><td>One active ticket per issue, status follows the issue, history retained</td></tr>
+  <tr><td>Issue grouping and merge</td><td>Core</td><td>Join an existing issue when reporting; staff merge duplicates</td></tr>
+  <tr><td>Statistics and weekly summaries</td><td>Core</td><td>Counts and rating averages by category and range; staff-written drafts published to the dashboard</td></tr>
+  <tr><td>QR codes per location</td><td>Core</td><td>Server-generated SVG codes that prefill campus and location on the report page</td></tr>
+  <tr><td>AI triage with tool calls</td><td>Phase III</td><td>Model classifies reports and may request a maintenance ticket; server validates and executes</td></tr>
+  <tr><td>AI weekly summary drafts</td><td>Phase III</td><td>Draft grounded in stored statistics, reviewed by staff before publishing</td></tr>
+  <tr><td>Photo attachments</td><td>Optional</td><td>Up to three private images per report, visible only to the reporter and authorized staff</td></tr>
+  <tr><td>Email notifications, NetID sign-in</td><td>Dropped</td><td>Removed from scope per Phase I feedback</td></tr>
+</table>
+
+<h2 class="break">Part B. System Architecture and Frontend Design</h2>
+
+<h3>B.1 High-level system architecture</h3>
+<figure>
+<svg viewBox="0 0 760 600" width="100%" xmlns="http://www.w3.org/2000/svg" font-size="13">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111"/>
+    </marker>
+  </defs>
+
+  <!-- React -->
+  <rect x="10" y="30" width="235" height="330" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="127" y="52" text-anchor="middle" font-weight="bold" font-size="14">React 19 frontend (Vite)</text>
+  <text x="127" y="68" text-anchor="middle" font-size="11" fill="#555">runs in the browser</text>
+  <line x1="10" y1="76" x2="245" y2="76" stroke="#111"/>
+  <text x="22" y="98" font-weight="bold">Student pages</text>
+  <text x="22" y="116">ReportPage (submit)</text>
+  <text x="22" y="134">TrackPage (status timeline)</text>
+  <text x="22" y="152">MyReportsPage</text>
+  <text x="22" y="178" font-weight="bold">Staff pages</text>
+  <text x="22" y="196">InboxPage (issue queue)</text>
+  <text x="22" y="214">IssuePage (triage, tickets)</text>
+  <text x="22" y="232">InsightsPage (stats, summaries)</text>
+  <text x="22" y="258" font-weight="bold">Shared</text>
+  <text x="22" y="276">LoginPage, AccountPage,</text>
+  <text x="22" y="294">LocationsPage (QR codes)</text>
+  <text x="22" y="312">state.jsx: session, flags</text>
+  <text x="22" y="330">lib/api.js: fetch to /api/*</text>
+  <text x="22" y="350" fill="#555" font-size="11">No secrets, no direct DB access</text>
+
+  <!-- Express -->
+  <rect x="290" y="30" width="235" height="330" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="407" y="52" text-anchor="middle" font-weight="bold" font-size="14">Express 5 backend</text>
+  <text x="407" y="68" text-anchor="middle" font-size="11" fill="#555">Node.js 24, one Vercel function</text>
+  <line x1="290" y1="76" x2="525" y2="76" stroke="#111"/>
+  <text x="302" y="98">app.js: routes, validation,</text>
+  <text x="302" y="116">   rate limits, JSON errors</text>
+  <text x="302" y="134">auth.js: sessions, roles,</text>
+  <text x="302" y="152">   school and department scope</text>
+  <text x="302" y="170">domain.js: reports, issues,</text>
+  <text x="302" y="188">   tickets, merge, history</text>
+  <text x="302" y="206">stats.js: counts, summaries</text>
+  <text x="302" y="224">storage.js: private photos</text>
+  <text x="302" y="242">resources.js: campuses, QR</text>
+  <text x="302" y="260">db.js: pool, migrations, tx</text>
+  <text x="302" y="286" font-weight="bold">ai/ (Phase III, off in prod)</text>
+  <text x="302" y="304">provider.js: model adapter</text>
+  <text x="302" y="322">service.js: validates model</text>
+  <text x="302" y="340">   output against server data</text>
+
+  <!-- Stores -->
+  <rect x="570" y="30" width="180" height="120" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="660" y="52" text-anchor="middle" font-weight="bold" font-size="14">PostgreSQL</text>
+  <line x1="570" y1="60" x2="750" y2="60" stroke="#111"/>
+  <text x="582" y="80">Prod: Supabase Free</text>
+  <text x="582" y="98">Local: embedded PGlite</text>
+  <text x="582" y="116">Same schema and</text>
+  <text x="582" y="134">migrations, RLS on</text>
+
+  <rect x="570" y="175" width="180" height="80" rx="6" fill="#fff" stroke="#111" stroke-width="1.5"/>
+  <text x="660" y="197" text-anchor="middle" font-weight="bold" font-size="14">Supabase Storage</text>
+  <line x1="570" y1="205" x2="750" y2="205" stroke="#111"/>
+  <text x="582" y="225">Private photo bucket,</text>
+  <text x="582" y="243">read only via the API</text>
+
+  <rect x="570" y="280" width="180" height="80" rx="6" fill="#fff" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="660" y="302" text-anchor="middle" font-weight="bold" font-size="14">OpenAI API</text>
+  <line x1="570" y1="310" x2="750" y2="310" stroke="#111" stroke-dasharray="6 4"/>
+  <text x="582" y="330">Phase III: triage JSON,</text>
+  <text x="582" y="348">tool requests</text>
+
+  <!-- Arrows -->
+  <line x1="245" y1="190" x2="290" y2="190" stroke="#111" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="267" y="178" text-anchor="middle" font-size="10">HTTPS</text>
+  <text x="267" y="206" text-anchor="middle" font-size="10">JSON</text>
+
+  <line x1="525" y1="90" x2="570" y2="90" stroke="#111" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="547" y="80" text-anchor="middle" font-size="10">SQL</text>
+
+  <line x1="525" y1="215" x2="570" y2="215" stroke="#111" stroke-width="1.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="547" y="205" text-anchor="middle" font-size="10">key</text>
+
+  <line x1="525" y1="320" x2="570" y2="320" stroke="#111" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+  <text x="547" y="310" text-anchor="middle" font-size="10">HTTPS</text>
+
+  <!-- Flow note -->
+  <rect x="10" y="385" width="740" height="200" rx="6" fill="#f6f6f6" stroke="#999"/>
+  <text x="22" y="408" font-weight="bold" font-size="13">Request flow for a new report</text>
+  <text x="22" y="430">1. Student submits the form; React sends POST /api/reports with JSON.</text>
+  <text x="22" y="450">2. Vercel rewrites /api/* to the Express function (same origin, no CORS in production).</text>
+  <text x="22" y="470">3. Express validates fields against shared/contracts.json, checks the session or tracking token,</text>
+  <text x="22" y="490">    and confirms the location belongs to the caller's campus.</text>
+  <text x="22" y="510">4. One SQL transaction creates or joins the issue, inserts the report, writes the history row.</text>
+  <text x="22" y="530">5. Express returns 201 with the report, issue, and a tracking token; React shows the confirmation.</text>
+  <text x="22" y="556">Local development: Vite on 127.0.0.1:5173 proxies /api to Express on 127.0.0.1:3001 with PGlite.</text>
+  <text x="22" y="576">Auth headers: Authorization: Bearer &lt;session&gt; for accounts, X-Tracking-Token for anonymous reports.</text>
+</svg>
+<figcaption>Figure 1. UFeedback architecture. Solid boxes are implemented and deployed; the dashed box is the Phase III AI integration.</figcaption>
+</figure>
+
+<p><strong>React frontend.</strong> A single-page app with hash routing. Student pages handle reporting and tracking; staff pages handle the triage inbox, issue detail, and insights. All data comes from the backend through a small fetch wrapper in <code>lib/api.js</code>. The frontend keeps the session token in session storage and sends it as a bearer header on each request. It never talks to the database or storage directly and contains no credentials.</p>
+<p><strong>Express backend.</strong> Receives every request, validates the body against the shared enums and size limits, checks the session or tracking token, and enforces school and department scope before touching data. Business rules live in <code>domain.js</code>: a new report either creates an issue or joins an existing one, issues carry at most one active ticket, status changes are recorded in a history table, and merges preserve every report. Responses are JSON with a consistent error shape <code>{error:{code,message,requestId}}</code>. The <code>ai/</code> folder contains the model adapter and the server-side guard that binds model output to trusted records; the production entry point forces it off until Phase III.</p>
+<p><strong>Data layer.</strong> PostgreSQL in both environments: Supabase Free in production and an embedded PGlite instance locally, migrated by the same SQL files. Photos go to a private Supabase Storage bucket and are only served through an authorized API route. Row-level security is enabled on all tables with no browser policies, so the backend is the only path to data.</p>
+<p><strong>External services.</strong> Supabase (database and storage) is in use today. OpenAI's Responses API is the planned AI provider; details are in Part D.3.</p>
+
+<h3>B.2 Frontend wireframe: student report flow</h3>
+<p>The student side is mobile-first because reports happen at the location. The wireframe below is the primary interface, the three-step report flow from the Phase I proposal, followed by the implemented page.</p>
+<figure>
+  <img src="img/student-wireframes-2.png" alt="Three phone screens: start, details, and sent">
+  <figcaption>Figure 2. Student report flow wireframe. Dashed tags mark the key interface elements described below.</figcaption>
+</figure>
+<table>
+  <tr><th style="width:22%">Element</th><th>What it does and how the user interacts with it</th></tr>
+  <tr><td>1. QR prefill</td><td>Scanning a room's QR code opens <code>#/report?school=…&amp;location=…</code>, so the campus and building are already filled in. A "Change" link opens the building search for users who arrive without a code.</td></tr>
+  <tr><td>Category list</td><td>Four large tap targets: something is broken, food and dining, campus events, something else. Picking one sets the category and moves to the details step.</td></tr>
+  <tr><td>2. Already reported here</td><td>Open public issues at this location are listed with their status. Tapping one joins that issue instead of creating a new one, which is how duplicate reports are prevented at the source.</td></tr>
+  <tr><td>Rating 1 to 5</td><td>A segmented control labeled "Very poor" to "Excellent". Required.</td></tr>
+  <tr><td>Description</td><td>Free text, 5 to 4000 characters, with a live counter.</td></tr>
+  <tr><td>3. Live duplicate check</td><td>As the student types, the frontend calls <code>GET /api/similar</code> and shows matching issue titles with "Add my report to it" or "Mine's different".</td></tr>
+  <tr><td>Photo and anonymity</td><td>Optional photo picker (up to three) and a checked-by-default "keep my identity hidden" box. Guests are always anonymous.</td></tr>
+  <tr><td>Send report</td><td>Submits <code>POST /api/reports</code>. On success the confirmation screen shows the routed department and a tracking button.</td></tr>
+  <tr><td>5. Status tracker</td><td>Received, acknowledged, resolved, with staff notes under each step. Reached by tracking code or from My reports.</td></tr>
+</table>
+<figure>
+  <div style="display:flex; gap:12pt; align-items:flex-start;">
+    <img src="img/live-report.png" alt="Implemented New feedback page on desktop" style="width:66%; margin:0;">
+    <img src="img/live-report-mobile.png" alt="Implemented New feedback page on a phone" style="width:31%; margin:0;">
+  </div>
+  <figcaption>Figure 3. The implemented report page on desktop and at phone width. The steps match the wireframe; the building picker became a searchable list because each campus has 23 to 224 buildings. Below 720px the sidebar collapses into a menu button.</figcaption>
+</figure>
+
+<figure>
+  <img src="img/staff-wireframe-3.png" alt="Staff triage inbox wireframe">
+  <figcaption>Figure 4. Staff triage inbox wireframe (secondary interface): queue on the left, issue detail with labels, ticket, merge prompt, and reporter update on the right.</figcaption>
+</figure>
+<figure>
+  <img src="img/live-triage-inbox.png" alt="Implemented staff triage inbox">
+  <figcaption>Figure 5. The implemented triage inbox with local test data: queue tabs (open, needs review, urgent, all), search and filters across the top, and the selected issue's reports and triage labels on the right. The AI triage panel is wired to the Phase III endpoint and shows the staff-entered decision until the model is enabled.</figcaption>
+</figure>
+<figure>
+  <img src="img/live-locations-qr.png" alt="Campus locations page with QR codes">
+  <figcaption>Figure 6. Campus locations page. Each building card has a server-generated QR code that opens the report page with the campus and location prefilled, plus a printable view for posting codes in rooms.</figcaption>
+</figure>
+
+<h2>Part C. Preliminary Data Design</h2>
+
+<h3>C.1 Primary data</h3>
+<table>
+  <tr><th style="width:18%">Entity</th><th style="width:44%">Key attributes</th><th>Purpose</th></tr>
+  <tr><td>schools</td><td>id, name, active</td><td>The three UW campuses. Everything else is scoped by school.</td></tr>
+  <tr><td>locations</td><td>id, school_id, name, building, active</td><td>Official building catalog per campus; each has a QR code.</td></tr>
+  <tr><td>users</td><td>id, username, school_id, display_name, password_hash, role (student/staff/admin), department, recovery_hash</td><td>Accounts. Role and department decide what a user can see and do.</td></tr>
+  <tr><td>sessions</td><td>token_hash, user_id, expires_at</td><td>Bearer tokens stored as hashes; 24-hour lifetime.</td></tr>
+  <tr><td>reports</td><td>id, issue_id, user_id (null if anonymous), location_id, category, rating 1–5, description, anonymous, tracking_hash, triage_status, triage_json</td><td>One student submission. Always belongs to exactly one issue.</td></tr>
+  <tr><td>issues</td><td>id, location_id, title, category, department, urgency, status (open/acknowledged/resolved), review_status, triage_reason, assignee_id, public_visible, merged_into, manual_override</td><td>A grouped problem that staff work on. Holds one or more reports.</td></tr>
+  <tr><td>tickets</td><td>id, issue_id, status, urgency, source (staff/ai), reason, created_by</td><td>Internal maintenance ticket. At most one non-cancelled ticket per issue.</td></tr>
+  <tr><td>status_history</td><td>id, issue_id, ticket_id, actor_id, event, from_status, to_status, note</td><td>Audit trail of every status change.</td></tr>
+  <tr><td>issue_updates</td><td>id, issue_id, author_id, message</td><td>Staff messages shown to reporters on the tracking page.</td></tr>
+  <tr><td>photos</td><td>id, report_id, file_key, bytes</td><td>Private storage key for each uploaded image.</td></tr>
+  <tr><td>weekly_summaries</td><td>id, school_id, start_at, end_at, category, content, stats_json, source, status (draft/published)</td><td>Summary text plus a frozen statistics snapshot it was written from.</td></tr>
+</table>
+<p>Relationships: a school has many locations and users; a location has many issues; an issue has many reports, at most one active ticket, many history rows, and many updates; a report has up to three photos. Enumerated values (categories, departments, urgencies, statuses) are defined once in <code>shared/contracts.json</code> and enforced by CHECK constraints in the schema.</p>
+
+<h3>C.2 Storage approach</h3>
+<p>Relational data lives in PostgreSQL. The problem is naturally relational (reports group into issues, issues own tickets and history), and we need transactions so that creating a report, creating or joining its issue, and writing the first history row either all succeed or all fail. In production we use the Supabase Free tier over TLS. For local development each developer runs an embedded PGlite database with no cloud account; the same <code>schema.sql</code> and numbered migration files apply to both. Row-level security is enabled on every table with no browser-side policies, so only the backend's connection can read or write.</p>
+<p>Photos are binary and are stored in a private Supabase Storage bucket, with only the object key kept in the database. The backend re-encodes uploads to WebP, strips metadata, and proxies reads after checking authorization. Enum contracts shared with the frontend are a JSON file in the repository, not a table.</p>
+
+<h3>C.3 Sample data</h3>
+<p>Representative records as the API returns them (camelCase, UTC timestamps). These were produced by the running prototype.</p>
+<pre>// location
+{ "id": "UWT-GWP", "name": "Garretson Woodruff &amp; Pratt", "building": "GWP", "schoolId": "uw-tacoma" }
+
+// report (anonymous, joined to a new issue)
+{
+  "id": "e2f2f53a-79f5-43ef-b927-c98357db57f5",
+  "issueId": "f5702305-2011-4113-bd3e-38369e5b1ce2",
+  "locationId": "UWT-GWP",
+  "category": "facilities",
+  "rating": 2,
+  "description": "The heater in GWP 320 has been broken all week. Freezing during morning lectures.",
+  "anonymous": true,
+  "triageStatus": "needs_review",
+  "createdAt": "2026-11-08T23:51:43.321Z"
+}
+
+// issue
+{
+  "id": "f5702305-2011-4113-bd3e-38369e5b1ce2",
+  "title": "The heater in GWP 320 has been broken all week. Freezing during morning lectures.",
+  "category": "facilities",
+  "department": "facilities",
+  "urgency": "normal",
+  "status": "open",
+  "reviewStatus": "needs_review",
+  "triageReason": "Awaiting staff review.",
+  "assigneeId": null,
+  "location": { "id": "UWT-GWP", "name": "Garretson Woodruff &amp; Pratt", "building": "GWP" },
+  "reportCount": 1,
+  "averageRating": 2
+}
+
+// ticket
+{ "id": "…", "issueId": "f5702305-…", "status": "open", "urgency": "urgent", "source": "staff",
+  "reason": "No heat in an occupied classroom.", "createdBy": "…", "createdAt": "…" }
+
+// user (as returned to the client; no hashes)
+{ "id": "…", "username": "facilities.lead", "schoolId": "uw-tacoma", "displayName": "Facilities Lead",
+  "role": "staff", "department": "facilities" }</pre>
+
+<h3>C.4 Data operations</h3>
+<ul>
+  <li><strong>Create.</strong> A report insert runs in one transaction: validate fields, verify the location belongs to the caller's school, either join the given open issue or create a new issue with the same category and department, insert the report with a hashed tracking token, and write a "created" history row.</li>
+  <li><strong>Retrieve.</strong> Students read their own reports by session or tracking token and get the report, its issue, updates, and timeline. Staff list issues with filters and pagination (limit 1 to 100, offset) restricted to their school and department. Statistics are computed by SQL aggregates over a half-open UTC date range.</li>
+  <li><strong>Modify.</strong> Staff edit issue labels, assign owners, change status (open, acknowledged, resolved, with ticket status following), post updates, open or cancel tickets, and merge issues. Every change writes a history row; merges re-point reports and keep the merged issue for audit.</li>
+  <li><strong>Process.</strong> Duplicate suggestions do keyword matching on staff-approved public titles at the same location. Weekly summaries freeze a statistics snapshot at creation so the published text and its numbers never drift. In Phase III the AI step reads a report plus trusted context, writes <code>triage_json</code>, and may create a ticket with <code>source = 'ai'</code> through the same domain functions staff use.</li>
+</ul>
+
+<h2 class="break">Part D. Web API Design</h2>
+
+<h3>D.1 Planned Web API operations</h3>
+<p>All routes are under <code>/api</code>, use JSON, and return errors as <code>{error:{code,message,requestId}}</code>. Status codes: 400 validation, 401 session, 403 permission, 404 not found or not accessible, 409 conflict, 413 too large, 429 rate limited, 503 service unavailable. Rows marked "Phase III" exist but return 503 in the current release.</p>
+<table>
+  <tr><th style="width:10%">Method</th><th style="width:36%">Endpoint</th><th>Functionality</th></tr>
+  <tr><td colspan="3"><strong>Accounts</strong></td></tr>
+  <tr><td>POST</td><td>/api/auth/register</td><td>Create a student account; returns session token and one-time recovery code</td></tr>
+  <tr><td>POST</td><td>/api/auth/login</td><td>Username and password; returns session token and user</td></tr>
+  <tr><td>GET</td><td>/api/auth/me</td><td>Current user for a session</td></tr>
+  <tr><td>POST</td><td>/api/auth/logout</td><td>Revoke the current session</td></tr>
+  <tr><td>POST</td><td>/api/auth/recover</td><td>Reset password with recovery code; revokes all sessions</td></tr>
+  <tr><td>POST</td><td>/api/admin/roles</td><td>Admin sets a same-school user to student or staff with a department</td></tr>
+  <tr><td colspan="3"><strong>Public metadata</strong></td></tr>
+  <tr><td>GET</td><td>/api/meta</td><td>Enums and real feature flags (AI, photos, duplicate detection)</td></tr>
+  <tr><td>GET</td><td>/api/schools</td><td>Active campuses</td></tr>
+  <tr><td>GET</td><td>/api/locations?schoolId=</td><td>Buildings for a campus</td></tr>
+  <tr><td>GET</td><td>/api/locations/:id/qr</td><td>SVG QR code that opens the prefilled report page</td></tr>
+  <tr><td>GET</td><td>/api/similar?locationId=&amp;text=</td><td>Up to five matching open public issue titles for duplicate suggestions</td></tr>
+  <tr><td colspan="3"><strong>Reports (students and guests)</strong></td></tr>
+  <tr><td>POST</td><td>/api/reports</td><td>Submit a report; creates or joins an issue; returns tracking token</td></tr>
+  <tr><td>GET</td><td>/api/reports/:id</td><td>Report, issue, updates, timeline; requires ownership or X-Tracking-Token</td></tr>
+  <tr><td>GET</td><td>/api/my/reports</td><td>Signed-in user's reports, paginated</td></tr>
+  <tr><td>GET / POST</td><td>/api/reports/:id/photos</td><td>List or upload private photos (multipart, max three, 3 MiB each)</td></tr>
+  <tr><td colspan="3"><strong>Staff workflow (staff or admin, scoped to school and department)</strong></td></tr>
+  <tr><td>GET</td><td>/api/staff/issues</td><td>Issue queue with status, category, urgency, review, location, and text filters; paginated</td></tr>
+  <tr><td>GET</td><td>/api/staff/issues/:id</td><td>Issue with reports, tickets, history, and updates; anonymous reporters stay hidden</td></tr>
+  <tr><td>PATCH</td><td>/api/staff/issues/:id</td><td>Edit title, category, urgency, reason, assignee, public visibility</td></tr>
+  <tr><td>POST</td><td>/api/staff/issues/:id/status</td><td>Move between open, acknowledged, resolved with an optional message</td></tr>
+  <tr><td>POST</td><td>/api/staff/issues/:id/updates</td><td>Post a message reporters can see</td></tr>
+  <tr><td>POST</td><td>/api/staff/issues/:id/tickets</td><td>Open the issue's internal maintenance ticket (idempotent)</td></tr>
+  <tr><td>POST</td><td>/api/staff/tickets/:id/cancel</td><td>Cancel a ticket with a reason; history retained</td></tr>
+  <tr><td>POST</td><td>/api/staff/issues/:id/merge</td><td>Merge into another issue at the same location and department</td></tr>
+  <tr><td>POST</td><td>/api/staff/reports/:id/triage</td><td>Record a manual triage decision (category, subcategory, sentiment, urgency, reason)</td></tr>
+  <tr><td>GET</td><td>/api/staff/users</td><td>Assignable staff in the caller's school and department</td></tr>
+  <tr><td>GET</td><td>/api/staff/stats</td><td>Counts and rating averages for a date range and optional category</td></tr>
+  <tr><td>GET / POST</td><td>/api/staff/summaries</td><td>List or create a weekly summary draft with a frozen stats snapshot</td></tr>
+  <tr><td>POST</td><td>/api/staff/summaries/:id/publish</td><td>Publish a draft</td></tr>
+  <tr><td colspan="3"><strong>AI (Phase III)</strong></td></tr>
+  <tr><td>POST</td><td>/api/staff/reports/:id/ai</td><td>Run model triage on a report; server validates output and any ticket request</td></tr>
+  <tr><td>POST</td><td>/api/staff/summaries/generate</td><td>Generate a summary draft grounded in stored statistics</td></tr>
+</table>
+
+<h3>D.2 Sample request and response</h3>
+<p>The most important operation is submitting a report. This exchange was captured from the running prototype.</p>
+<pre>POST /api/reports
+Content-Type: application/json
+
+{
+  "locationId": "UWT-GWP",
+  "category": "facilities",
+  "rating": 2,
+  "description": "The heater in GWP 320 has been broken all week. Freezing during morning lectures.",
+  "anonymous": true
+}</pre>
+<pre>HTTP/1.1 201 Created
+Content-Type: application/json
+
+{
+  "report": {
+    "id": "e2f2f53a-79f5-43ef-b927-c98357db57f5",
+    "issueId": "f5702305-2011-4113-bd3e-38369e5b1ce2",
+    "locationId": "UWT-GWP",
+    "category": "facilities",
+    "rating": 2,
+    "description": "The heater in GWP 320 has been broken all week. Freezing during morning lectures.",
+    "anonymous": true,
+    "triageStatus": "needs_review",
+    "triage": null,
+    "createdAt": "2026-11-08T23:51:43.321Z"
+  },
+  "issue": {
+    "id": "f5702305-2011-4113-bd3e-38369e5b1ce2",
+    "title": "The heater in GWP 320 has been broken all week. Freezing during morning lectures.",
+    "category": "facilities",
+    "department": "facilities",
+    "urgency": "normal",
+    "status": "open",
+    "reviewStatus": "needs_review",
+    "triageReason": "Awaiting staff review.",
+    "assigneeId": null,
+    "location": { "id": "UWT-GWP", "name": "Garretson Woodruff &amp; Pratt", "building": "GWP" },
+    "reportCount": 1,
+    "averageRating": 2,
+    "createdAt": "2026-11-08T23:51:43.321Z",
+    "updatedAt": "2026-11-08T23:51:43.321Z"
+  },
+  "trackingToken": "QfRokiTDV9mAg-NP7NhTMC9Fhntf4lHksXKgydTDLsA"
+}</pre>
+<p>The client keeps <code>trackingToken</code> and sends it as <code>X-Tracking-Token</code> to read the report later. The same request with <code>"rating": 9</code> is rejected:</p>
+<pre>HTTP/1.1 400 Bad Request
+
+{ "error": { "code": "INVALID_FIELD", "message": "rating must be an integer between 1 and 5.",
+             "requestId": "8a701114-7862-437f-bd51-6de00688ac97" } }</pre>
+
+<h3>D.3 External APIs</h3>
+<table>
+  <tr><th style="width:16%">Service</th><th style="width:14%">Status</th><th>Purpose, data exchanged, and credentials</th></tr>
+  <tr><td>Supabase PostgreSQL</td><td>In use</td><td>Primary database. The backend sends SQL over a TLS connection and receives rows. The connection string and certificate are server environment variables on Vercel; the frontend never connects.</td></tr>
+  <tr><td>Supabase Storage</td><td>In use</td><td>Private bucket for report photos. The backend uploads re-encoded WebP bytes and later fetches them for authorized viewers. Access uses a service key held only on the server; the bucket has no public reads.</td></tr>
+  <tr><td>OpenAI Responses API</td><td>Phase III</td><td><strong>Purpose:</strong> triage each report and draft weekly summaries. <strong>Sent:</strong> the report text, category, rating, location name, timestamp, and the titles of open issues at that location, plus tool definitions for <code>createMaintenanceTicket</code> and <code>getFeedbackStats</code>. <strong>Received:</strong> a JSON object with category, subcategory, sentiment, urgency, a one-line reason, and a needs-review flag, optionally with a tool request. <strong>Contribution:</strong> first-pass classification and routing so urgent problems reach the right department without waiting for a person, with staff able to edit or undo. The server, not the model, decides whether a requested ticket is allowed (facilities, urgent, not flagged for review) and supplies the issue, location, and actor from its own records. <strong>Credentials:</strong> an API key in the backend environment only, never in <code>VITE_</code> variables or the bundle; an explicit per-run budget; production keeps AI disabled until evaluation passes.</td></tr>
+</table>
+
+<h2>Part E. Initial Working Prototype</h2>
+<p>The prototype goes beyond the minimum: it is deployed at https://ufeedback-tianyi.vercel.app/ and the full report-to-resolution loop works end to end. A 110-case manual acceptance walkthrough with 13 test accounts across three campuses passed 105 cases; the five not executed are paused photo cases and two pagination cases that lacked production data. The walkthrough and results are in <code>docs/en/</code>.</p>
+<ul>
+  <li><strong>React frontend (E.1):</strong> nine page components under <code>frontend/src/components/</code>, a shared UI module, a state module for session and feature flags, and a fetch wrapper that calls the API and renders responses and error messages.</li>
+  <li><strong>Express backend (E.2):</strong> 36 routes in <code>backend/src/app.js</code> with input validation against shared enums, consistent JSON errors, rate limiting, and transactions. 46 automated tests cover the API, permissions, campus data, and the offline AI boundary.</li>
+  <li><strong>Integration (E.3):</strong> the exchange in D.2 is the core interaction: a student fills the form in React, Express validates and stores the report, and React shows the confirmation and tracking page. Staff pages close the loop by changing status, which the student's tracking page then displays.</li>
+</ul>
+<h3>Running the prototype</h3>
+<pre>git clone https://github.com/tianyihuang0719/UFeedback.git
+cd UFeedback
+npm run setup        # install both tiers, copy .env.example to .env, seed local data
+npm run dev          # Express on 127.0.0.1:3001, Vite on 127.0.0.1:5173
+npm run check        # contract check, 46 backend tests, frontend build, deployment check</pre>
+<p>Open http://127.0.0.1:5173. No cloud account is needed locally; the backend uses an embedded PostgreSQL. To try the staff side, create an admin with <code>npm --prefix backend run create-user</code> as described in the README, then promote a registered student to staff from the Account page. Repository layout: <code>frontend/</code> (Vite React app), <code>backend/</code> (<code>server.js</code> entry, <code>src/</code>, <code>test/</code>, <code>docs/API.md</code>), <code>shared/contracts.json</code>, <code>docs/</code>, <code>api/index.js</code> (Vercel entry), <code>.env.example</code> files in both tiers.</p>
+
+</body>
+</html>

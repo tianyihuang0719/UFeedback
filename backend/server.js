@@ -1,5 +1,5 @@
-import { createApp } from "./app.js";
-import { openDatabase } from "./db.js";
+import { createApp } from "./src/app.js";
+import { openDatabase } from "./src/db.js";
 
 function setting(name, fallback, min, max) {
   const value = process.env[name] ?? String(fallback);
