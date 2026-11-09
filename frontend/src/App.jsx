@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { AppProvider, useApp, useRoute } from "./state.jsx";
 import { Icon, Protected, labels } from "./ui.jsx";
 import { ReportPage, TrackPage, MyReportsPage } from "./pages/Student.jsx";
@@ -11,6 +11,7 @@ import "./App.css";
 function Workspace() {
   const { user, signOut } = useApp();
   const route = useRoute();
+  const [navOpen, setNavOpen] = useState(false);
   const staff = user && ["staff", "admin"].includes(user.role);
   const nav = [
     ["/report", "report", "New feedback"],
@@ -84,13 +85,35 @@ function Workspace() {
         Skip to content
       </a>
       <aside className="sidebar">
-        <a className="brand" href="#/report">
-          <span className="brand-mark">
-            U<i />
-          </span>
-          <span>UFeedback</span>
-        </a>
-        <nav aria-label="Main navigation">
+        <div className="sidebar-header">
+          <a
+            className="brand"
+            href="#/report"
+            onClick={() => setNavOpen(false)}
+          >
+            <span className="brand-mark">
+              U<i />
+            </span>
+            <span>UFeedback</span>
+          </a>
+          <button
+            className="nav-toggle"
+            type="button"
+            aria-label={navOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={navOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setNavOpen((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+        <nav
+          id="primary-navigation"
+          className={navOpen ? "is-open" : ""}
+          aria-label="Main navigation"
+        >
           {nav.map(([path, icon, label]) => {
             const active =
               route.path === path ||
@@ -102,10 +125,10 @@ function Workspace() {
                 href={`#${path}`}
                 className={active ? "active" : ""}
                 aria-current={active ? "page" : undefined}
+                onClick={() => setNavOpen(false)}
               >
                 <Icon name={icon} />
                 {label}
-                {path === "/report" && <span className="nav-plus">+</span>}
               </a>
             );
           })}

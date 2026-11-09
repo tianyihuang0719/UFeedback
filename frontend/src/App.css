@@ -24,6 +24,28 @@
   letter-spacing: -0.8px;
   padding: 0 8px;
 }
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+}
+.nav-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin: 4px 0;
+  background: currentColor;
+}
 .brand small {
   display: block;
   font-size: 7px;
@@ -973,6 +995,222 @@ input[type="radio"] {
 .staff-detail {
   grid-template-columns: minmax(0, 1fr) 290px;
 }
+.staff-inbox {
+  display: grid;
+  grid-template-columns: minmax(270px, 0.78fr) minmax(0, 1.55fr);
+  gap: 18px;
+  align-items: start;
+}
+.inbox-list,
+.inbox-detail {
+  min-width: 0;
+}
+.inbox-list .list-heading {
+  padding: 16px;
+}
+.inbox-views {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+.inbox-views button {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 4px;
+  color: #777;
+  background: transparent;
+  font-size: 10px;
+}
+.inbox-views button.active {
+  color: #292929;
+  background: #ededed;
+}
+.inbox-list .issue-row {
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) 16px;
+  align-items: start;
+  gap: 8px 10px;
+  padding: 16px 13px;
+}
+.inbox-list .issue-row > .priority-dot {
+  grid-column: 1;
+  grid-row: 1;
+  margin-top: 5px;
+}
+.inbox-list .issue-row-main {
+  grid-column: 2;
+  grid-row: 1;
+}
+.inbox-list .issue-row-main small {
+  min-width: 0;
+  align-items: flex-start;
+}
+.inbox-list .issue-row-badges {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  gap: 6px;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+.inbox-list .issue-row > .issue-date {
+  display: block;
+  grid-column: 2;
+  grid-row: 3;
+  white-space: normal;
+}
+.inbox-list .issue-row > svg {
+  grid-column: 3;
+  grid-row: 1;
+  display: block;
+  margin-top: 2px;
+}
+.inbox-list .issue-row.is-active {
+  background: #f0f0f0;
+  box-shadow: inset 3px 0 #555;
+}
+.inbox-detail {
+  padding: 24px;
+}
+.inbox-issue-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.inbox-issue-heading .helper {
+  margin: 0 0 8px;
+}
+.inbox-issue-heading h2 {
+  margin: 0;
+  color: #353535;
+  font-size: 23px;
+  line-height: 1.3;
+}
+.inbox-issue-heading > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.inbox-issue-badges {
+  margin-top: 13px;
+}
+.inbox-issue-meta {
+  margin: 16px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.inbox-ai-panel {
+  padding: 17px;
+  border: 1px solid #e4e4e4;
+  border-radius: 5px;
+  background: #f7f7f5;
+}
+.inbox-ai-panel h3,
+.inbox-reports-heading h3 {
+  margin: 0;
+  color: #3c3c3c;
+  font-size: 13px;
+}
+.inbox-ai-panel .card-top {
+  margin-bottom: 9px;
+}
+.inbox-ai-panel p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.inbox-reports-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.inbox-report {
+  padding: 18px 0;
+  border-bottom: 1px solid #e7e7e7;
+}
+.inbox-report > p {
+  margin: 12px 0 6px;
+}
+.inbox-report > small {
+  font-size: 10px;
+}
+.inbox-report .card-top {
+  align-items: flex-start;
+}
+.inbox-report > p {
+  line-height: 1.6;
+}
+.ai-ticket-note {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-left: 3px solid #9a6b45;
+  background: #f7f3ef;
+}
+.ai-ticket-note strong {
+  font-size: 11px;
+}
+.ai-ticket-note p {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: #777;
+}
+.ai-ticket-note .error-box {
+  flex-basis: 100%;
+}
+.triage-result {
+  margin-top: 10px;
+  padding: 12px;
+  background: #f7f7f7;
+  border-radius: 4px;
+}
+.triage-result-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  color: #777;
+}
+.triage-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+  margin: 14px 0 10px;
+}
+.triage-fields div {
+  min-width: 0;
+}
+.triage-fields .triage-reason {
+  grid-column: 1 / -1;
+}
+.triage-fields dt {
+  color: #8d8d8d;
+  font-size: 9px;
+}
+.triage-fields dd {
+  margin: 3px 0 0;
+  color: #454545;
+  font-size: 11px;
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+}
+.triage-fields .triage-reason dd {
+  text-transform: none;
+  line-height: 1.55;
+}
+.inbox-mobile-back {
+  display: none;
+}
 .ai-panel {
   border-top: 3px solid #cbcbcb;
 }
@@ -1001,10 +1239,30 @@ input[type="radio"] {
 }
 .review-form {
   background: #f7f7f7;
-  padding: 18px;
+  padding: 16px;
   border: 1px solid #e2e2e2;
-  border-radius: 8px;
+  border-radius: 5px;
   margin-top: 12px;
+}
+.review-form-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.manual-review .action-row {
+  display: grid;
+  grid-template-columns: max-content repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  align-items: center;
+}
+.manual-review .action-row .text-button {
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid #d5d5d5;
+  border-radius: 4px;
+  text-align: center;
+  text-decoration: none;
 }
 .form-grid {
   display: grid;
@@ -1362,6 +1620,10 @@ details[open] > summary {
   .staff-detail {
     grid-template-columns: 1fr;
   }
+  .staff-inbox {
+    grid-template-columns: minmax(250px, 0.8fr) minmax(0, 1.4fr);
+    gap: 12px;
+  }
   .detail-layout > aside {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1395,6 +1657,25 @@ details[open] > summary {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+@media (max-width: 900px) {
+  .staff-inbox {
+    display: block;
+  }
+  .staff-inbox:not(.has-selection) .inbox-detail,
+  .staff-inbox.has-selection .inbox-list {
+    display: none;
+  }
+  .staff-inbox.has-selection .inbox-detail {
+    display: block;
+  }
+  .inbox-mobile-back {
+    display: inline-flex;
+    margin-bottom: 14px;
+  }
+  .inbox-detail {
+    padding: 20px;
+  }
+}
 @media (max-width: 720px) {
   .app-shell {
     display: block;
@@ -1421,16 +1702,29 @@ details[open] > summary {
   .sidebar-bottom {
     display: none;
   }
+  .sidebar-header {
+    min-height: 42px;
+  }
+  .nav-toggle {
+    display: block;
+  }
   .sidebar nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 8px 0 0;
+    border-top: 1px solid #444;
+    overflow: visible;
+  }
+  .sidebar nav.is-open {
     display: flex;
-    gap: 6px;
-    overflow: auto;
-    margin-top: 18px;
-    padding-bottom: 3px;
   }
   .sidebar nav a {
     font-size: 11px;
-    white-space: nowrap;
+    min-height: 42px;
+    white-space: normal;
     gap: 7px;
     padding: 9px 11px;
   }
@@ -1446,17 +1740,24 @@ details[open] > summary {
     width: 100%;
   }
   .topbar {
-    height: 64px;
+    min-height: 64px;
+    height: auto;
     padding: 0 20px;
+    gap: 12px;
   }
   .breadcrumb {
     font-size: 10px;
+    min-width: 0;
   }
   .breadcrumb > span {
     margin: 0 6px;
   }
   .account strong {
     font-size: 10px;
+    max-width: 25vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .account small {
     font-size: 8px;
@@ -1511,6 +1812,18 @@ details[open] > summary {
   }
   .detail-layout > aside {
     display: block;
+  }
+  .inbox-detail {
+    padding: 19px;
+  }
+  .inbox-issue-heading {
+    display: block;
+  }
+  .inbox-issue-heading > a {
+    margin-top: 12px;
+  }
+  .ai-ticket-note {
+    align-items: flex-start;
   }
   .detail-layout > aside .panel {
     margin-bottom: 18px;
@@ -1602,8 +1915,109 @@ details[open] > summary {
   .action-row {
     gap: 12px;
   }
+  .manual-review .action-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manual-review .action-row > .badge {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+  .review-form-actions > button {
+    flex: 1 1 130px;
+  }
   .evidence-links a {
     max-width: 100%;
+  }
+}
+@media (max-width: 480px) {
+  .topbar {
+    padding: 10px 14px;
+    align-items: flex-start;
+  }
+  .breadcrumb {
+    line-height: 1.5;
+  }
+  .account {
+    gap: 7px;
+  }
+  .account > div {
+    min-width: 0;
+  }
+  .account strong {
+    max-width: 28vw;
+  }
+  .content {
+    padding: 22px 14px;
+  }
+  .page-title {
+    align-items: stretch;
+  }
+  .page-title > button,
+  .page-title > a {
+    width: 100%;
+  }
+  .filter-bar label {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .search-label {
+    min-width: 0 !important;
+  }
+  .inbox-detail {
+    padding: 16px;
+  }
+  .inbox-issue-heading h2 {
+    font-size: 20px;
+  }
+  .inbox-issue-heading > a {
+    white-space: normal;
+  }
+  .inbox-issue-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .triage-fields {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 8px;
+  }
+  .manual-review .action-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .manual-review .action-row > .badge {
+    grid-column: auto;
+  }
+  .manual-review .action-row .text-button {
+    width: 100%;
+  }
+  .review-form {
+    padding: 12px;
+  }
+  .review-form-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .review-form-actions > button {
+    min-width: 0;
+    padding: 10px 8px;
+  }
+  .ai-ticket-note {
+    flex-wrap: wrap;
+  }
+  .ai-ticket-note > div {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .ai-ticket-note > button {
+    margin-left: auto;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card {
+    min-width: 0;
+    padding: 15px 11px;
   }
 }
 @media print {
