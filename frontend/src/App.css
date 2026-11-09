@@ -24,6 +24,28 @@
   letter-spacing: -0.8px;
   padding: 0 8px;
 }
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.nav-toggle {
+  display: none;
+  width: 42px;
+  height: 42px;
+  padding: 10px;
+  border: 1px solid #555;
+  border-radius: 5px;
+  background: transparent;
+  color: #fff;
+}
+.nav-toggle span {
+  display: block;
+  width: 100%;
+  height: 2px;
+  margin: 4px 0;
+  background: currentColor;
+}
 .brand small {
   display: block;
   font-size: 7px;
@@ -1680,16 +1702,29 @@ details[open] > summary {
   .sidebar-bottom {
     display: none;
   }
+  .sidebar-header {
+    min-height: 42px;
+  }
+  .nav-toggle {
+    display: block;
+  }
   .sidebar nav {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    margin-top: 12px;
+    padding: 8px 0 0;
+    border-top: 1px solid #444;
+    overflow: visible;
+  }
+  .sidebar nav.is-open {
     display: flex;
-    gap: 6px;
-    overflow: auto;
-    margin-top: 18px;
-    padding-bottom: 3px;
   }
   .sidebar nav a {
     font-size: 11px;
-    white-space: nowrap;
+    min-height: 42px;
+    white-space: normal;
     gap: 7px;
     padding: 9px 11px;
   }
