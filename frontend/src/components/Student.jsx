@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { api, uploadPhoto } from "../lib/api.js";
+import {
+  api,
+  MAX_PHOTO_BYTES,
+  PHOTO_TOO_LARGE_MESSAGE,
+  uploadPhoto,
+} from "../lib/api.js";
 import {
   navigate,
   savedReports,
@@ -106,8 +111,8 @@ export function ReportPage({ route }) {
       setError("Choose a rating before submitting.");
       return;
     }
-    if (files.some((file) => file.size > 3 * 1024 * 1024)) {
-      setError("Each photo must be under 3 MB.");
+    if (files.some((file) => file.size > MAX_PHOTO_BYTES)) {
+      setError(PHOTO_TOO_LARGE_MESSAGE);
       return;
     }
     setBusy(true);
