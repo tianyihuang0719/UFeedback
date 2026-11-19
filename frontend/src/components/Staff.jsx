@@ -56,12 +56,19 @@ export function InboxPage() {
           ? "open"
           : "all";
   const activeIssueId = selectedIssueId || items[0]?.id;
+  const detail = useLoad(
+    activeIssueId ? `/staff/issues/${encodeURIComponent(activeIssueId)}` : null,
+  );
+  function refreshInbox() {
+    result.reload();
+    detail.reload();
+  }
   return (
     <>
       <PageTitle
         title="Triage inbox"
         action={
-          <button className="secondary" onClick={result.reload}>
+          <button className="secondary" onClick={refreshInbox}>
             Refresh
           </button>
         }
@@ -186,23 +193,27 @@ export function InboxPage() {
             </div>
           )}
         </section>
-        <InboxIssuePanel id={activeIssueId} />
+        {activeIssueId && (
+          <InboxIssuePanel
+            result={detail}
+            showBack={Boolean(selectedIssueId)}
+            onSaved={refreshInbox}
+          />
+        )}
       </div>
     </>
   );
 }
 
-function InboxIssuePanel({ id }) {
+function InboxIssuePanel({ result, showBack, onSaved }) {
   const { token, notify } = useApp();
-  const result = useLoad(id ? `/staff/issues/${id}` : null);
   const issue = result.data;
   const ticket = issue?.tickets?.find(
     (item) => item.source === "ai" && item.status !== "cancelled",
   );
-  const active = useRoute().query.get("issue");
   return (
     <section className="panel inbox-detail">
-      {active && (
+      {showBack && (
         <button
           className="text-button inbox-mobile-back"
           type="button"
@@ -258,7 +269,7 @@ function InboxIssuePanel({ id }) {
               ticket={ticket}
               token={token}
               notify={notify}
-              onSaved={result.reload}
+              onSaved={onSaved}
             />
           )}
           <div className="inbox-reports-heading">
@@ -279,7 +290,7 @@ function InboxIssuePanel({ id }) {
               <ManualReview
                 key={`${report.id}:${JSON.stringify(report.triage)}`}
                 report={report}
-                onSaved={result.reload}
+                onSaved={onSaved}
               />
             </article>
           ))}
