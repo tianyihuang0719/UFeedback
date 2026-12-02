@@ -28,7 +28,7 @@ export const triageSchema = {
     "needsReview",
   ],
 };
-const summarySchema = {
+export const summarySchema = {
   type: "object",
   additionalProperties: false,
   properties: {

@@ -116,6 +116,10 @@ export async function openDatabase(
   return db;
 }
 export const transaction = (db, callback) => db.transaction(callback);
+export function openServiceDatabase() {
+  if (!process.env.DATABASE_URL) throw new Error("Start the local cluster with npm start or configure a shared DATABASE_URL.");
+  return openDatabase(undefined, { url: process.env.DATABASE_URL, migrate: false });
+}
 export async function migrateDatabase(db) {
   await db.transaction(async () => {
     await db.exec(

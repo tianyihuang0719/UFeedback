@@ -15,7 +15,41 @@ Students choose a school when registering, then submit feedback, attach photos a
 - `npm run check` passes all **46 backend tests**, contract checks, frontend build and deployment checks. CI also checks native PostgreSQL 17. See [current progress](docs/PROGRESS.md) for verification details and remaining work.
 - Production AI, school SSO and email are disabled. Real AI integration and quality evaluation remain required course work.
 
-## Local development
+## Phase III local development
+
+Use Node.js 24.14+ (24.x). From the repository root:
+
+```sh
+npm run install-all
+npm start
+```
+
+Open [the app](http://127.0.0.1:5173), [Swagger UI](http://127.0.0.1:4000/docs/) or [gateway health](http://127.0.0.1:4000/health). The root launcher starts four independent Express processes and Vite, applies the existing migrations once, and runs a persistent PostgreSQL instance on loopback port 55432. Local database files, private photos and randomly generated per-service keys live under the ignored `backend/data/phase3/` directory. To use an existing dedicated local development database, set `PHASE3_DATABASE_URL` before starting.
+
+| Backend package | Port | Responsibility |
+| --- | --- | --- |
+| `backend/api-gateway` | 4000 | Public API routes, streaming uploads, service forwarding, OpenAPI and health |
+| `backend/feedback-service` | 4001 | Accounts, campuses, reports, private tracking, photos and scoped statistics |
+| `backend/workflow-service` | 4002 | Staff inbox, triage, issue history, maintenance tickets and weekly drafts |
+| `backend/ai-service` | 4003 | Groq tool selection, validated tool arguments and execution acknowledgements |
+
+The gateway adds the destination's internal `x-api-key`. Business services also validate the user's existing bearer session or report tracking token. For example, opening `http://127.0.0.1:4002/health` directly returns 401.
+
+To create a local staff account, leave the cluster running and use a second terminal. The CLI prompts privately for the password.
+
+```sh
+npm run create-user -- --username facilities.staff --name "Facilities Staff" --school uw-tacoma --role staff --department facilities
+```
+
+### Groq and verification
+
+Installation creates `backend/ai-service/.env` from the example on first use. Set `GROQ_API_KEY` there, set `AI_ENABLED=1`, and restart the stack to enable live calls. The default model is `openai/gpt-oss-120b`; a replacement must support Groq local tool calling and strict structured outputs. The model key is supplied only to the AI process. Manual workflows work with AI disabled.
+
+- **Weekly draft.** Sign in as staff, open **Insights**, choose a period containing feedback and select **Generate AI draft**. Groq requests `getFeedbackStats`, Feedback reads within the staff member's school and department, and Workflow saves the validated narrative, cited issue IDs and actual stats as a draft.
+- **Maintenance.** Select **Run AI review** on a facilities report. For an urgent eligible decision, Groq requests `createMaintenanceTicket`. Workflow rechecks the report, staff overrides and issue version in the transaction that updates triage, tickets and history. A retry reuses the existing active ticket.
+- **Checks.** Run `npm run check` for backend and frontend regression tests, the build, contracts and the current Vercel bundle check. Run `npm run test:phase3` for the multi-process integration suite with a simulated model. Run `npm run test:phase3:live` to verify real Groq calls with a synthetic report. Both Phase III commands start and clean up an independent local database.
+
+## Combined backend development
 
 Use Node.js 24.18.0, Git and repository access:
 

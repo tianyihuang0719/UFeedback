@@ -3,6 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "workspaces": [
+    "api-gateway",
+    "feedback-service",
+    "workflow-service",
+    "ai-service"
+  ],
   "description": "UFeedback course project: persistent feedback, authentication and internal maintenance tickets",
   "engines": {
     "node": ">=24.14.0 <25"
