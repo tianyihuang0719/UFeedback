@@ -7,6 +7,11 @@
     "node": ">=24.14.0 <25"
   },
   "scripts": {
+    "install-all": "node scripts/install-all.mjs",
+    "start": "node scripts/start.mjs",
+    "create-user": "node scripts/create-local-user.mjs",
+    "test:phase3": "node --test backend/integration/phase3.test.js",
+    "test:phase3:live": "node backend/integration/live.mjs",
     "setup": "node scripts/setup.mjs",
     "dev": "node scripts/dev.mjs",
     "dev:backend": "npm --prefix backend run dev",
@@ -19,5 +24,8 @@
     "backup": "npm --prefix backend run backup",
     "verify-backup": "npm --prefix backend run verify-backup",
     "check:deployment": "node scripts/check-deployment.mjs"
+  },
+  "devDependencies": {
+    "embedded-postgres": "17.12.0-beta.19"
   }
 }

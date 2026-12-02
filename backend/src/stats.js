@@ -35,7 +35,7 @@ export function dateRange(query) {
     end: end.toISOString(),
   };
 }
-export async function getFeedbackStats(db, actor, query) {
+export function statsScope(actor, query) {
   const range = dateRange(query);
   let category =
     query.category === undefined
@@ -48,6 +48,11 @@ export async function getFeedbackStats(db, actor, query) {
       fail(403, "FORBIDDEN", "Statistics are limited to your department.");
     category = ownCategory;
   }
+  return { ...range, category };
+}
+
+export async function getFeedbackStats(db, actor, query) {
+  const { category, ...range } = statsScope(actor, query);
   const where = `i.location_id IN (SELECT id FROM locations WHERE school_id=?) AND r.created_at >= ? AND r.created_at < ?${category ? " AND i.category = ?" : ""}`;
   const args = [
     actor.schoolId,
