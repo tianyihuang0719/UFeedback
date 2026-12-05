@@ -1,6 +1,6 @@
-# UFeedback API v0.3
+# UFeedback API v0.4
 
-Development origin: http://127.0.0.1:3001. Production is same-origin `/api`. JSON uses camelCase, UTC ISO timestamps and errors `{error:{code,message,requestId}}`.
+The Phase III API gateway development origin is http://127.0.0.1:4000; the combined-backend development origin is http://127.0.0.1:3001. The current Vercel production API is same-origin `/api` and keeps AI disabled. The gateway OpenAPI documents are available at `/openapi.json` and `/openapi.yaml`, with Swagger UI at `/docs/`. `openapi.yaml` is JSON-compatible YAML generated from the same route registry and checked for parity. Public requests go through the gateway; service-to-service `x-api-key` headers are internal and must never be sent by the browser. JSON uses camelCase, UTC ISO timestamps and errors `{error:{code,message,requestId}}`.
 
 ## Authentication and scope
 
@@ -21,7 +21,7 @@ Usernames are case-insensitive, 3–40 ASCII letters/numbers/dots/underscores/hy
 ## Public metadata
 
 - GET /health: database connectivity status; not proof of a live model or complete deployment.
-- GET /api/meta: enums and real feature flags. Production AI, email and OIDC are disabled.
+- GET /api/meta: enums and feature flags. In the Phase III gateway, `features.aiTriage` is true only when the AI service reports Groq configured; it does not prove all downstream services are available. The current Vercel entry forces AI off. Email and OIDC are disabled.
 - GET /api/schools: `{items:[{id,name}]}` active schools.
 - GET /api/locations?schoolId=...: `{items:[{id,name,building,schoolId}]}`; an authenticated account always uses its own school. Guests default to uw-tacoma if omitted.
 - GET /api/locations/:id: active building metadata including schoolId. Retired room/demo IDs return 404; existing report tracking remains available.
@@ -32,7 +32,7 @@ Usernames are case-insensitive, 3–40 ASCII letters/numbers/dots/underscores/hy
 
 POST /api/reports: `{locationId,category,rating,description,anonymous?,issueId?}`. Category facilities/dining/events/other; rating integer 1–5; description 5–4000 characters. Anonymous defaults true for guests. Named reports require login. A logged-in user cannot submit at another school's location. `issueId` joins an open public issue at the same location/category. Legacy `emailUpdates:false` is tolerated; true is rejected because SMTP is unavailable.
 
-201 response: `{report,issue,trackingToken}`. Save the capability before adding photos. GET /api/reports/:reportId requires report ownership or the capability and returns `{report,issue,updates,timeline,automation}`. Staff use their authorized issue endpoint for report access. GET /api/my/reports requires login and supports pagination.
+201 response: `{report,issue,trackingToken}`. Save the capability before adding photos. GET /api/reports/:reportId requires report ownership or the capability and returns `{report,issue,updates,timeline,automation}`. PATCH /api/reports/:reportId accepts one or both of `{description,rating}`, validates the same description/rating bounds, and requires report ownership or the tracking capability. DELETE /api/reports/:reportId archives the report (soft delete) under the same authorization; repeated deletes are safe. Archived reports remain visible in staff issue details and audit history but are excluded from student active lists, issue queues, similar-issue suggestions, statistics and AI input. GET /api/my/reports requires login and supports pagination.
 
 Photos: GET/POST /api/reports/:id/photos and GET /api/photos/:id require report ownership, tracking capability or authorized staff. Upload exactly one multipart `photo`, JPEG/PNG/WebP, below 3 MiB, at most three per report. Images are re-encoded as WebP, strip metadata and are bounded to 1600px/20MP input. Storage keys and service credentials are never exposed. Reads are proxied only after authorization.
 
@@ -56,7 +56,18 @@ All `/api/staff` routes require staff/admin. Lists use limit 1–100 (default 25
 | GET/POST /api/staff/summaries | List or create `{content,start?,end?,category?}` with stored stats snapshot |
 | POST /api/staff/summaries/:id/publish | Publish an authorized draft |
 
-AI routes POST /api/staff/reports/:id/ai and POST /api/staff/summaries/generate remain gated and return 503 when disabled. No automatic cron/worker is part of the zero-cost release. OIDC and notification-outbox HTTP routes have been removed. Old adapter fixtures are only exercised offline in tests.
+### Phase III AI
+
+These public routes are exposed by the API gateway and require a staff/admin bearer session. Do not call internal service endpoints from the browser.
+
+| Route | Request / response / behavior |
+| --- | --- |
+| POST /api/staff/reports/:id/ai | Send `{}`. Returns `{job,decision,ticket}`; `ticket` is `null` when no ticket was requested. The model's validated triage decision is persisted. A ticket may be requested only for a facilities decision with urgent urgency and `needsReview:false`; the server validates and creates it using trusted report and staff context. Staff decisions are protected from overwrite. |
+| POST /api/staff/summaries/generate | Send optional `{start,end,category}`. Returns 201 `{id,status:"draft",source:"ai",content,stats,evidence}`. The server selects an authorized scope, fetches actual feedback statistics, validates issue citations, and saves an unpublished draft. Staff must review before publishing. |
+
+`features.aiTriage` gates both UI actions. The Phase III AI service requires `AI_ENABLED=1`, `GROQ_API_KEY`, and `GROQ_MODEL`; disabled or unavailable AI returns 503. Other expected errors include 403 for insufficient staff access, 404 for inaccessible records, 409 for conflicting/stale review or an empty summary range, 429 for the configured AI daily task budget, and 502 for invalid or failed model responses. The workflow service defaults `AI_DAILY_TASK_LIMIT` to 50. AI calls are staff initiated; there is no automatic cron/worker. Production remains disabled until the gateway and services are deployed and verified. OIDC and notification-outbox HTTP routes have been removed.
+
+The gateway attaches each destination service's `x-api-key` internally. Each service also validates the user's bearer session and school/department scope. Keep service keys and Groq credentials on the server; never expose them through `VITE_*`.
 
 ## Reliability
 

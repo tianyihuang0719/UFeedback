@@ -15,6 +15,8 @@ export const routes = [
   ["post", "/reports", "feedback", "Submit feedback", 201],
   ["get", "/my/reports", "feedback", "My reports"],
   ["get", "/reports/:reportId", "feedback", "Track a report"],
+  ["patch", "/reports/:reportId", "feedback", "Update an owned report"],
+  ["delete", "/reports/:reportId", "feedback", "Archive an owned report"],
   ["get", "/reports/:id/photos", "feedback", "List report photos"],
   ["post", "/reports/:id/photos", "feedback", "Upload a private photo", 201],
   ["get", "/photos/:id", "feedback", "Download a private photo"],
@@ -74,7 +76,7 @@ for (const [method, path, service, summary, status = 200] of routes) {
     operation.security = [{ session: [] }];
   if (path.startsWith("/reports/:") || path.startsWith("/photos/"))
     operation.security = [{ session: [] }, { tracking: [] }];
-  if (method !== "get") {
+  if (["post", "patch", "put"].includes(method)) {
     operation.requestBody = {
       content: {
         "application/json": { schema: { type: "object" }, example: examples[path] || {} },
@@ -93,8 +95,44 @@ for (const [method, path, service, summary, status = 200] of routes) {
   }
   if (path === "/staff/issues/:id/tickets")
     operation.responses[200] = { description: "Existing ticket" };
+  if (method === "patch" && path === "/reports/:reportId") {
+    operation.requestBody.content["application/json"].schema = {
+      type: "object",
+      minProperties: 1,
+      properties: {
+        description: { type: "string", minLength: 5, maxLength: 4000 },
+        rating: { type: "integer", minimum: 1, maximum: 5 },
+      },
+      additionalProperties: false,
+    };
+    operation.requestBody.content["application/json"].example = {
+      rating: 4,
+      description: "The heater is working again.",
+    };
+  }
   (paths["/api" + path.replace(/:(\w+)/g, "{$1}")] ||= {})[method] = operation;
 }
+paths["/health"] = {
+  get: {
+    tags: ["gateway"],
+    summary: "Aggregate gateway and service health",
+    responses: { 200: { description: "All services are healthy" }, 503: { description: "One or more services are unavailable" } },
+  },
+};
+paths["/openapi.json"] = {
+  get: {
+    tags: ["gateway"],
+    summary: "OpenAPI document as JSON",
+    responses: { 200: { description: "OpenAPI document" } },
+  },
+};
+paths["/openapi.yaml"] = {
+  get: {
+    tags: ["gateway"],
+    summary: "OpenAPI document as YAML",
+    responses: { 200: { description: "OpenAPI document" } },
+  },
+};
 export const spec = {
   openapi: "3.0.3",
   info: { title: "UFeedback API Gateway", version: "0.4" },

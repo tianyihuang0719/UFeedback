@@ -212,7 +212,7 @@ Low-level branches such as tampering with the API directly to raise a role, cros
 
 ## 14. Operations not in this version
 
-The following should not be treated as test items that are clickable but fail: NetID/school identity authentication, email/SMS notifications, a real school repair system, real AI classification and AI weekly reports, deleting/editing submitted feedback from the front end, deleting images/accounts from the front end, changing the account school, managing schools/buildings from the front end, undoing a merge, a public student weekly report page. The school is declared by the registrant and does not mean enrollment has been verified.
+The following are outside the current production manual-acceptance scope: NetID/school identity authentication, email/SMS notifications, a real school repair system, AI classification and AI weekly reports on the production site (production AI remains disabled; see the [root README](../../README.md) for local Phase III AI checks), deleting/editing submitted feedback from the front end, deleting images/accounts from the front end, changing the account school, managing schools/buildings from the front end, undoing a merge, and a public student weekly report page. The school is declared by the registrant and does not mean enrollment has been verified.
 
 ## 15. Recording results
 

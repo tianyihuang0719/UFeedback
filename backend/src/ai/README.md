@@ -1,11 +1,7 @@
-# AI integration
+# Legacy AI adapter
 
-provider.js implements an explicitly enabled OpenAI Responses adapter. service.js binds decisions and tools to server-loaded records, enforces permissions/budgets and persists outcomes. evaluate.js is an opt-in live evaluation runner.
+This directory contains the earlier combined-backend AI adapter and evaluation code. It is not the Phase III Groq service used by the local multi-service deployment; that implementation is in `backend/ai-service/`.
 
-Triage first produces the six agreed fields. A separate tool-selection step may request createMaintenanceTicket; the server only allows facilities + urgent + needsReview=false, with no model-selected issue/location/authority. Tool outcomes go back to the provider; acknowledgement failure retains an already executed ticket.
+The current Vercel entry point uses the combined backend and forces AI off. Phase III Groq triage, tool execution, and grounded summary generation are documented in the [root README](../../../README.md). The multi-service implementation validates model output and tool arguments, enforces staff scope and an AI task budget, protects staff overrides, and requires staff review before publishing a generated summary.
 
-Staff overrides are protected. Concurrent issue changes invalidate AI context. Grouped reports do not silently replace shared staff routing. Invalid, refused, incomplete or unavailable responses leave a reviewable report.
-
-Summary generation requires a getFeedbackStats tool call, uses an actor-scoped immutable snapshot, validates referenced IDs and keeps narrative free of numerical digits; exact counts/averages are rendered from the snapshot. This structural grounding does not prove every semantic statement; staff review is still required before publication.
-
-Default tests use injected offline transports. They verify boundaries, not model accuracy. Live evaluation requires explicit opt-in, configured credentials and budget. Ten synthetic cases are preliminary judgments, not a representative campus safety benchmark.
+Offline tests verify integration boundaries, not model accuracy. Live-model evaluation is opt-in and must be reported separately from those tests; a small synthetic sample is not a representative campus-safety benchmark.

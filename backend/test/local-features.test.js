@@ -526,7 +526,7 @@ test("backup is a consistent readable snapshot with protected photos and preserv
     );
     assert.equal(
       (await db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).n,
-      5,
+      6,
     );
     const report = await createReport(db, {
       ...sample,
