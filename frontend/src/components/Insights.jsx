@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../lib/api.js";
 import { useApp } from "../state.jsx";
 import {
@@ -198,10 +199,10 @@ export function InsightsPage() {
         <h2>Top concerns</h2>
         {data?.topIssues.length ? (
           data.topIssues.map((item) => (
-            <a
+            <Link
               className="report-link"
               key={item.id}
-              href={`#/staff/issues/${item.id}`}
+              to={`/staff/issues/${item.id}`}
             >
               <div>
                 <b>{item.title}</b>
@@ -214,7 +215,7 @@ export function InsightsPage() {
                 <Badge value={item.urgency} />
                 <Badge value={item.status} />
               </span>
-            </a>
+            </Link>
           ))
         ) : (
           <p className="muted">No issues to rank for this range.</p>
@@ -296,12 +297,12 @@ export function InsightsPage() {
                       <p>{point.text}</p>
                       <div className="evidence-links">
                         {point.issueIds.map((id) => (
-                          <a key={id} href={`#/staff/issues/${id}`}>
+                          <Link key={id} to={`/staff/issues/${id}`}>
                             {item.stats.topIssues.find(
                               (issue) => issue.id === id,
                             )?.title || `Issue ${id.slice(0, 8)}`}{" "}
                             ↗
-                          </a>
+                          </Link>
                         ))}
                       </div>
                     </div>

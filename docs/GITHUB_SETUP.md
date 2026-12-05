@@ -1,6 +1,6 @@
 # GitHub 初始化与访问
 
-目标仓库：**https://github.com/tianyihuang0719/UFeedback**，私有，默认分支 main。
+目标仓库：**https://github.com/tianyihuang0719/UFeedback**，公开，默认分支 main。
 
 ## 仓库内容已经准备
 
@@ -14,7 +14,7 @@
 
 目标设置：仅 Squash 合并、合并后删除功能分支、启用 Issues。目标 main 保护：至少另一人一次批准、四项 CI 通过、分支与 main 同步、讨论已解决、禁止强推和删除。
 
-**初始化实际结果：私有仓库与合并设置已生效；首次四项 CI 全部通过；main 强制保护未启用。** GitHub 保护接口返回 HTTP 403，要求升级 GitHub Pro 或改为公开仓库。仓库继续保持私有，这套审核/检查规则先按团队约定执行。是否采用适合的 Education/Pro 计划由仓库所有者后续决定。
+**当前状态：仓库已公开；main 分支保护未启用，审核和 CI 规则仍按团队约定执行。** 初始私有仓库设置时，GitHub 保护接口返回 HTTP 403；仓库所有者随后将仓库公开。不要将文档中的审核规则误认为 GitHub 已强制执行。
 
 首次 CI：[40278296862](https://github.com/tianyihuang0719/UFeedback/actions/runs/40278296862)。Contract checks、Backend tests、Frontend build、Container build 均为 success。这是构建验证，不代表已经公开部署。
 
@@ -34,7 +34,7 @@ gh run list --repo tianyihuang0719/UFeedback
 3. 给每人分配 A/B/C 和任务，按 TEAM.md 填写 CODEOWNERS 的实际账号。用户名必须有仓库写权限。
 4. 各自在自己电脑 clone、setup、创建本地账号和运行 check。
 
-在邀请被接受前，其他人无法 clone 私有仓库。当前没有队友用户名，因此没有发送邀请或分配具体 assignee。
+公开仓库可供任何人 clone；写权限仍需仓库所有者添加协作者。当前没有队友用户名，因此没有发送邀请或分配具体 assignee。
 
 ## 后续协作入口
 

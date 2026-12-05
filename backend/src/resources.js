@@ -10,6 +10,11 @@ export async function authorizeReport(db, reportId, actor, token) {
     .prepare("SELECT * FROM reports WHERE id = ?")
     .get(reportId);
   if (!row) fail(404, "NOT_FOUND", "Report not found.");
+  if (
+    row.archived_at &&
+    (!actor || !["staff", "admin"].includes(actor.role))
+  )
+    fail(404, "NOT_FOUND", "Report not found.");
   if (actor?.id && row.user_id === actor.id) return row;
   if (token) {
     try {
@@ -143,8 +148,9 @@ export async function similarIssues(db, query) {
     await db
       .prepare(
         `SELECT i.id,i.title,i.category,i.status,i.urgency,
-    (SELECT COUNT(*) FROM reports r WHERE r.issue_id=i.id) AS \"reportCount\"
-    FROM issues i WHERE i.location_id=? AND i.public_visible=1 AND i.status!='resolved' AND i.merged_into IS NULL LIMIT 100`,
+    (SELECT COUNT(*) FROM reports r WHERE r.issue_id=i.id AND r.archived_at IS NULL) AS \"reportCount\"
+    FROM issues i WHERE i.location_id=? AND i.public_visible=1 AND i.status!='resolved' AND i.merged_into IS NULL
+    AND EXISTS (SELECT 1 FROM reports active WHERE active.issue_id=i.id AND active.archived_at IS NULL) LIMIT 100`,
       )
       .all(location)
   )

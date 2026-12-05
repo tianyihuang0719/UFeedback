@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   api,
   MAX_PHOTO_BYTES,
@@ -6,7 +7,6 @@ import {
   uploadPhoto,
 } from "../lib/api.js";
 import {
-  navigate,
   savedReports,
   saveReport,
   clearSavedReports,
@@ -34,6 +34,7 @@ const ratingLabels = ["Very poor", "Poor", "Okay", "Good", "Excellent"];
 
 export function ReportPage({ route }) {
   const { token, user, meta, notify } = useApp();
+  const navigate = useNavigate();
   const schools = useLoad("/schools", { public: true });
   const [selection, setSelection] = useState(
     route.query.get("school") || "uw-tacoma",
@@ -573,7 +574,7 @@ export function TrackPage({ id, route }) {
 }
 
 export function MyReportsPage() {
-  const { user } = useApp();
+  const { user, token } = useApp();
   const [offset, setOffset] = useState(0),
     [local, setLocal] = useState(savedReports);
   const server = useLoad(user ? `/my/reports?limit=25&offset=${offset}` : null);
@@ -587,7 +588,7 @@ export function MyReportsPage() {
       <ErrorBox error={server.error} />
       {!user && (
         <div className="info-box">
-          <a href="#/login">Sign in</a> for account reports.
+          <Link to="/login">Sign in</Link> for account reports.
         </div>
       )}
       {user && (
@@ -596,7 +597,14 @@ export function MyReportsPage() {
           {server.loading ? (
             <p className="loading">Loading…</p>
           ) : items.length ? (
-            items.map((item) => <ReportLink key={item.id} item={item} />)
+            items.map((item) => (
+              <AccountReport
+                key={item.id}
+                item={item}
+                token={user && token}
+                onChanged={server.reload}
+              />
+            ))
           ) : (
             <Empty title="No account reports yet">
               Your signed-in submissions will appear here.
@@ -658,7 +666,7 @@ export function MyReportsPage() {
 }
 function ReportLink({ item }) {
   return (
-    <a className="report-link" href={`#/track/${item.id}`}>
+    <Link className="report-link" to={`/track/${item.id}`}>
       <div>
         <b>
           {item.description.length > 100
@@ -674,6 +682,124 @@ function ReportLink({ item }) {
       ) : (
         <Icon name="arrow" size={18} />
       )}
-    </a>
+    </Link>
+  );
+}
+
+function AccountReport({ item, token, onChanged }) {
+  const { notify } = useApp();
+  const [editing, setEditing] = useState(false),
+    [description, setDescription] = useState(item.description),
+    [rating, setRating] = useState(item.rating),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(null);
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const { report } = await api(`/reports/${encodeURIComponent(item.id)}`, {
+        method: "PATCH",
+        token,
+        body: { description, rating: Number(rating) },
+      });
+      setDescription(report.description);
+      setRating(report.rating);
+      const saved = savedReports().find((row) => row.id === item.id);
+      if (saved) saveReport({ ...saved, description: report.description });
+      setEditing(false);
+      onChanged();
+      notify("Report updated.");
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function archive() {
+    if (!window.confirm("Archive this report? Its history will be retained."))
+      return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/reports/${encodeURIComponent(item.id)}`, {
+        method: "DELETE",
+        token,
+      });
+      onChanged();
+      notify("Report archived.");
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="account-report">
+      {!editing ? (
+        <ReportLink item={{ ...item, description, rating }} />
+      ) : (
+        <form className="panel" onSubmit={save}>
+          <label>
+            Description
+            <textarea
+              required
+              minLength={5}
+              maxLength={4000}
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+            />
+          </label>
+          <label>
+            Rating
+            <select
+              value={rating}
+              onChange={(event) => setRating(Number(event.target.value))}
+            >
+              {[1, 2, 3, 4, 5].map((value) => (
+                <option key={value} value={value}>
+                  {value} / 5
+                </option>
+              ))}
+            </select>
+          </label>
+          <ErrorBox error={error} />
+          <div className="card-top">
+            <button className="primary" type="submit" disabled={busy}>
+              Save changes
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              disabled={busy}
+              onClick={() => setEditing(false)}
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      )}
+      {!editing && (
+        <div className="card-top report-actions">
+          <button
+            className="secondary"
+            type="button"
+            disabled={busy}
+            onClick={() => setEditing(true)}
+          >
+            Edit
+          </button>
+          <button
+            className="text-button danger"
+            type="button"
+            disabled={busy}
+            onClick={archive}
+          >
+            Archive
+          </button>
+        </div>
+      )}
+      {!editing && <ErrorBox error={error} />}
+    </div>
   );
 }

@@ -131,6 +131,7 @@ export async function migrateDatabase(db) {
       [3, "./migrations/003-schools.sql"],
       [4, "./migrations/004-project-identity.sql"],
       [5, "./migrations/005-campus-buildings.sql"],
+      [6, "./migrations/006-report-archive.sql"],
     ]) {
       if (
         await db

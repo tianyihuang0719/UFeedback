@@ -12,8 +12,8 @@ Students choose a school when registering, then submit feedback, attach photos a
 - Reporting, private tracking, staff assignments, internal maintenance tickets, status updates, insights and manual weekly summaries are deployed.
 - The 13-account walkthrough recorded **105 passes out of 110 cases**, with **5 cases not executed** and no unresolved failure. The assignment selector defect G10 was fixed and passed production regression.
 - Three photo-page cases were paused at the owner's request. Two production pagination cases lacked enough samples; both passed supplemental local checks with 27 records. These five cases are not counted as passes.
-- `npm run check` passes all **46 backend tests**, contract checks, frontend build and deployment checks. CI also checks native PostgreSQL 17. See [current progress](docs/PROGRESS.md) for verification details and remaining work.
-- Production AI, school SSO and email are disabled. Real AI integration and quality evaluation remain required course work.
+- `npm run check` passes all **50 backend tests**, contract checks, frontend build and deployment checks. CI also checks native PostgreSQL 17. See [current progress](docs/PROGRESS.md) for verification details and remaining work.
+- Production AI, school SSO and email are disabled. Phase III AI triage, conditional maintenance-ticket creation and grounded weekly summary generation are implemented and have been exercised locally with Groq. Production AI remains off until the gateway and services are deployed and configured; model-quality evaluation and production verification remain.
 
 ## Phase III local development
 
@@ -24,7 +24,7 @@ npm run install-all
 npm start
 ```
 
-Open [the app](http://127.0.0.1:5173), [Swagger UI](http://127.0.0.1:4000/docs/) or [gateway health](http://127.0.0.1:4000/health). The root launcher starts four independent Express processes and Vite, applies the existing migrations once, and runs a persistent PostgreSQL instance on loopback port 55432. Local database files, private photos and randomly generated per-service keys live under the ignored `backend/data/phase3/` directory. To use an existing dedicated local development database, set `PHASE3_DATABASE_URL` before starting.
+Open [the app](http://127.0.0.1:5173), [Swagger UI](http://127.0.0.1:4000/docs/), [OpenAPI YAML](http://127.0.0.1:4000/openapi.yaml) or [gateway health](http://127.0.0.1:4000/health). The root launcher starts four independent Express processes and Vite, applies the existing migrations once, and runs a persistent PostgreSQL instance on loopback port 55432. Local database files, private photos and randomly generated per-service keys live under the ignored `backend/data/phase3/` directory. To use an existing dedicated local development database, set `PHASE3_DATABASE_URL` before starting.
 
 | Backend package | Port | Responsibility |
 | --- | --- | --- |
@@ -33,7 +33,9 @@ Open [the app](http://127.0.0.1:5173), [Swagger UI](http://127.0.0.1:4000/docs/)
 | `backend/workflow-service` | 4002 | Staff inbox, triage, issue history, maintenance tickets and weekly drafts |
 | `backend/ai-service` | 4003 | Groq tool selection, validated tool arguments and execution acknowledgements |
 
-The gateway adds the destination's internal `x-api-key`. Business services also validate the user's existing bearer session or report tracking token. For example, opening `http://127.0.0.1:4002/health` directly returns 401.
+**Sprint 2 architecture plan:** one public Express API Gateway forwards requests to three independently packaged services. All four processes have their own `package.json` and port; each backend service validates its own internal `x-api-key`, which the gateway supplies. The root `npm run install-all` and `npm start` commands install and launch the complete local stack. Business services also validate the user's existing bearer session or report tracking token. For example, opening `http://127.0.0.1:4002/health` directly returns 401.
+
+Vercel's `/api` rewrite to `api/index.js` is not this API Gateway and does not satisfy the microservices requirement. The gateway is the separate Express process on port 4000; production AI remains disabled until that gateway and all three services are deployed and connected.
 
 To create a local staff account, leave the cluster running and use a second terminal. The CLI prompts privately for the password.
 
@@ -45,8 +47,11 @@ npm run create-user -- --username facilities.staff --name "Facilities Staff" --s
 
 Installation creates `backend/ai-service/.env` from the example on first use. Set `GROQ_API_KEY` there, set `AI_ENABLED=1`, and restart the stack to enable live calls. The default model is `openai/gpt-oss-120b`; a replacement must support Groq local tool calling and strict structured outputs. The model key is supplied only to the AI process. Manual workflows work with AI disabled.
 
+For a no-credential, no-network AI demonstration, start the normal stack with `AI_MODE=mock npm start`. Mock mode runs the fixture-backed AI agent service on the usual port and exercises the same gateway/service tool-call paths; the default `npm start` behavior remains the configured Groq/disabled mode.
+
 - **Weekly draft.** Sign in as staff, open **Insights**, choose a period containing feedback and select **Generate AI draft**. Groq requests `getFeedbackStats`, Feedback reads within the staff member's school and department, and Workflow saves the validated narrative, cited issue IDs and actual stats as a draft.
 - **Maintenance.** Select **Run AI review** on a facilities report. For an urgent eligible decision, Groq requests `createMaintenanceTicket`. Workflow rechecks the report, staff overrides and issue version in the transaction that updates triage, tickets and history. A retry reuses the existing active ticket.
+- **Tool-calling boundary.** Groq requests named tools; it does not call the database or services directly. The AI service resolves `getFeedbackStats` through Feedback and passes a validated `createMaintenanceTicket` request to Workflow for authorization and execution.
 - **Checks.** Run `npm run check` for backend and frontend regression tests, the build, contracts and the current Vercel bundle check. Run `npm run test:phase3` for the multi-process integration suite with a simulated model. Run `npm run test:phase3:live` to verify real Groq calls with a synthetic report. Both Phase III commands start and clean up an independent local database.
 
 ## Combined backend development
@@ -91,7 +96,7 @@ Live course deployment: [UFeedback](https://ufeedback-tianyi.vercel.app/). Produ
 
 Follow [DEPLOYMENT.md](docs/DEPLOYMENT.md). Production uses a Supabase PostgreSQL transaction pooler and private Storage bucket. Vercel serves the UI and API from one origin. No disk persistence or background process is required.
 
-The zero-cost release explicitly disables model calls, school SSO and SMTP. Updates appear in **My reports** and private tracking. AI adapters and offline evaluation remain available for a later separately authorized integration; this release does not yet satisfy the course's final AI requirement.
+The zero-cost release explicitly disables model calls, school SSO and SMTP. Updates appear in **My reports** and private tracking. The Phase III AI flows described above run in the local multi-service setup but are not enabled on the live deployment. Model-quality evaluation and production verification remain.
 
 See [verification status](docs/PROGRESS.md), [operations](docs/OPERATIONS.md), [API](backend/docs/API.md) and [scope changes](docs/PROJECT.md) for tested flows and remaining course work.
 
@@ -101,4 +106,4 @@ The docs under `docs/` are written in Chinese. English versions of each one live
 
 ## Collaboration
 
-Push short-lived task branches and open PRs into `main`; run checks and request a teammate's review. See [CONTRIBUTING.md](CONTRIBUTING.md) and [TEAM.md](docs/TEAM.md). The private repository's current GitHub plan does not enforce branch protection; review is a team agreement.
+Push short-lived task branches and open PRs into `main`; run checks and request a teammate's review. See [CONTRIBUTING.md](CONTRIBUTING.md) and [TEAM.md](docs/TEAM.md). The public repository's current GitHub settings do not enforce branch protection; review is a team agreement.

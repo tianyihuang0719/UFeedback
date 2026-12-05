@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api.js";
-import { navigate, useApp } from "../state.jsx";
+import { useApp } from "../state.jsx";
 import { ErrorBox, useLoad, PageTitle } from "../ui.jsx";
 
 function RecoveryCode({ code, onDone }) {
@@ -35,6 +36,7 @@ function RecoveryCode({ code, onDone }) {
 }
 export function LoginPage() {
   const { signIn } = useApp();
+  const navigate = useNavigate();
   const schools = useLoad("/schools", { public: true });
   const [mode, setMode] = useState("login"),
     [busy, setBusy] = useState(false),
@@ -216,7 +218,7 @@ export function LoginPage() {
         )}
         <p className="helper">
           Staff access is assigned by an administrator.{" "}
-          <a href="#/report">Continue without signing in</a>.
+          <Link to="/report">Continue without signing in</Link>.
         </p>
       </form>
     </div>
@@ -235,7 +237,7 @@ export function AccountPage() {
   if (!user)
     return (
       <section className="panel">
-        <a href="#/login">Sign in to view your account</a>
+        <Link to="/login">Sign in to view your account</Link>
       </section>
     );
   async function rotate(e) {

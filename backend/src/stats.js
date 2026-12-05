@@ -53,7 +53,7 @@ export function statsScope(actor, query) {
 
 export async function getFeedbackStats(db, actor, query) {
   const { category, ...range } = statsScope(actor, query);
-  const where = `i.location_id IN (SELECT id FROM locations WHERE school_id=?) AND r.created_at >= ? AND r.created_at < ?${category ? " AND i.category = ?" : ""}`;
+  const where = `i.location_id IN (SELECT id FROM locations WHERE school_id=?) AND r.archived_at IS NULL AND r.created_at >= ? AND r.created_at < ?${category ? " AND i.category = ?" : ""}`;
   const args = [
     actor.schoolId,
     range.start,

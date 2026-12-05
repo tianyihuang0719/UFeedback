@@ -59,7 +59,7 @@ Open a PR on GitHub with base `main`, link the task (`Closes #123`), explain the
 - Use **Squash and merge**, then delete the completed remote task branch.
 - Update local `main` with `git switch main` and `git pull --ff-only origin main` before the next task.
 
-If GitHub plan limitations prevent enforcing branch protection on a private repository, the same review/CI rules remain a team agreement. See docs/GITHUB_SETUP.md for the actual setup status; a written rule is not a server-enforced rule.
+Branch protection is not currently enforced on the public repository, so review/CI rules remain a team agreement. See docs/GITHUB_SETUP.md for setup details; a written rule is not a server-enforced rule.
 
 ## Shared interfaces and data
 

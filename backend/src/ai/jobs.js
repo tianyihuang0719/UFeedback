@@ -39,7 +39,9 @@ export function createJobStore(db, dailyLimit = 50) {
   }
 
   async function records(id, actor) {
-    const report = await db.prepare("SELECT * FROM reports WHERE id=?").get(id);
+    const report = await db
+      .prepare("SELECT * FROM reports WHERE id=? AND archived_at IS NULL")
+      .get(id);
     if (!report) fail(404, "NOT_FOUND", "Report not found.");
     const location = await db
       .prepare("SELECT school_id FROM locations WHERE id=?")
@@ -117,7 +119,9 @@ export function createJobStore(db, dailyLimit = 50) {
     } else if (eligible) decision.needsReview = true;
     let ticket = null;
     const count = (
-      await db.prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=?").get(current.id)
+      await db
+        .prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=? AND archived_at IS NULL")
+        .get(current.id)
     ).n;
     if (count === 1)
       await triageReport(db, id, decision, system, {

@@ -1,4 +1,12 @@
 import { useEffect, useState } from "react";
+import {
+  HashRouter,
+  Link,
+  Navigate,
+  Route,
+  Routes,
+  useParams,
+} from "react-router-dom";
 import { AppProvider, useApp, useRoute } from "./state.jsx";
 import { Icon, Protected, labels } from "./ui.jsx";
 import { ReportPage, TrackPage, MyReportsPage } from "./components/Student.jsx";
@@ -36,41 +44,6 @@ function Workspace() {
     window.scrollTo(0, 0);
     document.title = `${title} · UFeedback`;
   }, [route.path, title]);
-  let page;
-  if (route.path === "/login") page = <LoginPage />;
-  else if (route.path === "/account") page = <AccountPage />;
-  else if (route.path === "/my") page = <MyReportsPage />;
-  else if (route.path.startsWith("/track/"))
-    page = (
-      <TrackPage key={route.path} id={route.path.split("/")[2]} route={route} />
-    );
-  else if (route.path === "/staff")
-    page = (
-      <Protected>
-        <InboxPage />
-      </Protected>
-    );
-  else if (route.path.startsWith("/staff/issues/"))
-    page = (
-      <Protected>
-        <IssuePage key={route.path} id={route.path.split("/")[3]} />
-      </Protected>
-    );
-  else if (route.path === "/insights")
-    page = (
-      <Protected>
-        <InsightsPage />
-      </Protected>
-    );
-  else if (route.path === "/locations") page = <LocationsPage />;
-  else if (route.path === "/report") page = <ReportPage route={route} />;
-  else
-    page = (
-      <div className="panel">
-        <h1>Page not found</h1>
-        <a href="#/report">Go to feedback</a>
-      </div>
-    );
   return (
     <div className="app-shell">
       <a
@@ -86,16 +59,16 @@ function Workspace() {
       </a>
       <aside className="sidebar">
         <div className="sidebar-header">
-          <a
+          <Link
             className="brand"
-            href="#/report"
+            to="/report"
             onClick={() => setNavOpen(false)}
           >
             <span className="brand-mark">
               U<i />
             </span>
             <span>UFeedback</span>
-          </a>
+          </Link>
           <button
             className="nav-toggle"
             type="button"
@@ -120,16 +93,16 @@ function Workspace() {
               (path === "/staff" && route.path.startsWith("/staff/")) ||
               (path === "/my" && route.path.startsWith("/track/"));
             return (
-              <a
+              <Link
                 key={path}
-                href={`#${path}`}
+                to={path}
                 className={active ? "active" : ""}
                 aria-current={active ? "page" : undefined}
                 onClick={() => setNavOpen(false)}
               >
                 <Icon name={icon} />
                 {label}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -164,23 +137,76 @@ function Workspace() {
                 </button>
               </>
             ) : (
-              <a className="secondary small-button" href="#/login">
+              <Link className="secondary small-button" to="/login">
                 Sign in
-              </a>
+              </Link>
             )}
           </div>
         </header>
         <main id="main-content" className="content" tabIndex={-1}>
-          {page}
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/account" element={<AccountPage />} />
+            <Route path="/my" element={<MyReportsPage />} />
+            <Route path="/track/:id" element={<TrackRoute route={route} />} />
+            <Route
+              path="/staff"
+              element={
+                <Protected>
+                  <InboxPage />
+                </Protected>
+              }
+            />
+            <Route
+              path="/staff/issues/:id"
+              element={
+                <Protected>
+                  <IssueRoute />
+                </Protected>
+              }
+            />
+            <Route
+              path="/insights"
+              element={
+                <Protected>
+                  <InsightsPage />
+                </Protected>
+              }
+            />
+            <Route path="/locations" element={<LocationsPage />} />
+            <Route path="/report" element={<ReportPage route={route} />} />
+            <Route path="/" element={<Navigate to="/report" replace />} />
+            <Route
+              path="*"
+              element={
+                <div className="panel">
+                  <h1>Page not found</h1>
+                  <Link to="/report">Go to feedback</Link>
+                </div>
+              }
+            />
+          </Routes>
         </main>
       </div>
     </div>
   );
 }
+function TrackRoute({ route }) {
+  const { id } = useParams();
+  return <TrackPage key={id} id={id} route={route} />;
+}
+
+function IssueRoute() {
+  const { id } = useParams();
+  return <IssuePage key={id} id={id} />;
+}
+
 export default function App() {
   return (
-    <AppProvider>
-      <Workspace />
-    </AppProvider>
+    <HashRouter>
+      <AppProvider>
+        <Workspace />
+      </AppProvider>
+    </HashRouter>
   );
 }
