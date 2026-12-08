@@ -9,6 +9,7 @@ import {
 import {
   savedReports,
   saveReport,
+  removeSavedReport,
   clearSavedReports,
   useApp,
 } from "../state.jsx";
@@ -603,6 +604,10 @@ export function MyReportsPage() {
                 item={item}
                 token={user && token}
                 onChanged={server.reload}
+                onArchived={(id) => {
+                  removeSavedReport(id);
+                  setLocal(savedReports());
+                }}
               />
             ))
           ) : (
@@ -686,7 +691,7 @@ function ReportLink({ item }) {
   );
 }
 
-function AccountReport({ item, token, onChanged }) {
+function AccountReport({ item, token, onChanged, onArchived }) {
   const { notify } = useApp();
   const [editing, setEditing] = useState(false),
     [description, setDescription] = useState(item.description),
@@ -726,6 +731,7 @@ function AccountReport({ item, token, onChanged }) {
         method: "DELETE",
         token,
       });
+      onArchived(item.id);
       onChanged();
       notify("Report archived.");
     } catch (err) {
@@ -733,6 +739,17 @@ function AccountReport({ item, token, onChanged }) {
     } finally {
       setBusy(false);
     }
+  }
+  function startEditing() {
+    setDescription(item.description);
+    setRating(item.rating);
+    setError(null);
+    setEditing(true);
+  }
+  function cancelEditing() {
+    setDescription(item.description);
+    setRating(item.rating);
+    setEditing(false);
   }
   return (
     <div className="account-report">
@@ -772,7 +789,7 @@ function AccountReport({ item, token, onChanged }) {
               className="secondary"
               type="button"
               disabled={busy}
-              onClick={() => setEditing(false)}
+              onClick={cancelEditing}
             >
               Cancel
             </button>
@@ -785,7 +802,7 @@ function AccountReport({ item, token, onChanged }) {
             className="secondary"
             type="button"
             disabled={busy}
-            onClick={() => setEditing(true)}
+            onClick={startEditing}
           >
             Edit
           </button>

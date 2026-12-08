@@ -918,7 +918,7 @@ test("admin transfers clear incompatible assignments and immediately change depa
 });
 
 test("report CRUD validates owner access and soft-archives from active views", async (t) => {
-  const { request } = await fixture(t);
+  const { request, actors } = await fixture(t);
   const created = await request("/api/reports", {
     method: "POST",
     actor: "student",
@@ -1000,6 +1000,15 @@ test("report CRUD validates owner access and soft-archives from active views", a
     ).body.reportCount,
     0,
   );
+  const history = (
+    await request(`/api/staff/issues/${issue.id}`, {
+      actor: "facilities",
+    })
+  ).body.history;
+  assert.equal(
+    history.find((entry) => entry.event === "report_archived").actorId,
+    actors.student.id,
+  );
   assert.equal(
     (
       await request("/api/staff/issues", {
@@ -1008,4 +1017,32 @@ test("report CRUD validates owner access and soft-archives from active views", a
     ).body.total,
     0,
   );
+});
+
+test("archiving an anonymous report records the event without its submitter ID", async (t) => {
+  const { request } = await fixture(t);
+  const created = await request("/api/reports", {
+    method: "POST",
+    actor: "student",
+    body: sample,
+  });
+  assert.equal(created.status, 201);
+  const { report, issue } = created.body;
+
+  const archived = await request(`/api/reports/${report.id}`, {
+    method: "DELETE",
+    actor: "student",
+  });
+  assert.equal(archived.status, 200);
+
+  const history = (
+    await request(`/api/staff/issues/${issue.id}`, {
+      actor: "facilities",
+    })
+  ).body.history;
+  const archiveEvent = history.find(
+    (entry) => entry.event === "report_archived",
+  );
+  assert.ok(archiveEvent);
+  assert.equal(archiveEvent.actorId, null);
 });

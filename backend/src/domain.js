@@ -327,7 +327,7 @@ export async function archiveReport(db, reportId, actor, token) {
         db,
         report.issue_id,
         "report_archived",
-        actor?.id || null,
+        report.anonymous ? null : actor?.id || null,
         { note: "Report archived by its submitter." },
       );
     }

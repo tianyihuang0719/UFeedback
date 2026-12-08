@@ -30,6 +30,12 @@ export function saveReport(value) {
     localStorage.setItem("ufeedback.reports", JSON.stringify(memoryReports));
   } catch {}
 }
+export function removeSavedReport(id) {
+  memoryReports = savedReports().filter((report) => report.id !== id);
+  try {
+    localStorage.setItem("ufeedback.reports", JSON.stringify(memoryReports));
+  } catch {}
+}
 export function clearSavedReports() {
   memoryReports = [];
   try {
