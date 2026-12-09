@@ -6,6 +6,7 @@ import {
   PHOTO_TOO_LARGE_MESSAGE,
   uploadPhoto,
 } from "../lib/api.js";
+import { reportWithLatestEdit } from "../lib/reports.js";
 import {
   savedReports,
   saveReport,
@@ -694,10 +695,12 @@ function ReportLink({ item }) {
 function AccountReport({ item, token, onChanged, onArchived }) {
   const { notify } = useApp();
   const [editing, setEditing] = useState(false),
+    [lastSaved, setLastSaved] = useState(null),
     [description, setDescription] = useState(item.description),
     [rating, setRating] = useState(item.rating),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(null);
+  const current = reportWithLatestEdit(item, lastSaved);
   async function save(event) {
     event.preventDefault();
     setBusy(true);
@@ -708,8 +711,7 @@ function AccountReport({ item, token, onChanged, onArchived }) {
         token,
         body: { description, rating: Number(rating) },
       });
-      setDescription(report.description);
-      setRating(report.rating);
+      setLastSaved(report);
       const saved = savedReports().find((row) => row.id === item.id);
       if (saved) saveReport({ ...saved, description: report.description });
       setEditing(false);
@@ -741,20 +743,19 @@ function AccountReport({ item, token, onChanged, onArchived }) {
     }
   }
   function startEditing() {
-    setDescription(item.description);
-    setRating(item.rating);
+    setDescription(current.description);
+    setRating(current.rating);
     setError(null);
     setEditing(true);
   }
   function cancelEditing() {
-    setDescription(item.description);
-    setRating(item.rating);
+    setError(null);
     setEditing(false);
   }
   return (
     <div className="account-report">
       {!editing ? (
-        <ReportLink item={{ ...item, description, rating }} />
+        <ReportLink item={current} />
       ) : (
         <form className="panel" onSubmit={save}>
           <label>
