@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { api } from "../lib/api.js";
-import { navigate, useApp, useRoute } from "../state.jsx";
+import { useApp, useRoute } from "../state.jsx";
 import {
   Badge,
   Empty,
@@ -135,10 +136,10 @@ export function InboxPage() {
           ) : items.length ? (
             <div className="issue-table">
               {items.map((item) => (
-                <a
+                <Link
                   className={`issue-row ${activeIssueId === item.id ? "is-active" : ""}`}
                   key={item.id}
-                  href={`#/staff?issue=${encodeURIComponent(item.id)}`}
+                  to={`/staff?issue=${encodeURIComponent(item.id)}`}
                   aria-current={activeIssueId === item.id ? "true" : undefined}
                 >
                   <span className={`priority-dot ${item.urgency}`} />
@@ -161,7 +162,7 @@ export function InboxPage() {
                     Reported {formatDate(item.createdAt)}
                   </small>
                   <Icon name="arrow" size={17} />
-                </a>
+                </Link>
               ))}
             </div>
           ) : (
@@ -207,6 +208,7 @@ export function InboxPage() {
 
 function InboxIssuePanel({ result, showBack, onSaved }) {
   const { token, notify } = useApp();
+  const navigate = useNavigate();
   const issue = result.data;
   const ticket = issue?.tickets?.find(
     (item) => item.source === "ai" && item.status !== "cancelled",
@@ -236,9 +238,9 @@ function InboxIssuePanel({ result, showBack, onSaved }) {
               </p>
               <h2>{issue.title}</h2>
             </div>
-            <a className="text-button" href={`#/staff/issues/${issue.id}`}>
+            <Link className="text-button" to={`/staff/issues/${issue.id}`}>
               Full details <Icon name="arrow" size={15} />
-            </a>
+            </Link>
           </div>
           <div className="inline-badges inbox-issue-badges">
             <Badge value={issue.status} />
@@ -283,15 +285,20 @@ function InboxIssuePanel({ result, showBack, onSaved }) {
                     ? "Anonymous student"
                     : report.reporter?.displayName || "Student"}
                 </strong>
-                <span className="rating-chip">{report.rating}/5</span>
+                <span className="inline-badges">
+                  {report.archivedAt && <Badge value="archived" />}
+                  <span className="rating-chip">{report.rating}/5</span>
+                </span>
               </div>
               <p className="pre-wrap">{report.description}</p>
               <small className="muted">{formatDate(report.createdAt)}</small>
-              <ManualReview
-                key={`${report.id}:${JSON.stringify(report.triage)}`}
-                report={report}
-                onSaved={onSaved}
-              />
+              {!report.archivedAt && (
+                <ManualReview
+                  key={`${report.id}:${JSON.stringify(report.triage)}`}
+                  report={report}
+                  onSaved={onSaved}
+                />
+              )}
             </article>
           ))}
         </>
@@ -373,9 +380,9 @@ export function IssuePage({ id }) {
   }
   return (
     <>
-      <a className="back-link" href="#/staff">
+      <Link className="back-link" to="/staff">
         ← Back to inbox
-      </a>
+      </Link>
       <ErrorBox error={result.error} />
       {!issue ? (
         <p className="loading">Loading issue…</p>
@@ -394,9 +401,9 @@ export function IssuePage({ id }) {
           {issue.mergedInto && (
             <div className="info-box">
               This issue was merged.{" "}
-              <a href={`#/staff/issues/${issue.mergedInto}`}>
+              <Link to={`/staff/issues/${issue.mergedInto}`}>
                 Open the combined issue
-              </a>
+              </Link>
               .
             </div>
           )}
@@ -470,7 +477,7 @@ export function IssuePage({ id }) {
               </section>
               <section className="panel">
                 <h2>
-                  Reports <span className="count">{issue.reports.length}</span>
+                  Reports <span className="count">{issue.reportCount}</span>
                 </h2>
                 {issue.reports.map((report) => (
                   <div className="staff-report" key={report.id}>
@@ -480,14 +487,19 @@ export function IssuePage({ id }) {
                           ? "Anonymous student"
                           : report.reporter?.displayName || "Student"}
                       </strong>
-                      <span className="rating-chip">{report.rating}/5</span>
+                      <span className="inline-badges">
+                        {report.archivedAt && <Badge value="archived" />}
+                        <span className="rating-chip">{report.rating}/5</span>
+                      </span>
                     </div>
                     <p className="pre-wrap">{report.description}</p>
                     <small className="muted">
                       {formatDate(report.createdAt)}
                     </small>
                     <PhotoGallery reportId={report.id} />
-                    <ManualReview report={report} onSaved={result.reload} />
+                    {!report.archivedAt && (
+                      <ManualReview report={report} onSaved={result.reload} />
+                    )}
                   </div>
                 ))}
               </section>
@@ -722,13 +734,17 @@ function ManualReview({ report, onSaved }) {
     setBusy(true);
     setError(null);
     try {
-      await api(`/staff/reports/${report.id}/ai`, {
+      const result = await api(`/staff/reports/${report.id}/ai`, {
         method: "POST",
         token,
         body: {},
       });
       onSaved();
-      notify("AI review completed.");
+      notify(
+        result.ticket
+          ? "AI review completed; a maintenance ticket is linked to this report."
+          : "AI review completed; no maintenance ticket was created.",
+      );
     } catch (e) {
       setError(e);
     } finally {
@@ -979,6 +995,7 @@ function Tickets({ issue, onSaved }) {
 
 function MergePanel({ issue }) {
   const { token, notify } = useApp();
+  const navigate = useNavigate();
   const candidates = useLoad(
     `/staff/issues?locationId=${encodeURIComponent(issue.location.id)}&limit=100`,
   );

@@ -56,6 +56,9 @@ test("version 5 retires room/demo choices while preserving old accounts, reports
     await db.exec(await readFile(new URL(`../src/${file}`, import.meta.url), "utf8"));
     await db.prepare("INSERT INTO schema_migrations VALUES (?,?)").run(version, new Date().toISOString());
   }
+  // Seed with the current report shape while the campus-catalog migration remains pending.
+  await db.exec(await readFile(new URL("../src/migrations/006-report-archive.sql", import.meta.url), "utf8"));
+  await db.prepare("INSERT INTO schema_migrations VALUES (?,?)").run(6, new Date().toISOString());
   await db.exec("INSERT INTO locations(id,name,building,school_id) VALUES ('GWP320','GWP 320','GWP','uw-tacoma'),('DINING-DEMO','Demo dining hall','Demo campus','uw-tacoma'),('DEMO-LIBRARY','Demo library','Demo campus','demo-university')");
   const user = await createUser(db, { username: "legacy_demo", schoolId: "demo-university", displayName: "Legacy user", password: "Private-test-password-123!" });
   await createSession(db, user.id);

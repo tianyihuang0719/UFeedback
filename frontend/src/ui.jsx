@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api, photoBlob } from "./lib/api.js";
 import { useApp } from "./state.jsx";
 
@@ -11,6 +12,7 @@ export const labels = {
   open: "Open",
   acknowledged: "Acknowledged",
   resolved: "Resolved",
+  archived: "Archived",
   needs_review: "Needs review",
   reviewed: "Reviewed",
   urgent: "Urgent",
@@ -142,7 +144,7 @@ export function Protected({ children }) {
     children
   ) : (
     <Empty title="Staff sign-in required">
-      <a href="#/login">Sign in</a>
+      <Link to="/login">Sign in</Link>
     </Empty>
   );
 }

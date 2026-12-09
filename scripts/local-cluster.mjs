@@ -23,12 +23,29 @@ export async function startCluster({
   ports = { ...defaultPorts, frontend: 5173, postgres: 55432 },
   suppliedDatabase = process.env.PHASE3_DATABASE_URL,
   aiEnv,
-  aiEntry = "server.js",
+  aiEntry,
   withFrontend = true,
 } = {}) {
   requireNode24();
+  const aiMode = process.env.AI_MODE || "groq";
+  if (!["groq", "mock"].includes(aiMode))
+    throw new Error("AI_MODE must be either groq or mock.");
+  const mockMode = aiMode === "mock" && aiEnv === undefined && aiEntry === undefined;
   const secrets = await localSecrets(directory);
-  const model = aiEnv ?? (await aiSettings());
+  const model =
+    aiEnv ??
+    (mockMode
+      ? {
+          AI_ENABLED: "1",
+          GROQ_API_KEY: "offline-fixture",
+          GROQ_MODEL: "openai/gpt-oss-120b",
+        }
+      : await aiSettings());
+  const selectedAiEntry =
+    aiEntry ??
+    (mockMode
+      ? join(root, "backend", "integration", "offline-ai.js")
+      : "server.js");
   const database = localDatabaseURL(secrets, ports.postgres, suppliedDatabase);
   const required = [
     "gateway",
@@ -130,7 +147,7 @@ export async function startCluster({
       DATABASE_URL: database,
       AI_DAILY_TASK_LIMIT: process.env.AI_DAILY_TASK_LIMIT || "50",
     });
-    launch("ai", "ai-service", aiEntry, { ...model, ...allTargets });
+    launch("ai", "ai-service", selectedAiEntry, { ...model, ...allTargets });
     launch("gateway", "api-gateway", "server.js", {
       ...allTargets,
       CORS_ORIGINS: [

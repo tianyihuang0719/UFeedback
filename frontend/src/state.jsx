@@ -1,4 +1,8 @@
 import { createContext, useContext, useEffect, useState, useRef } from "react";
+import {
+  useLocation,
+  useNavigate as useRouterNavigate,
+} from "react-router-dom";
 import { api } from "./lib/api.js";
 
 const Context = createContext(null);
@@ -26,26 +30,27 @@ export function saveReport(value) {
     localStorage.setItem("ufeedback.reports", JSON.stringify(memoryReports));
   } catch {}
 }
+export function removeSavedReport(id) {
+  memoryReports = savedReports().filter((report) => report.id !== id);
+  try {
+    localStorage.setItem("ufeedback.reports", JSON.stringify(memoryReports));
+  } catch {}
+}
 export function clearSavedReports() {
   memoryReports = [];
   try {
     localStorage.removeItem("ufeedback.reports");
   } catch {}
 }
-export function navigate(path) {
-  window.location.hash = path;
-}
 export function useRoute() {
-  const [hash, setHash] = useState(window.location.hash);
-  useEffect(() => {
-    const changed = () => setHash(window.location.hash);
-    window.addEventListener("hashchange", changed);
-    return () => window.removeEventListener("hashchange", changed);
-  }, []);
-  const [path, query = ""] = hash.replace(/^#/, "").split("?");
-  return { path: path || "/report", query: new URLSearchParams(query) };
+  const location = useLocation();
+  return {
+    path: location.pathname === "/" ? "/report" : location.pathname,
+    query: new URLSearchParams(location.search),
+  };
 }
 export function AppProvider({ children }) {
+  const navigate = useRouterNavigate();
   const [session, setSession] = useState(() => {
     let value = null;
     try {

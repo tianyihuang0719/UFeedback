@@ -1,5 +1,6 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
+import { readFile } from "node:fs/promises";
 import swagger from "swagger-ui-express";
 import { httpApp, finishHttp } from "../src/http.js";
 import { AppError } from "../src/errors.js";
@@ -39,6 +40,10 @@ export function createGateway(env = process.env) {
       .json({ service: "gateway", status: ready ? "ok" : "degraded", services: states });
   });
   app.get("/openapi.json", (_req, res) => res.json(spec));
+  app.get("/openapi.yaml", async (_req, res) => {
+    res.set("Content-Type", "application/yaml; charset=utf-8");
+    res.send(await readFile(new URL("./openapi.yaml", import.meta.url), "utf8"));
+  });
   app.use("/docs", swagger.serve, swagger.setup(spec));
   for (const [method, path, name] of routes) {
     const { key, origin } = services[name];

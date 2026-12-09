@@ -11,7 +11,14 @@ import {
 } from "../src/auth.js";
 import { CATEGORIES, fail, fields, choice, text, DEPARTMENTS } from "../src/errors.js";
 import { transaction } from "../src/db.js";
-import { createReport, listLocations, listMyReports, trackReport } from "../src/domain.js";
+import {
+  archiveReport,
+  createReport,
+  listLocations,
+  listMyReports,
+  trackReport,
+  updateReport,
+} from "../src/domain.js";
 import { getFeedbackStats } from "../src/stats.js";
 import { createPhotoStore, authorizeReport, locationQR, similarIssues } from "../src/resources.js";
 import { createStorage } from "../src/storage.js";
@@ -149,6 +156,27 @@ export function feedbackRoutes(
       automation: await ai.status(req.params.reportId),
     });
   });
+  app.patch("/api/reports/:reportId", async (req, res) =>
+    res.json({
+      report: await updateReport(
+        db,
+        req.params.reportId,
+        req.body,
+        req.user,
+        req.get("x-tracking-token"),
+      ),
+    }),
+  );
+  app.delete("/api/reports/:reportId", async (req, res) =>
+    res.json({
+      report: await archiveReport(
+        db,
+        req.params.reportId,
+        req.user,
+        req.get("x-tracking-token"),
+      ),
+    }),
+  );
   app.get("/api/reports/:id/photos", async (req, res) =>
     res.json({
       items: await photos.list(req.params.id, req.user, req.get("x-tracking-token")),

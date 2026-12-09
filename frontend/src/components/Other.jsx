@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiBase } from "../lib/api.js";
 import { useApp } from "../state.jsx";
 import { ErrorBox, Icon, PageTitle, useLoad } from "../ui.jsx";
@@ -86,12 +87,12 @@ export function LocationsPage() {
               alt={`Feedback QR code for ${location.name}`}
             />
             <strong>Scan to report an issue.</strong>
-            <a
+            <Link
               className="secondary no-print"
-              href={`#/report?school=${encodeURIComponent(school)}&location=${encodeURIComponent(location.id)}`}
+              to={`/report?school=${encodeURIComponent(school)}&location=${encodeURIComponent(location.id)}`}
             >
               Report at this location <Icon name="arrow" size={16} />
-            </a>
+            </Link>
             <a
               className="text-button no-print"
               download={`UFeedback-${location.id}.svg`}

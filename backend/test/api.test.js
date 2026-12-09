@@ -652,7 +652,7 @@ test("PostgreSQL persists reports, accounts and sessions across database reopen"
   );
   assert.equal(
     (await db.prepare("SELECT COUNT(*) AS n FROM schema_migrations").get()).n,
-    5,
+    6,
   );
   const tracked = await trackReport(
     db,
@@ -915,4 +915,134 @@ test("admin transfers clear incompatible assignments and immediately change depa
     ).status,
     409,
   );
+});
+
+test("report CRUD validates owner access and soft-archives from active views", async (t) => {
+  const { request, actors } = await fixture(t);
+  const created = await request("/api/reports", {
+    method: "POST",
+    actor: "student",
+    body: {
+      ...sample,
+      anonymous: false,
+    },
+  });
+  assert.equal(created.status, 201);
+  const { report, issue, trackingToken } = created.body;
+  const path = `/api/reports/${report.id}`;
+
+  assert.equal(
+    (await request(path, { method: "PATCH", actor: "admin", body: { rating: 4 } }))
+      .status,
+    404,
+  );
+  assert.equal(
+    (await request(path, { method: "PATCH", actor: "student", body: { rating: 6 } }))
+      .status,
+    400,
+  );
+  const updated = await request(path, {
+    method: "PATCH",
+    actor: "student",
+    body: { description: "The heater now works.", rating: 4 },
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.report.description, "The heater now works.");
+  assert.equal(updated.body.report.rating, 4);
+  assert.ok(updated.body.report.updatedAt >= report.createdAt);
+  const capabilityUpdate = await request(path, {
+    method: "PATCH",
+    tracking: trackingToken,
+    body: { rating: 3 },
+  });
+  assert.equal(capabilityUpdate.status, 200);
+  assert.equal(capabilityUpdate.body.report.rating, 3);
+
+  assert.equal(
+    (await request(path, { method: "DELETE", actor: "admin" })).status,
+    404,
+  );
+  const archived = await request(path, { method: "DELETE", actor: "student" });
+  assert.equal(archived.status, 200);
+  assert.ok(archived.body.report.archivedAt);
+  assert.equal(
+    (
+      await request(path, {
+        method: "DELETE",
+        tracking: trackingToken,
+      })
+    ).body.report.archivedAt,
+    archived.body.report.archivedAt,
+  );
+  assert.equal(
+    (
+      await request("/api/my/reports", { actor: "student" })
+    ).body.total,
+    0,
+  );
+  assert.equal(
+    (await request(path, { tracking: trackingToken })).status,
+    404,
+  );
+  assert.equal(
+    (
+      await request(`/api/staff/issues/${issue.id}`, {
+        actor: "facilities",
+      })
+    ).body.reports[0].archivedAt,
+    archived.body.report.archivedAt,
+  );
+  assert.equal(
+    (
+      await request(`/api/staff/issues/${issue.id}`, {
+        actor: "facilities",
+      })
+    ).body.reportCount,
+    0,
+  );
+  const history = (
+    await request(`/api/staff/issues/${issue.id}`, {
+      actor: "facilities",
+    })
+  ).body.history;
+  assert.equal(
+    history.find((entry) => entry.event === "report_archived").actorId,
+    actors.student.id,
+  );
+  assert.equal(
+    (
+      await request("/api/staff/issues", {
+        actor: "facilities",
+      })
+    ).body.total,
+    0,
+  );
+});
+
+test("archiving an anonymous report records the event without its submitter ID", async (t) => {
+  const { request } = await fixture(t);
+  const created = await request("/api/reports", {
+    method: "POST",
+    actor: "student",
+    body: sample,
+  });
+  assert.equal(created.status, 201);
+  const { report, issue } = created.body;
+
+  const archived = await request(`/api/reports/${report.id}`, {
+    method: "DELETE",
+    actor: "student",
+  });
+  assert.equal(archived.status, 200);
+
+  const history = (
+    await request(`/api/staff/issues/${issue.id}`, {
+      actor: "facilities",
+    })
+  ).body.history;
+  const archiveEvent = history.find(
+    (entry) => entry.event === "report_archived",
+  );
+  assert.ok(archiveEvent);
+  assert.equal(archiveEvent.actorId, null);
 });

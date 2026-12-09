@@ -15,8 +15,8 @@ import {
 } from "./errors.js";
 const now = () => new Date().toISOString();
 const issueQuery = `SELECT i.*, l.name AS location_name, l.building, l.school_id,
-  (SELECT COUNT(*) FROM reports r WHERE r.issue_id = i.id) AS report_count,
-  (SELECT AVG(r.rating)::double precision FROM reports r WHERE r.issue_id = i.id) AS average_rating
+  (SELECT COUNT(*) FROM reports r WHERE r.issue_id = i.id AND r.archived_at IS NULL) AS report_count,
+  (SELECT AVG(r.rating)::double precision FROM reports r WHERE r.issue_id = i.id AND r.archived_at IS NULL) AS average_rating
   FROM issues i JOIN locations l ON l.id = i.location_id`;
 function presentIssue(row) {
   return {
@@ -97,6 +97,8 @@ function presentReport(row) {
     triageStatus: row.triage_status,
     triage: row.triage_json ? JSON.parse(row.triage_json) : null,
     createdAt: row.created_at,
+    updatedAt: row.updated_at || row.created_at,
+    archivedAt: row.archived_at || null,
   };
 }
 function presentTicket(row) {
@@ -246,7 +248,7 @@ export async function listMyReports(db, actor, limit, offset) {
     .prepare(
       `SELECT r.*, i.status AS issue_status, i.urgency, l.name AS location_name
     FROM reports r JOIN issues i ON i.id = r.issue_id JOIN locations l ON l.id = r.location_id
-    WHERE r.user_id = ? ORDER BY r.created_at DESC, r.id LIMIT ? OFFSET ?`,
+    WHERE r.user_id = ? AND r.archived_at IS NULL ORDER BY r.created_at DESC, r.id LIMIT ? OFFSET ?`,
     )
     .all(actor.id, limit, offset);
   return {
@@ -258,31 +260,85 @@ export async function listMyReports(db, actor, limit, offset) {
     })),
     total: (
       await db
-        .prepare("SELECT COUNT(*) AS n FROM reports WHERE user_id = ?")
+        .prepare("SELECT COUNT(*) AS n FROM reports WHERE user_id = ? AND archived_at IS NULL")
         .get(actor.id)
     ).n,
     limit,
     offset,
   };
 }
-export async function trackReport(db, reportId, actor, token) {
+async function reporterReport(db, reportId, actor, token, { includeArchived = false } = {}) {
   const report = await db
     .prepare("SELECT * FROM reports WHERE id = ?")
     .get(reportId);
-  let allowed = Boolean(report && actor && report.user_id === actor.id);
-  if (
-    !allowed &&
+  const owned = Boolean(report && actor && report.user_id === actor.id);
+  const hasValidToken =
     report &&
     typeof token === "string" &&
-    /^[A-Za-z0-9_-]{43}$/.test(token)
-  ) {
-    allowed = timingSafeEqual(
+    /^[A-Za-z0-9_-]{43}$/.test(token) &&
+    timingSafeEqual(
       Buffer.from(report.tracking_hash, "hex"),
       Buffer.from(hashToken(token), "hex"),
     );
-  }
-  // Use the same response for missing and inaccessible reports.
-  if (!allowed) fail(404, "NOT_FOUND", "Report not found.");
+  if (
+    !report ||
+    (!owned && !hasValidToken) ||
+    (!includeArchived && report.archived_at)
+  )
+    fail(404, "NOT_FOUND", "Report not found.");
+  return report;
+}
+
+export async function updateReport(db, reportId, input, actor, token) {
+  fields(input, ["description", "rating"]);
+  if (!Object.hasOwn(input, "description") && !Object.hasOwn(input, "rating"))
+    fail(400, "EMPTY_PATCH", "Provide a description or rating to update.");
+  return transaction(db, async () => {
+    const report = await reporterReport(db, reportId, actor, token);
+    const description =
+      input.description === undefined
+        ? report.description
+        : text(input.description, "description", { min: 5, max: 4000 });
+    const rating =
+      input.rating === undefined
+        ? report.rating
+        : integer(input.rating, "rating", 1, 5);
+    await db
+      .prepare(
+        "UPDATE reports SET description = ?, rating = ?, updated_at = ? WHERE id = ? AND archived_at IS NULL",
+      )
+      .run(description, rating, now(), reportId);
+    return presentReport(
+      await db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId),
+    );
+  });
+}
+
+export async function archiveReport(db, reportId, actor, token) {
+  return transaction(db, async () => {
+    const report = await reporterReport(db, reportId, actor, token, {
+      includeArchived: true,
+    });
+    if (!report.archived_at) {
+      await db
+        .prepare("UPDATE reports SET archived_at = ?, updated_at = ? WHERE id = ?")
+        .run(now(), now(), reportId);
+      await addHistory(
+        db,
+        report.issue_id,
+        "report_archived",
+        report.anonymous ? null : actor?.id || null,
+        { note: "Report archived by its submitter." },
+      );
+    }
+    return presentReport(
+      await db.prepare("SELECT * FROM reports WHERE id = ?").get(reportId),
+    );
+  });
+}
+
+export async function trackReport(db, reportId, actor, token) {
+  const report = await reporterReport(db, reportId, actor, token);
   const issue = presentIssue(await findIssue(db, report.issue_id));
   const updates = await db
     .prepare(
@@ -319,6 +375,7 @@ export async function listIssues(db, actor, query, limit, offset) {
   const conditions = [
     "i.merged_into IS NULL",
     "i.location_id IN (SELECT id FROM locations WHERE school_id=?)",
+    "EXISTS (SELECT 1 FROM reports r WHERE r.issue_id=i.id AND r.archived_at IS NULL)",
   ];
   const args = [actor.schoolId];
   if (actor.role === "staff") {
@@ -599,7 +656,7 @@ async function insertUpdate(db, issueId, authorId, message) {
     .prepare(
       `INSERT INTO notification_outbox(id,update_id,user_id,issue_id,created_at,updated_at)
     SELECT gen_random_uuid()::text, ?, user_id, ?, ?, ? FROM reports
-    WHERE issue_id = ? AND email_updates = 1 AND user_id IS NOT NULL GROUP BY user_id ON CONFLICT DO NOTHING`,
+      WHERE issue_id = ? AND archived_at IS NULL AND email_updates = 1 AND user_id IS NOT NULL GROUP BY user_id ON CONFLICT DO NOTHING`,
     )
     .run(id, issueId, createdAt, createdAt, issueId);
   return {
@@ -633,7 +690,7 @@ async function triageReportImpl(
   { source = "staff" } = {},
 ) {
   const report = await db
-    .prepare("SELECT * FROM reports WHERE id = ?")
+    .prepare("SELECT * FROM reports WHERE id = ? AND archived_at IS NULL")
     .get(reportId);
   if (!report) fail(404, "NOT_FOUND", "Report not found.");
   const issue = await authorizeIssue(db, report.issue_id, actor);

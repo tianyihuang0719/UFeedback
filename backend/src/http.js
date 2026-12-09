@@ -79,7 +79,10 @@ export function httpApp({
       res.set("Access-Control-Allow-Origin", origin);
       res.vary("Origin");
       res.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Tracking-Token");
-      res.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+      res.set(
+        "Access-Control-Allow-Methods",
+        "GET, POST, PATCH, DELETE, OPTIONS",
+      );
     }
     if (req.method === "OPTIONS") return res.sendStatus(204);
     next();

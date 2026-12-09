@@ -2,7 +2,7 @@
 
 # GitHub Setup and Access
 
-Target repository: **https://github.com/tianyihuang0719/UFeedback**, private, default branch main.
+Target repository: **https://github.com/tianyihuang0719/UFeedback**, public, default branch main.
 
 ## Repository contents already prepared
 
@@ -16,7 +16,7 @@ Target repository: **https://github.com/tianyihuang0719/UFeedback**, private, de
 
 Target settings: Squash merge only, delete feature branches after merge, enable Issues. Target main protection: at least one approval from another person, four CI checks passing, branch in sync with main, conversations resolved, force pushes and deletion forbidden.
 
-**Actual initialization result: the private repository and merge settings are in effect; the first four CI checks all passed; enforced main protection is not enabled.** The GitHub protection API returned HTTP 403, requiring an upgrade to GitHub Pro or switching to a public repository. The repository stays private, and this set of review/check rules is followed by team agreement for now. Whether to adopt a suitable Education/Pro plan is left to the repository owner to decide later.
+**Current status: the repository is public; main branch protection is not enabled, so review and CI rules remain a team agreement.** During the initial private-repository setup, the GitHub protection API returned HTTP 403; the repository owner later made the repository public. Do not mistake the documented review rules for GitHub-enforced protection.
 
 First CI: [40278296862](https://github.com/tianyihuang0719/UFeedback/actions/runs/40278296862). Contract checks, Backend tests, Frontend build, and Container build were all success. This is build verification and does not mean a public deployment exists.
 
@@ -36,7 +36,7 @@ The actual verification results of the initialization and the remaining items ar
 3. Assign A/B/C and tasks to each person, and fill the actual accounts into CODEOWNERS following TEAM.md. The usernames must have write access to the repository.
 4. Each person clones, runs setup, creates a local account, and runs check on their own machine.
 
-Until the invitation is accepted, others cannot clone the private repository. There are currently no teammate usernames, so no invitations have been sent and no specific assignees set.
+Anyone can clone the public repository; write access still requires the repository owner to add collaborators. There are currently no teammate usernames, so no invitations have been sent and no specific assignees set.
 
 ## Collaboration entry points
 
