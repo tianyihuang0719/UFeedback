@@ -9,6 +9,8 @@
   "scripts": {
     "install-all": "node scripts/install-all.mjs",
     "start": "node scripts/start.mjs",
+    "seed": "node scripts/seed.mjs",
+    "lint:api": "redocly lint",
     "create-user": "node scripts/create-local-user.mjs",
     "test:phase3": "node --test backend/integration/phase3.test.js",
     "test:phase3:live": "node backend/integration/live.mjs",
@@ -26,6 +28,7 @@
     "check:deployment": "node scripts/check-deployment.mjs"
   },
   "devDependencies": {
+    "@redocly/cli": "^2.90.0",
     "embedded-postgres": "17.12.0-beta.19"
   }
 }

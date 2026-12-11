@@ -2245,3 +2245,36 @@ details[open] > summary {
   letter-spacing: -0.6px;
   margin-bottom: 26px;
 }
+.weather-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  background: #f2f2f2;
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 14px 0 18px;
+  font-size: 13px;
+}
+.tools-used {
+  margin-top: 12px;
+  background: #f3f3f3;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.tools-used summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.tools-used ul {
+  margin: 8px 0 0 18px;
+  padding: 0;
+}
+.tools-used li {
+  margin: 4px 0;
+}
+.app-footer {
+  padding: 16px 28px;
+  font-size: 12px;
+}

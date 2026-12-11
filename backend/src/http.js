@@ -60,7 +60,19 @@ export function httpApp({
   internalKey,
 } = {}) {
   const app = express();
-  if (internalKey !== undefined) app.use(requireServiceKey(internalKey));
+  if (internalKey !== undefined) {
+    const guard = requireServiceKey(internalKey);
+    app.use((req, res, next) =>
+      req.method === "GET" &&
+      (req.path === "/health" ||
+        req.path === "/openapi.yaml" ||
+        req.path === "/openapi.json" ||
+        req.path === "/docs" ||
+        req.path.startsWith("/docs/"))
+        ? next()
+        : guard(req, res, next),
+    );
+  }
   app.disable("x-powered-by");
   app.set("trust proxy", trustProxy ? 1 : false);
   app.set("query parser", "simple");
@@ -134,6 +146,8 @@ export function finishHttp(app, { logger = console, env = {} } = {}) {
       });
       message =
         {
+          BAD_GATEWAY: error.message,
+          EXTERNAL_API_UNAVAILABLE: "Campus weather is temporarily unavailable.",
           SERVICE_UNAVAILABLE: "The requested service is temporarily unavailable. Try again later.",
           AI_UNAVAILABLE: "Groq is temporarily unavailable. Manual review is available.",
           AI_NOT_CONFIGURED: "AI is not configured. Manual review is available.",

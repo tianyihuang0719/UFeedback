@@ -12,6 +12,7 @@ import {
   PageTitle,
   PhotoGallery,
   useLoad,
+  ToolsUsed,
 } from "../ui.jsx";
 
 export function InboxPage() {
@@ -347,7 +348,7 @@ function AiTicketUndo({ ticket, token, notify, onSaved }) {
 }
 
 export function IssuePage({ id }) {
-  const { token, meta, notify } = useApp();
+  const { token, meta, user, notify } = useApp();
   const result = useLoad(`/staff/issues/${id}`);
   const [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
@@ -780,7 +781,7 @@ function ManualReview({ report, onSaved }) {
         <div className="triage-result">
           <div className="triage-result-top">
             <Badge value={report.triageStatus} />
-            <span>{report.triage.source === "ai" ? "AI" : "Staff"}</span>
+            <span>{report.triage.source === "ai" ? "AI generated" : "Staff"}</span>
           </div>
           <dl className="triage-fields">
             <div>
@@ -804,6 +805,7 @@ function ManualReview({ report, onSaved }) {
               <dd>{report.triage.reason}</dd>
             </div>
           </dl>
+          {report.triage.source === "ai" && <ToolsUsed toolsUsed={report.triage.toolsUsed} />}
         </div>
       )}
       {open && (

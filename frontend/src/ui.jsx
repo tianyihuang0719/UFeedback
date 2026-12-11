@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, photoBlob } from "./lib/api.js";
+import { toolUseRows } from "./lib/tools.js";
 import { useApp } from "./state.jsx";
 
 export const labels = {
@@ -190,5 +191,24 @@ export function PhotoGallery({ reportId, trackingToken, version = 0 }) {
         </div>
       )}
     </>
+  );
+}
+
+export function ToolsUsed({ toolsUsed }) {
+  const rows = toolUseRows(toolsUsed);
+  if (!rows.length) return null;
+  return (
+    <details className="tools-used">
+      <summary>How this answer was produced</summary>
+      <ul>
+        {rows.map((row, index) => (
+          <li key={index}>
+            <code>{row.tool}</code>
+            {row.service ? ` → ${row.service}` : ""}{" "}
+            <span className="muted">{row.args}</span>
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }

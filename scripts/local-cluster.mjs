@@ -5,9 +5,14 @@ import { once } from "node:events";
 import { createServer } from "node:net";
 import { setTimeout as delay } from "node:timers/promises";
 import EmbeddedPostgres from "embedded-postgres";
-import { openDatabase } from "../backend/src/db.js";
 import { ports as defaultPorts } from "../backend/src/services.js";
-import { localDirectory, localSecrets, aiSettings, localDatabaseURL } from "./local-config.mjs";
+import {
+  localDirectory,
+  localSecrets,
+  aiSettings,
+  localDatabaseURL,
+  prepareDatabases,
+} from "./local-config.mjs";
 import { root, requireNode24 } from "./run.mjs";
 
 function checkPort(port) {
@@ -27,10 +32,12 @@ export async function startCluster({
   withFrontend = true,
 } = {}) {
   requireNode24();
-  const aiMode = process.env.AI_MODE || "groq";
+  const configured = aiEnv === undefined && aiEntry === undefined;
+  const settings = configured ? await aiSettings() : null;
+  const aiMode = settings?.AI_MODE || "groq";
   if (!["groq", "mock"].includes(aiMode))
     throw new Error("AI_MODE must be either groq or mock.");
-  const mockMode = aiMode === "mock" && aiEnv === undefined && aiEntry === undefined;
+  const mockMode = configured && aiMode === "mock";
   const secrets = await localSecrets(directory);
   const model =
     aiEnv ??
@@ -40,7 +47,7 @@ export async function startCluster({
           GROQ_API_KEY: "offline-fixture",
           GROQ_MODEL: "openai/gpt-oss-120b",
         }
-      : await aiSettings());
+      : settings);
   const selectedAiEntry =
     aiEntry ??
     (mockMode
@@ -61,7 +68,7 @@ export async function startCluster({
   const baseEnv = { ...process.env };
   for (const key of Object.keys(baseEnv)) {
     if (
-      /^(GROQ_|OPENAI_|SUPABASE_|AI_|DATABASE_URL$|PHASE3_DATABASE_URL$|BOOTSTRAP_PASSWORD$)|_SERVICE_KEY$/.test(
+      /^(GROQ_|OPENAI_|SUPABASE_|AI_|DATABASE_URL$|PHASE3_DATABASE_URL$|PHASE3_WORKFLOW_DATABASE_URL$|BOOTSTRAP_PASSWORD$)|_SERVICE_KEY$/.test(
         key,
       )
     )
@@ -131,20 +138,21 @@ export async function startCluster({
       await instance.start();
       postgres = instance;
     }
-    const db = await openDatabase(undefined, { url: database, migrate: true });
-    await db.close();
+    const databases = await prepareDatabases(database);
     const allTargets = { ...targets.feedback, ...targets.workflow, ...targets.ai };
     const frontendOrigin = "http://127.0.0.1:" + ports.frontend;
     launch("feedback", "feedback-service", "server.js", {
       ...targets.feedback,
-      DATABASE_URL: database,
+      ...targets.workflow,
+      DATABASE_URL: databases.feedback,
       UPLOAD_DIR: join(directory, "photos"),
       PUBLIC_APP_URL: frontendOrigin,
       AI_AVAILABLE: model.AI_ENABLED === "1" && model.GROQ_API_KEY && model.GROQ_MODEL ? "1" : "0",
     });
     launch("workflow", "workflow-service", "server.js", {
       ...targets.workflow,
-      DATABASE_URL: database,
+      ...targets.feedback,
+      DATABASE_URL: databases.workflow,
       AI_DAILY_TASK_LIMIT: process.env.AI_DAILY_TASK_LIMIT || "50",
     });
     launch("ai", "ai-service", selectedAiEntry, { ...model, ...allTargets });
@@ -185,7 +193,15 @@ export async function startCluster({
           (await fetch(gateway + "/health", { signal: AbortSignal.timeout(2000) })).ok &&
           (!withFrontend || (await fetch(frontendOrigin, { signal: AbortSignal.timeout(2000) })).ok)
         )
-          return { gateway, frontendOrigin, database, children, secrets, stop };
+          return {
+            gateway,
+            frontendOrigin,
+            database,
+            workflowDatabase: databases.workflow,
+            children,
+            secrets,
+            stop,
+          };
       } catch {
         /* Services are still starting. */
       }

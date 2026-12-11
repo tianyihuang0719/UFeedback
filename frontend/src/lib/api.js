@@ -83,7 +83,7 @@ export async function uploadPhoto(
     throw new ApiError(PHOTO_TOO_LARGE_MESSAGE, 413, "PHOTO_TOO_LARGE");
   const body = new FormData();
   body.append("photo", file);
-  const response = await fetch(`${apiBase}/reports/${reportId}/photos`, {
+  const response = await fetch(`${apiBase}/reports/${encodeURIComponent(reportId)}/photos`, {
     method: "POST",
     headers: authHeaders({ token, trackingToken }),
     body,
@@ -95,7 +95,7 @@ export async function uploadPhoto(
   });
 }
 export async function photoBlob(id, { token, trackingToken } = {}) {
-  const response = await fetch(`${apiBase}/photos/${id}`, {
+  const response = await fetch(`${apiBase}/photos/${encodeURIComponent(id)}`, {
     headers: authHeaders({ token, trackingToken }),
   });
   if (!response.ok) throw new Error("Photo could not be loaded.");

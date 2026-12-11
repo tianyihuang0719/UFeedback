@@ -22,7 +22,7 @@ export function serviceConfig(name, env = process.env) {
 export async function callService(
   target,
   path,
-  { authorization, body, method = body === undefined ? "GET" : "POST" } = {},
+  { authorization, forwardedFor, body, method = body === undefined ? "GET" : "POST" } = {},
 ) {
   let response;
   try {
@@ -33,6 +33,7 @@ export async function callService(
       headers: {
         "x-api-key": target.key,
         ...(authorization ? { authorization } : {}),
+        ...(forwardedFor ? { "x-forwarded-for": forwardedFor } : {}),
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -44,7 +45,15 @@ export async function callService(
       "A required service is temporarily unavailable.",
     );
   }
-  const data = await response.json();
+  const raw = await response.text();
+  let data = {};
+  if (raw) {
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      throw new AppError(502, "SERVICE_ERROR", "A required service returned an invalid response.");
+    }
+  }
   if (!response.ok)
     throw new AppError(
       response.status,
@@ -52,6 +61,21 @@ export async function callService(
       data.error?.message || "The service request failed.",
     );
   return data;
+}
+
+export function remoteAuth(feedback) {
+  return async (req, _res, next) => {
+    const authorization = req.get("authorization");
+    if (!authorization) return next();
+    try {
+      req.user = (
+        await callService(feedback, "/api/auth/me", { authorization, forwardedFor: req.ip })
+      ).user;
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
 }
 
 export function listen(app, name, close = async () => {}) {

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:net";
-import { mkdtempDisposable } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { once } from "node:events";
@@ -29,9 +29,9 @@ async function availablePorts() {
 }
 
 export async function withFixture(live, check) {
-  const directory = await mkdtempDisposable(join(tmpdir(), "ufeedback-phase3-"));
+  const directory = await mkdtemp(join(tmpdir(), "ufeedback-phase3-"));
   const ports = await availablePorts();
-  let cluster, db;
+  let cluster, db, workflowDb;
   try {
     const model = live
       ? await aiSettings()
@@ -39,7 +39,7 @@ export async function withFixture(live, check) {
     if (!model.GROQ_API_KEY || model.AI_ENABLED !== "1")
       throw new Error("Configure backend/ai-service/.env to run a live test.");
     cluster = await startCluster({
-      directory: directory.path,
+      directory,
       ports,
       withFrontend: true,
       suppliedDatabase: null,
@@ -47,6 +47,7 @@ export async function withFixture(live, check) {
       aiEntry: live ? "server.js" : fileURLToPath(new URL("./offline-ai.js", import.meta.url)),
     });
     db = await openDatabase(undefined, { url: cluster.database, migrate: false });
+    workflowDb = await openDatabase(undefined, { url: cluster.workflowDatabase, migrate: false });
     const base = cluster.frontendOrigin;
     async function request(
       path,
@@ -82,15 +83,15 @@ export async function withFixture(live, check) {
       );
       return (await request("/api/auth/login", { body: { username, password } })).token;
     }
-    await check({ ...cluster, ports, db, request, login });
+    await check({ ...cluster, ports, db, workflowDb, request, login });
   } finally {
     try {
-      await db?.close();
+      await Promise.all([db?.close(), workflowDb?.close()]);
     } finally {
       try {
         await cluster?.stop();
       } finally {
-        await directory.remove();
+        await rm(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
       }
     }
   }

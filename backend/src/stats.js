@@ -140,12 +140,7 @@ export async function listSummaries(db, actor, limit, offset) {
     offset,
   };
 }
-async function createSummaryImpl(db, actor, input) {
-  fields(input, ["start", "end", "category", "content"], ["content"]);
-  const content = text(input.content, "content", {
-    max: 12000,
-  });
-  const stats = await getFeedbackStats(db, actor, input);
+async function insertSummary(db, actor, content, stats) {
   const id = randomUUID();
   await db
     .prepare(
@@ -189,8 +184,22 @@ async function publishSummaryImpl(db, actor, id) {
   );
 }
 
-export const createSummary = (db, ...args) =>
-  transaction(db, () => createSummaryImpl(db, ...args));
+export async function createSummary(
+  db,
+  actor,
+  input,
+  readStats = (who, query) => getFeedbackStats(db, who, query),
+) {
+  fields(input, ["start", "end", "category", "content"], ["content"]);
+  const content = text(input.content, "content", { max: 12000 });
+  const { start, end, category } = input;
+  const stats = await readStats(actor, {
+    ...(start === undefined ? {} : { start }),
+    ...(end === undefined ? {} : { end }),
+    ...(category === undefined ? {} : { category }),
+  });
+  return transaction(db, () => insertSummary(db, actor, content, stats));
+}
 
 export const publishSummary = (db, ...args) =>
   transaction(db, () => publishSummaryImpl(db, ...args));

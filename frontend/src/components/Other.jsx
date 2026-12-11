@@ -18,6 +18,9 @@ export function LocationsPage() {
   const result = useLoad(`/locations?schoolId=${encodeURIComponent(school)}`, {
     public: true,
   });
+  const weather = useLoad(`/weather?schoolId=${encodeURIComponent(school)}`, {
+    public: true,
+  });
   const buildings = (result.data?.items || []).filter((item) =>
     `${item.name} ${item.building}`
       .toLowerCase()
@@ -62,6 +65,22 @@ export function LocationsPage() {
         />
       </label>
       <ErrorBox error={result.error || schools.error} />
+      <section className="weather-strip no-print" aria-label="Campus weather">
+        {weather.loading ? (
+          <span className="muted">Loading campus weather…</span>
+        ) : weather.data ? (
+          <>
+            <strong>{weather.data.schoolName} weather:</strong>{" "}
+            <span>
+              {Math.round(weather.data.temperatureF)}°F · {weather.data.condition} · Wind{" "}
+              {Math.round(weather.data.windMph)} mph
+            </span>
+            <small className="muted">Source: Open-Meteo</small>
+          </>
+        ) : (
+          <span className="muted">Campus weather is unavailable right now.</span>
+        )}
+      </section>
       <p>
         {buildings.length} buildings · Page {currentPage + 1} of {pageCount}
       </p>

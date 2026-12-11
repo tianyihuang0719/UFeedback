@@ -15,6 +15,7 @@ import { InsightsPage } from "./components/Insights.jsx";
 import { LocationsPage } from "./components/Other.jsx";
 import { LoginPage, AccountPage } from "./components/Auth.jsx";
 import "./App.css";
+import { isResourceId } from "./lib/ids.js";
 
 function Workspace() {
   const { user, signOut } = useApp();
@@ -187,17 +188,22 @@ function Workspace() {
             />
           </Routes>
         </main>
+        <footer className="app-footer no-print">
+          <span>UFeedback · Team 09 · UW Campus Feedback</span>
+        </footer>
       </div>
     </div>
   );
 }
 function TrackRoute({ route }) {
   const { id } = useParams();
+  if (!isResourceId(id)) return <Navigate to="/report" replace />;
   return <TrackPage key={id} id={id} route={route} />;
 }
 
 function IssueRoute() {
   const { id } = useParams();
+  if (!isResourceId(id)) return <Navigate to="/staff" replace />;
   return <IssuePage key={id} id={id} />;
 }
 

@@ -10,6 +10,7 @@ import {
   labels,
   PageTitle,
   useLoad,
+  ToolsUsed,
 } from "../ui.jsx";
 
 const day = (value) => value.toISOString().slice(0, 10);
@@ -307,6 +308,7 @@ export function InsightsPage() {
                       </div>
                     </div>
                   ))}
+                  {item.source === "ai" && <ToolsUsed toolsUsed={item.evidence.toolsUsed} />}
                 </>
               ) : (
                 <p className="pre-wrap">{item.content}</p>

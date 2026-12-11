@@ -1,1237 +1,1041 @@
-{
-  "openapi": "3.0.3",
-  "info": {
-    "title": "UFeedback API Gateway",
-    "version": "0.4"
-  },
-  "paths": {
-    "/api/meta": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Application features",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        }
-      }
-    },
-    "/api/schools": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Active schools",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        }
-      }
-    },
-    "/api/locations": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Campus locations",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        }
-      }
-    },
-    "/api/locations/{id}": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Location details",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        }
-      }
-    },
-    "/api/locations/{id}/qr": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Location QR code",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        }
-      }
-    },
-    "/api/similar": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Similar public issues",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        }
-      }
-    },
-    "/api/auth/register": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Register a student account",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/login": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Sign in",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "username": "staff",
-                "password": ""
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/me": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Current account",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      }
-    },
-    "/api/auth/logout": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "End this session",
-        "parameters": [],
-        "responses": {
-          "204": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/recover": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Recover an account",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/auth/recovery-code": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Replace recovery code",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/reports": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Submit feedback",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "locationId": "UWT-GWP",
-                "category": "facilities",
-                "rating": 2,
-                "description": "The classroom heater is broken.",
-                "anonymous": true
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/my/reports": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "My reports",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      }
-    },
-    "/api/reports/{reportId}": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Track a report",
-        "parameters": [
-          {
-            "name": "reportId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "tracking": []
-          }
-        ]
-      },
-      "patch": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Update an owned report",
-        "parameters": [
-          {
-            "name": "reportId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "tracking": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "minProperties": 1,
-                "properties": {
-                  "description": {
-                    "type": "string",
-                    "minLength": 5,
-                    "maxLength": 4000
-                  },
-                  "rating": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 5
-                  }
-                },
-                "additionalProperties": false
-              },
-              "example": {
-                "rating": 4,
-                "description": "The heater is working again."
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Archive an owned report",
-        "parameters": [
-          {
-            "name": "reportId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "tracking": []
-          }
-        ]
-      }
-    },
-    "/api/reports/{id}/photos": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "List report photos",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "tracking": []
-          }
-        ]
-      },
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Upload a private photo",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "tracking": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "photo"
-                ],
-                "properties": {
-                  "photo": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/photos/{id}": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Download a private photo",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          },
-          {
-            "tracking": []
-          }
-        ]
-      }
-    },
-    "/api/admin/roles": {
-      "post": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Change a school account role",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/stats": {
-      "get": {
-        "tags": [
-          "feedback"
-        ],
-        "summary": "Scoped feedback statistics",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      }
-    },
-    "/api/staff/users": {
-      "get": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Staff directory",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      }
-    },
-    "/api/staff/issues": {
-      "get": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Staff inbox",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      }
-    },
-    "/api/staff/issues/{id}": {
-      "get": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Issue details",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      },
-      "patch": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Update routing or assignment",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/issues/{id}/status": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Change issue status",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/issues/{id}/updates": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Post an issue update",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/issues/{id}/merge": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Merge issues",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/reports/{id}/triage": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Save manual triage",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/issues/{id}/tickets": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Create or retrieve a maintenance ticket",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Existing ticket"
-          },
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {
-                "reason": "Inspect the heating system."
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/tickets/{id}/cancel": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Cancel a ticket",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/summaries": {
-      "get": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "List weekly summaries",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ]
-      },
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Save a manual summary draft",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/summaries/{id}/publish": {
-      "post": {
-        "tags": [
-          "workflow"
-        ],
-        "summary": "Publish a draft",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/reports/{id}/ai": {
-      "post": {
-        "tags": [
-          "ai"
-        ],
-        "summary": "Triage a report and request a maintenance ticket",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/api/staff/summaries/generate": {
-      "post": {
-        "tags": [
-          "ai"
-        ],
-        "summary": "Generate a grounded weekly draft with Groq",
-        "parameters": [],
-        "responses": {
-          "201": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error with code and message"
-          }
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object"
-              },
-              "example": {}
-            }
-          }
-        }
-      }
-    },
-    "/health": {
-      "get": {
-        "tags": [
-          "gateway"
-        ],
-        "summary": "Aggregate gateway and service health",
-        "responses": {
-          "200": {
-            "description": "All services are healthy"
-          },
-          "503": {
-            "description": "One or more services are unavailable"
-          }
-        }
-      }
-    },
-    "/openapi.json": {
-      "get": {
-        "tags": [
-          "gateway"
-        ],
-        "summary": "OpenAPI document as JSON",
-        "responses": {
-          "200": {
-            "description": "OpenAPI document"
-          }
-        }
-      }
-    },
-    "/openapi.yaml": {
-      "get": {
-        "tags": [
-          "gateway"
-        ],
-        "summary": "OpenAPI document as YAML",
-        "responses": {
-          "200": {
-            "description": "OpenAPI document"
-          }
-        }
-      }
-    }
-  },
-  "components": {
-    "securitySchemes": {
-      "session": {
-        "type": "http",
-        "scheme": "bearer"
-      },
-      "tracking": {
-        "type": "apiKey",
-        "in": "header",
-        "name": "X-Tracking-Token"
-      }
-    }
-  }
-}
+openapi: 3.0.3
+info:
+  title: UFeedback API Gateway
+  version: 0.4.0
+  description: Single public HTTP entry point for UFeedback. Forwards requests to Feedback, Workflow, and AI Agent microservices using internal x-api-key authentication.
+servers:
+  - url: http://127.0.0.1:4000
+    description: Local API Gateway
+tags:
+  - name: gateway
+    description: Gateway health and OpenAPI discovery
+  - name: feedback
+    description: Public metadata, campuses, weather, authentication, reports, photos, staff inbox, issues and maintenance tickets
+  - name: workflow
+    description: Weekly summary drafts and publishing
+  - name: ai
+    description: AI Agent Service triage and grounded summary generation
+paths:
+  /health:
+    get:
+      tags: [gateway]
+      operationId: getGatewayHealthRoot
+      summary: Aggregate gateway and downstream microservice health
+      responses:
+        "200":
+          description: All services are healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: One or more services are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /api/health:
+    get:
+      tags: [gateway]
+      operationId: getGatewayApiHealth
+      summary: Aggregate gateway and downstream microservice health
+      responses:
+        "200":
+          description: All services are healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+        "503":
+          description: One or more services are unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+  /openapi.json:
+    get:
+      tags: [gateway]
+      operationId: getOpenApiJson
+      summary: Gateway OpenAPI specification as JSON
+      responses:
+        "200":
+          description: OpenAPI document
+  /openapi.yaml:
+    get:
+      tags: [gateway]
+      operationId: getOpenApiYaml
+      summary: Gateway OpenAPI specification as YAML
+      responses:
+        "200":
+          description: OpenAPI YAML document
+  /api/meta:
+    get:
+      tags: [feedback]
+      operationId: getPublicMeta
+      summary: Application enums and feature availability
+      responses:
+        "200":
+          description: Metadata and feature flags
+          content:
+            application/json:
+              schema: { type: object }
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/schools:
+    get:
+      tags: [feedback]
+      operationId: listPublicSchools
+      summary: List active UW campuses
+      responses:
+        "200":
+          description: Active campuses
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/weather:
+    get:
+      tags: [feedback]
+      operationId: getPublicCampusWeather
+      summary: Current campus weather retrieved via external Open-Meteo API
+      parameters:
+        - name: schoolId
+          in: query
+          required: false
+          schema: { type: string, enum: [uw-tacoma, uw-bothell, uw-seattle], example: uw-tacoma }
+      responses:
+        "200":
+          description: Current campus weather
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherReading"
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/Error"
+  /api/locations:
+    get:
+      tags: [feedback]
+      operationId: listPublicLocations
+      summary: List active campus buildings
+      parameters:
+        - name: schoolId
+          in: query
+          schema: { type: string, example: uw-tacoma }
+      responses:
+        "200":
+          description: Building list
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/locations/{id}:
+    get:
+      tags: [feedback]
+      operationId: getPublicLocation
+      summary: Get building details by ID
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: UWT-GWP } }
+      responses:
+        "200":
+          description: Location details
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/locations/{id}/qr:
+    get:
+      tags: [feedback]
+      operationId: getPublicLocationQr
+      summary: Generate location QR code SVG
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, example: UWT-GWP } }
+      responses:
+        "200":
+          description: SVG QR image
+          content:
+            image/svg+xml:
+              schema: { type: string }
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/similar:
+    get:
+      tags: [feedback]
+      operationId: listSimilarIssues
+      summary: Find staff-approved public issues at the same location
+      parameters:
+        - { name: locationId, in: query, required: true, schema: { type: string } }
+        - { name: text, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Similar open issues
+        "400":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/auth/register:
+    post:
+      tags: [feedback]
+      operationId: registerAccount
+      summary: Register a student account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, schoolId, password, displayName]
+              properties:
+                username: { type: string }
+                schoolId: { type: string }
+                password: { type: string, minLength: 12 }
+                displayName: { type: string }
+      responses:
+        "201":
+          description: Account created with bearer session and one-time recovery code
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/auth/login:
+    post:
+      tags: [feedback]
+      operationId: loginAccount
+      summary: Sign in with username and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string }
+                password: { type: string }
+            example:
+              username: staff
+              password: example-password
+      responses:
+        "200":
+          description: Session token and user profile
+        "401":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/auth/me:
+    get:
+      tags: [feedback]
+      operationId: getMe
+      summary: Get current authenticated user
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Current user
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/auth/logout:
+    post:
+      tags: [feedback]
+      operationId: logoutAccount
+      summary: Revoke current bearer session
+      security:
+        - session: []
+      responses:
+        "204":
+          description: Signed out
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/auth/recover:
+    post:
+      tags: [feedback]
+      operationId: recoverUserAccount
+      summary: Reset password with one-time recovery code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, recoveryCode, password]
+              properties:
+                username: { type: string }
+                recoveryCode: { type: string }
+                password: { type: string }
+      responses:
+        "200":
+          description: Password updated and new recovery code issued
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/auth/recovery-code:
+    post:
+      tags: [feedback]
+      operationId: rotateUserRecoveryCode
+      summary: Generate a new one-time recovery code
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string }
+      responses:
+        "200":
+          description: New recovery code
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/reports:
+    post:
+      tags: [feedback]
+      operationId: submitFeedbackReport
+      summary: Submit campus feedback (authenticated or anonymous)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportRequest"
+            example:
+              locationId: UWT-GWP
+              category: facilities
+              rating: 2
+              description: The classroom heater is broken.
+              anonymous: true
+      responses:
+        "201":
+          description: Created report, grouped issue, and private tracking token
+        "400":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/my/reports:
+    get:
+      tags: [feedback]
+      operationId: getMyReports
+      summary: List reports submitted by the signed-in user
+      security:
+        - session: []
+      parameters:
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Paginated list of owned reports
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/reports/{reportId}:
+    get:
+      tags: [feedback]
+      operationId: trackFeedbackReport
+      summary: Track status and updates for an owned or token-authorized report
+      security:
+        - session: []
+        - tracking: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Report, issue, updates, timeline, and AI job status
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+    patch:
+      tags: [feedback]
+      operationId: updateFeedbackReport
+      summary: Edit description or rating of an owned report
+      security:
+        - session: []
+        - tracking: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportPatchRequest"
+            example:
+              rating: 4
+              description: The heater is working again.
+      responses:
+        "200":
+          description: Updated report
+        "400":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+    delete:
+      tags: [feedback]
+      operationId: archiveFeedbackReport
+      summary: Soft-archive an owned report
+      security:
+        - session: []
+        - tracking: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Archived report
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/reports/{id}/photos:
+    get:
+      tags: [feedback]
+      operationId: getReportPhotos
+      summary: List private photos attached to a report
+      security:
+        - session: []
+        - tracking: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Photo metadata list
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+    post:
+      tags: [feedback]
+      operationId: uploadReportPhoto
+      summary: Upload one JPEG, PNG, or WebP photo under 3 MB
+      security:
+        - session: []
+        - tracking: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        "201":
+          description: Uploaded photo ID and size
+        "400":
+          $ref: "#/components/responses/Error"
+        "413":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/photos/{id}:
+    get:
+      tags: [feedback]
+      operationId: getPrivatePhoto
+      summary: Download an authorized WebP photo
+      security:
+        - session: []
+        - tracking: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: WebP image bytes
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/admin/roles:
+    post:
+      tags: [feedback]
+      operationId: updateAccountRole
+      summary: Admin role assignment within the same school
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username, role]
+              properties:
+                username: { type: string }
+                role: { type: string, enum: [student, staff] }
+                department: { type: string, enum: [facilities, dining, events, general] }
+      responses:
+        "200":
+          description: Role updated
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/stats:
+    get:
+      tags: [feedback]
+      operationId: getScopedStats
+      summary: Retrieve scoped feedback counts, ratings, and top issues
+      security:
+        - session: []
+      parameters:
+        - { name: start, in: query, schema: { type: string, format: date } }
+        - { name: end, in: query, schema: { type: string, format: date } }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Scoped statistics
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/users:
+    get:
+      tags: [feedback]
+      operationId: getStaffDirectory
+      summary: List assignable staff in the caller's campus and department
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Staff list
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/issues:
+    get:
+      tags: [feedback]
+      operationId: getStaffInbox
+      summary: Query the scoped staff triage inbox
+      security:
+        - session: []
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: urgency, in: query, schema: { type: string } }
+        - { name: reviewStatus, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: locationId, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Paginated issues
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/issues/{id}:
+    get:
+      tags: [feedback]
+      operationId: getStaffIssueDetail
+      summary: View issue details, reports, maintenance tickets, and audit history
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Issue details
+        "401":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+    patch:
+      tags: [feedback]
+      operationId: updateStaffIssue
+      summary: Edit issue routing, urgency, assignee, or public visibility
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Updated issue
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/issues/{id}/status:
+    post:
+      tags: [feedback]
+      operationId: updateIssueStatus
+      summary: Change issue status (open, acknowledged, resolved)
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [open, acknowledged, resolved] }
+                message: { type: string }
+      responses:
+        "200":
+          description: Updated issue
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/issues/{id}/updates:
+    post:
+      tags: [feedback]
+      operationId: addIssueUpdate
+      summary: Post a public update for reporters
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string }
+      responses:
+        "201":
+          description: Public update created
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/issues/{id}/merge:
+    post:
+      tags: [feedback]
+      operationId: mergeStaffIssues
+      summary: Merge duplicate issues at the same campus and location
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetIssueId]
+              properties:
+                targetIssueId: { type: string }
+      responses:
+        "200":
+          description: Merged into target issue
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/reports/{id}/triage:
+    post:
+      tags: [feedback]
+      operationId: saveManualReportTriage
+      summary: Save manual triage labels and protect from AI overwrite
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TriageDecision"
+      responses:
+        "200":
+          description: Saved manual triage
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/issues/{id}/tickets:
+    post:
+      tags: [feedback]
+      operationId: createIssueTicket
+      summary: Create or reuse an active facilities maintenance ticket
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+            example:
+              reason: Inspect the heating system.
+      responses:
+        "200":
+          description: Existing active ticket returned
+        "201":
+          description: New ticket created
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/tickets/{id}/cancel:
+    post:
+      tags: [feedback]
+      operationId: cancelIssueTicket
+      summary: Cancel an active maintenance ticket
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Ticket cancelled
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/summaries:
+    get:
+      tags: [workflow]
+      operationId: listWeeklySummaries
+      summary: List saved weekly summaries
+      security:
+        - session: []
+      responses:
+        "200":
+          description: Weekly summary list
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+    post:
+      tags: [workflow]
+      operationId: createWeeklySummaryDraft
+      summary: Save a manual weekly summary draft
+      security:
+        - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [content]
+              properties:
+                content: { type: string }
+                start: { type: string, format: date }
+                end: { type: string, format: date }
+                category: { type: string }
+      responses:
+        "201":
+          description: Manual draft created
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/summaries/{id}/publish:
+    post:
+      tags: [workflow]
+      operationId: publishWeeklySummary
+      summary: Publish an authorized summary draft
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Summary published
+        "401":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+  /api/staff/reports/{id}/ai:
+    post:
+      tags: [ai]
+      operationId: runPublicReportAi
+      summary: Triage a report with Groq tools (getCampusWeather and createMaintenanceTicket)
+      security:
+        - session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+            example: {}
+      responses:
+        "200":
+          description: Validated AI triage result with toolsUsed trace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTriageResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/Error"
+  /api/staff/summaries/generate:
+    post:
+      tags: [ai]
+      operationId: generatePublicAiSummary
+      summary: Generate a grounded weekly draft using Groq and getFeedbackStats
+      security:
+        - session: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                start: { type: string, format: date }
+                end: { type: string, format: date }
+                category: { type: string, enum: [facilities, dining, events, other] }
+            example: {}
+      responses:
+        "201":
+          description: AI weekly summary draft with toolsUsed trace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SummaryDraftResponse"
+        "401":
+          $ref: "#/components/responses/Error"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/BadGateway"
+        "503":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+    tracking:
+      type: apiKey
+      in: header
+      name: X-Tracking-Token
+  responses:
+    Error:
+      description: Error response with code, message, and requestId
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    BadGateway:
+      description: Gateway could not reach a downstream microservice
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+          example:
+            error:
+              code: BAD_GATEWAY
+              message: The API Gateway could not reach the ai service.
+              requestId: 00000000-0000-0000-0000-000000000000
+  schemas:
+    HealthResponse:
+      type: object
+      required: [service, status, services]
+      properties:
+        service: { type: string, example: gateway }
+        status: { type: string, enum: [ok, degraded], example: ok }
+        services:
+          type: array
+          items:
+            type: object
+            required: [service, status]
+            properties:
+              service: { type: string, example: feedback }
+              status: { type: string, enum: [ok, unavailable], example: ok }
+    WeatherReading:
+      type: object
+      required: [schoolId, schoolName, temperatureF, windMph, precipitationIn, weatherCode, condition, observedAt, source]
+      properties:
+        schoolId: { type: string, example: uw-tacoma }
+        schoolName: { type: string, example: University of Washington Tacoma }
+        temperatureF: { type: number, example: 46.2 }
+        windMph: { type: number, example: 5.4 }
+        precipitationIn: { type: number, example: 0.02 }
+        weatherCode: { type: integer, example: 61 }
+        condition: { type: string, example: Slight rain }
+        observedAt: { type: string, example: "2026-12-11T11:00" }
+        source: { type: string, example: open-meteo }
+    ReportRequest:
+      type: object
+      required: [locationId, category, rating, description]
+      properties:
+        locationId: { type: string, example: UWT-GWP }
+        category: { type: string, enum: [facilities, dining, events, other] }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        description: { type: string, minLength: 5, maxLength: 4000 }
+        anonymous: { type: boolean }
+        issueId: { type: string }
+    ReportPatchRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        description: { type: string, minLength: 5, maxLength: 4000 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    ToolUsage:
+      type: object
+      required: [tool, service, args]
+      properties:
+        tool: { type: string, example: getCampusWeather }
+        service: { type: string, example: feedback }
+        args: { type: object, additionalProperties: true }
+    TriageDecision:
+      type: object
+      required: [category, subcategory, sentiment, urgency, reason, needsReview]
+      properties:
+        category: { type: string, enum: [facilities, dining, events, other] }
+        subcategory: { type: string, example: plumbing }
+        sentiment: { type: string, enum: [negative, neutral, positive] }
+        urgency: { type: string, enum: [low, normal, urgent] }
+        reason: { type: string }
+        needsReview: { type: boolean }
+    AiTriageResponse:
+      type: object
+      required: [job, decision, ticket, toolsUsed, aiGenerated]
+      properties:
+        job:
+          type: object
+          properties:
+            status: { type: string }
+            attempts: { type: integer }
+            errorCode: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time }
+        decision:
+          $ref: "#/components/schemas/TriageDecision"
+        ticket:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            status: { type: string }
+            urgency: { type: string }
+            source: { type: string }
+            reason: { type: string }
+        toolsUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolUsage"
+        aiGenerated:
+          type: boolean
+          example: true
+    SummaryDraftResponse:
+      type: object
+      required: [id, status, source, content, stats, evidence, toolsUsed, aiGenerated]
+      properties:
+        id: { type: string }
+        status: { type: string, example: draft }
+        source: { type: string, example: ai }
+        content: { type: string }
+        stats: { type: object, additionalProperties: true }
+        evidence:
+          type: object
+          required: [headline, points]
+          properties:
+            headline: { type: string }
+            points:
+              type: array
+              items:
+                type: object
+                required: [text, issueIds]
+                properties:
+                  text: { type: string }
+                  issueIds:
+                    type: array
+                    items: { type: string }
+            toolsUsed:
+              type: array
+              items:
+                $ref: "#/components/schemas/ToolUsage"
+        toolsUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolUsage"
+        aiGenerated:
+          type: boolean
+          example: true
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }

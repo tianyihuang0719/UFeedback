@@ -2,6 +2,7 @@ import { createAIService } from "./ai/service.js";
 import { createAIProvider } from "./ai/provider.js";
 import { httpApp, apiMiddleware, finishHttp } from "./http.js";
 import { feedbackRoutes } from "../feedback-service/routes.js";
+import { staffRoutes } from "../feedback-service/staff-routes.js";
 import { workflowRoutes } from "../workflow-service/routes.js";
 
 // Combined entry used by the current Vercel release and legacy local callers.
@@ -23,6 +24,7 @@ export function createApp(options = {}) {
   });
   apiMiddleware(app, db);
   feedbackRoutes(app, { ...options, ai });
+  staffRoutes(app, db);
   workflowRoutes(app, db);
   app.post("/api/staff/reports/:id/ai", async (req, res) =>
     res.json(await ai.run(req.params.id, req.user)),

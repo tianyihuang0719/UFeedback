@@ -1,11 +1,11 @@
 import { randomUUID } from "node:crypto";
-import { authorizeIssue, triageReport, createTicket } from "../domain.js";
-import { AppError, fail, fields, text } from "../errors.js";
+import { AppError, fail } from "../errors.js";
 import { transaction } from "../db.js";
 import { validateSummary, validateTriage } from "./provider.js";
+import { localReports, maintenanceEligible, traceOf } from "./reports.js";
 
 const timestamp = () => new Date().toISOString();
-export function createJobStore(db, dailyLimit = 50) {
+export function createJobStore(db, dailyLimit = 50, reports = localReports(db)) {
   if (!Number.isInteger(dailyLimit) || dailyLimit < 1 || dailyLimit > 10000)
     throw new Error("AI_DAILY_TASK_LIMIT must be an integer between 1 and 10000.");
   const status = async (id) =>
@@ -38,47 +38,34 @@ export function createJobStore(db, dailyLimit = 50) {
       .run(randomUUID(), task, timestamp());
   }
 
-  async function records(id, actor) {
-    const report = await db
-      .prepare("SELECT * FROM reports WHERE id=? AND archived_at IS NULL")
-      .get(id);
-    if (!report) fail(404, "NOT_FOUND", "Report not found.");
-    const location = await db
-      .prepare("SELECT school_id FROM locations WHERE id=?")
-      .get(report.location_id);
-    const system = { id: null, role: "admin", schoolId: location.school_id };
-    const issue = await authorizeIssue(db, report.issue_id, actor || system);
-    return { report, issue, system };
-  }
-
-  async function begin(id, actor) {
-    const { report, issue } = await records(id, actor);
+  async function begin(id, actor, context) {
     const job = await status(id);
     if (job?.status === "running" && Date.parse(job.updatedAt) > Date.now() - 180000)
       fail(409, "AI_RUNNING", "This report is already being processed.");
-    if (issue.manual_override || JSON.parse(report.triage_json || "null")?.source === "staff")
+    if (context.issue.manualOverride || JSON.parse(context.triage || "null")?.source === "staff")
       fail(409, "MANUAL_REVIEW_PROTECTED", "Staff-reviewed routing will not be overwritten by AI.");
-    if (issue.status === "resolved")
+    if (context.issue.status === "resolved")
       fail(409, "AI_STALE_CONTEXT", "The issue has already been resolved.");
     await reserveBudget("triage");
     const lease = randomUUID();
     await write(id, "running", null, {
       lease,
       actorId: actor?.id ?? null,
-      issueId: issue.id,
-      updatedAt: issue.updated_at,
-      status: issue.status,
-      triage: report.triage_json,
+      issueId: context.issue.id,
+      updatedAt: context.issue.updatedAt,
+      status: context.issue.status,
+      triage: context.triage,
     });
     await db.prepare("UPDATE ai_jobs SET attempts=attempts+1 WHERE report_id=?").run(id);
     return {
       lease,
       context: {
-        description: report.description,
-        category: report.category,
-        rating: report.rating,
-        locationId: report.location_id,
-        time: report.created_at,
+        description: context.description,
+        category: context.category,
+        rating: context.rating,
+        locationId: context.locationId,
+        schoolId: context.schoolId,
+        time: context.createdAt,
       },
     };
   }
@@ -93,73 +80,47 @@ export function createJobStore(db, dailyLimit = 50) {
     return { status: row.status, saved };
   }
 
-  async function commit(id, actor, lease, proposed, tool) {
+  async function prepareCommit(id, actor, lease, proposed, tool, toolsUsed) {
     const job = await ownedJob(id, lease, actor);
-    const { report, issue: current, system } = await records(id, actor);
-    if (job.status === "succeeded") return { job: await status(id), ...job.saved.result };
-    const previous = job.saved;
-    if (
-      job.status !== "running" ||
-      current.manual_override ||
-      current.status === "resolved" ||
-      report.triage_json !== previous.triage ||
-      current.id !== previous.issueId ||
-      current.status !== previous.status ||
-      current.updated_at !== previous.updatedAt
-    )
+    if (job.status === "succeeded")
+      return { done: { job: await status(id), ...job.saved.result } };
+    if (job.status !== "running")
       fail(409, "AI_STALE_CONTEXT", "Staff changed this issue while AI was processing.");
+    const trace = traceOf(toolsUsed);
     const decision = validateTriage(proposed);
-    const eligible =
-      decision.category === "facilities" && decision.urgency === "urgent" && !decision.needsReview;
-    if (tool) {
-      if (!eligible)
-        fail(502, "AI_FORBIDDEN_TOOL", "The proposed ticket does not meet maintenance policy.");
-      fields(tool, ["reason"], ["reason"]);
-      tool = { reason: text(tool.reason, "reason", { max: 500 }) };
-    } else if (eligible) decision.needsReview = true;
-    let ticket = null;
-    const count = (
-      await db
-        .prepare("SELECT COUNT(*) AS n FROM reports WHERE issue_id=? AND archived_at IS NULL")
-        .get(current.id)
-    ).n;
-    if (count === 1)
-      await triageReport(db, id, decision, system, {
-        source: "ai",
-      });
-    else {
-      const needsReview = decision.needsReview || decision.category !== current.category;
-      await db.prepare("UPDATE reports SET triage_status=?,triage_json=? WHERE id=?").run(
-        needsReview ? "needs_review" : "reviewed",
-        JSON.stringify({
-          ...decision,
-          needsReview,
-          source: "ai",
-        }),
-        id,
-      );
-      if (eligible && current.category === "facilities")
-        await db
-          .prepare("UPDATE issues SET urgency='urgent',updated_at=? WHERE id=?")
-          .run(timestamp(), current.id);
-      if (decision.category !== current.category && tool)
-        throw new AppError(409, "AI_GROUP_CONFLICT", "Grouped report needs staff review.");
-    }
-    if (tool)
-      ticket = await createTicket(
-        db,
-        current.id,
-        {
-          reason: tool.reason,
-        },
-        system,
-        {
-          source: "ai",
-        },
-      );
-    const result = { decision, ticket: ticket?.ticket || null, created: ticket?.created ?? false };
+    if (!tool && maintenanceEligible(decision)) decision.needsReview = true;
+    const { issueId, status: issueStatus, updatedAt, triage } = job.saved;
+    return { decision, trace, expected: { issueId, status: issueStatus, updatedAt, triage } };
+  }
+
+  async function finishCommit(id, actor, lease, prepared, applied) {
+    const job = await ownedJob(id, lease, actor);
+    if (job.status !== "running")
+      fail(409, "AI_STALE_CONTEXT", "This AI job is no longer current.");
+    const result = {
+      decision: prepared.decision,
+      ticket: applied.ticket || null,
+      created: applied.created ?? false,
+      toolsUsed: prepared.trace,
+    };
     await write(id, "succeeded", null, { lease, actorId: actor?.id ?? null, result });
     return { job: await status(id), ...result };
+  }
+
+  async function commit(id, actor, lease, proposed, tool, toolsUsed) {
+    const prepared = await transaction(db, () =>
+      prepareCommit(id, actor, lease, proposed, tool, toolsUsed),
+    );
+    if (prepared.done) return prepared.done;
+    const applied = await reports.apply(
+      id,
+      actor,
+      prepared.expected,
+      prepared.decision,
+      tool,
+      prepared.trace,
+    );
+    return transaction(db, () => finishCommit(id, actor, lease, prepared, applied));
   }
 
   async function note(id, actor, lease, code) {
@@ -172,29 +133,32 @@ export function createJobStore(db, dailyLimit = 50) {
 
   return {
     status,
-    disable: (id, actor) =>
-      transaction(db, async () => {
-        await records(id, actor);
-        await write(id, "disabled", "AI_NOT_CONFIGURED");
-      }),
+    async disable(id, actor) {
+      await reports.context(id, actor);
+      await transaction(db, () => write(id, "disabled", "AI_NOT_CONFIGURED"));
+    },
     enqueue: (id, enabled) =>
       write(id, enabled ? "queued" : "disabled", enabled ? null : "AI_NOT_CONFIGURED"),
-    begin: (id, actor) => transaction(db, () => begin(id, actor)),
-    commit: (id, actor, lease, decision, tool) =>
-      transaction(db, () => commit(id, actor, lease, decision, tool)),
+    async begin(id, actor) {
+      const context = await reports.context(id, actor);
+      return transaction(db, () => begin(id, actor, context));
+    },
+    commit,
     note: (id, actor, lease, code) => transaction(db, () => note(id, actor, lease, code)),
     reserveBudget: (task) => transaction(db, () => reserveBudget(task)),
   };
 }
 
-export async function saveSummary(db, actor, stats, proposed) {
+export async function saveSummary(db, actor, stats, proposed, toolsUsed = []) {
   if (!stats.reportCount) fail(409, "NO_DATA", "There are no reports in this date range.");
   if (
     actor.role === "staff" &&
     stats.category !== (actor.department === "general" ? "other" : actor.department)
   )
     fail(403, "FORBIDDEN", "Statistics are limited to your department.");
-  const evidence = validateSummary(proposed, stats);
+  const validated = validateSummary(proposed, stats);
+  const trace = traceOf(toolsUsed);
+  const evidence = trace.length ? { ...validated, toolsUsed: trace } : validated;
   const id = randomUUID();
   const content = [evidence.headline, ...evidence.points.map((point) => `• ${point.text}`)].join(
     "\n\n",
@@ -223,5 +187,7 @@ export async function saveSummary(db, actor, stats, proposed) {
     content,
     stats,
     evidence,
+    ...(trace.length ? { toolsUsed: trace } : {}),
+    aiGenerated: true,
   };
 }
