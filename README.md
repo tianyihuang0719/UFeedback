@@ -1,5 +1,7 @@
 # UFeedback
 
+<img src="docs/logo.svg" alt="UFeedback logo" width="74">
+
 **UFeedback — Campus Feedback That Gets Acted On**  
 **Group 09 · TCSS 460 · Autumn 2026**  
 Members: Tianyi Huang, Nicholas Jordan, Celestin Ryf  
@@ -41,11 +43,11 @@ The Phase III local stack runs a React + Vite frontend (`5173`) and four indepen
 
 | Service | Port | Responsibility | Data Owned | Services / APIs Called | Primary Owner |
 | --- | ---: | --- | --- | --- | --- |
-| `frontend/` | 5173 | React Router SPA (`/report`, `/my`, `/track/:id`, `/staff`, `/insights`, `/locations`) | Browser `sessionStorage` / `localStorage` tokens | API Gateway (`/api/*`) | Nicholas Jordan |
+| `frontend/` | 5173 | React Router SPA (`/report`, `/my`, `/track/:id`, `/login`, `/account`, `/staff`, `/staff/issues/:id`, `/insights`, `/locations`) | Browser `sessionStorage` / `localStorage` tokens | API Gateway (`/api/*`) | Nicholas Jordan |
 | `backend/api-gateway/` | 4000 | Public API proxy, CORS, streaming photo forwarding, `/api/health`, `/docs`, `502` on down services | None (stateless proxy) | Feedback (`4001`), Workflow (`4002`), AI (`4003`) | Tianyi Huang |
 | `backend/feedback-service/` | 4001 | Accounts, sessions, campuses, buildings, QR codes, reports, staff inbox, issues, tickets, photos, stats, weather | Feedback DB (`postgres`): `schools`, `locations`, `users`, `sessions`, `reports`, `issues`, `tickets`, `status_history`, `issue_updates`, `photos`, `rate_limits` | Open-Meteo (`api.open-meteo.com`), Workflow (`/internal/jobs/:reportId`) | Tianyi Huang |
 | `backend/workflow-service/` | 4002 | Weekly summary drafts/publishing, AI job ledger, atomic leases, daily AI budget, rate limits | Workflow DB (`ufeedback_workflow`): `weekly_summaries`, `ai_jobs`, `ai_usage`, `rate_limits` | Feedback (`4001` via `/internal/ai/reports/:id/*` and `/api/auth/me`) | Tianyi Huang |
-| `backend/ai-service/` | 4003 | Groq tool-calling loop, strict JSON schema validation, fallback model, `AI_MODE=mock`, `toolsUsed` trace | None (stateless; never touches databases directly) | Groq API (`api.groq.com`), Feedback (`4001`), Workflow (`4002`) | Celestin Ryf |
+| `backend/ai-service/` | 4003 | Groq tool-calling loop, strict JSON schema validation, fallback model, `toolsUsed` trace (`AI_MODE=mock` swaps only the Groq endpoint for a local fixture) | None (stateless; never touches databases directly) | Groq API (`api.groq.com`), Feedback (`4001`), Workflow (`4002`) | Celestin Ryf |
 
 ### Microservices Architecture
 
@@ -59,21 +61,33 @@ The Phase III local stack runs a React + Vite frontend (`5173`) and four indepen
 
 ## 3. Data
 
-Local Phase III runs embedded PostgreSQL 17 on `127.0.0.1:55432` with **two separate databases** (`postgres` for `feedback-service` and `ufeedback_workflow` for `workflow-service`), initialized by versioned SQL migrations (`backend/src/migrations/` and `backend/src/migrations/workflow/`) and populated via `npm run seed`. No service reads another service's database; cross-service operations use authenticated internal REST APIs.
+Local Phase III runs embedded PostgreSQL 17 on `127.0.0.1:55432` with **two separate databases** (`postgres` for `feedback-service` and `ufeedback_workflow` for `workflow-service`), initialized by versioned SQL migrations (`backend/src/migrations/` and `backend/src/migrations/workflow/`). No service reads another service's database; cross-service operations use authenticated internal REST APIs.
 
-| Database / Owner | Entities & Key Fields |
+`npm run seed` loads the 3 UW campuses, 274 campus buildings, 24 sample feedback reports (each with its own public issue, spread over all three campuses and all four categories) and 3 maintenance tickets for the urgent facilities reports. The sample reports live in `backend/src/sample-data.js`; re-running the seed adds nothing new.
+
+| Database / Owner | Main Entities & Key Fields |
 | --- | --- |
-| **Feedback DB (`postgres`)** — `feedback-service` | `schools(id, name, active)`, `locations(id, name, building, school_id, active)`, `users(id, username, school_id, display_name, password_hash, role, department, recovery_hash)`, `sessions(token_hash, user_id, expires_at)`, `reports(id, issue_id, user_id, location_id, category, rating, description, anonymous, tracking_hash, triage_status, triage_json, archived_at)`, `issues(id, location_id, title, category, department, urgency, status, review_status, triage_reason, assignee_id, public_visible, merged_into, manual_override)`, `tickets(id, issue_id, status, urgency, source, reason, created_by)`, `status_history(id, issue_id, ticket_id, actor_id, event, from_status, to_status, note)`, `issue_updates(id, issue_id, author_id, message)`, `photos(id, report_id, file_key, bytes)`, `rate_limits(key, count, reset_at)` |
+| **Feedback DB (`postgres`)** — `feedback-service` | `schools(id, name, active)`, `locations(id, name, building, school_id, active)`, `users(id, username, school_id, display_name, password_hash, role, department, recovery_hash)`, `sessions(token_hash, user_id, expires_at)`, `reports(id, issue_id, user_id, location_id, category, rating, description, anonymous, tracking_hash, triage_status, triage_json, archived_at)`, `issues(id, location_id, title, category, department, urgency, status, review_status, triage_reason, assignee_id, public_visible, merged_into, manual_override)`, `tickets(id, issue_id, status, urgency, source, reason, created_by)`, `status_history(id, issue_id, ticket_id, actor_id, event, from_status, to_status, note)`, `issue_updates(id, issue_id, author_id, message)`, `photos(id, report_id, file_key, bytes)`, `rate_limits(key, count, reset_at)`, plus migration bookkeeping and support tables (`schema_migrations`, `notification_outbox`, `scheduled_runs`) |
 | **Workflow DB (`ufeedback_workflow`)** — `workflow-service` | `weekly_summaries(id, school_id, start_at, end_at, category, content, stats_json, evidence_json, source, status, created_by, created_at, published_at)`, `ai_jobs(report_id, status, attempts, error_code, result_json, updated_at)`, `ai_usage(id, task, created_at)`, `rate_limits(key, count, reset_at)` |
 
-**Sample Records:**
+**Sample Records** (from `backend/src/migrations/005-campus-buildings.sql` and `backend/src/sample-data.js`; report, issue and ticket IDs are random UUIDs generated at insert time):
 
 ```json
 {
-  "school": { "id": "uw-tacoma", "name": "University of Washington Tacoma", "active": 1 },
-  "location": { "id": "UWT-GWP", "name": "Garretson Woodruff & Pratt", "building": "GWP", "schoolId": "uw-tacoma" },
-  "report": { "id": "r-101", "issueId": "i-101", "locationId": "UWT-GWP", "category": "facilities", "rating": 1, "description": "Heating unit in GWP 212 is blowing cold air during morning lectures.", "anonymous": true, "triageStatus": "reviewed" },
-  "ticket": { "id": "t-101", "issueId": "i-101", "status": "open", "urgency": "urgent", "source": "ai", "reason": "Inspect classroom heating unit in GWP 212." }
+  "locations": [
+    { "id": "UWT-GWP", "name": "Garretson Woodruff & Pratt", "building": "GWP", "schoolId": "uw-tacoma", "active": 1 },
+    { "id": "UWT-CP", "name": "Cherry Parkes", "building": "CP", "schoolId": "uw-tacoma", "active": 1 },
+    { "id": "UWB-UW1", "name": "Founders Hall", "building": "UW1", "schoolId": "uw-bothell", "active": 1 }
+  ],
+  "reports": [
+    { "locationId": "UWT-GWP", "category": "facilities", "rating": 1, "description": "Heating unit in GWP 212 is blowing cold air during morning lectures.", "anonymous": true, "issue": { "urgency": "urgent", "status": "open" } },
+    { "locationId": "UWT-GWP", "category": "facilities", "rating": 2, "description": "Water leak near the ground floor entrance makes the tile floor slippery.", "anonymous": true, "issue": { "urgency": "urgent", "status": "acknowledged" } },
+    { "locationId": "UWS-973271", "category": "events", "rating": 3, "description": "Kane Hall orientation overflow room audio lagged by two seconds.", "anonymous": true, "issue": { "urgency": "normal", "status": "open" } }
+  ],
+  "tickets": [
+    { "issue": "Heating unit in GWP 212 is blowing cold air during morning lectures.", "status": "open", "source": "staff", "reason": "Seeded facilities inspection." },
+    { "issue": "Broken door latch on the Milgard Hall stairwell exit.", "status": "open", "source": "staff", "reason": "Seeded facilities inspection." }
+  ]
 }
 ```
 
@@ -134,7 +148,14 @@ You have 14 warnings.
   - `getCampusWeather({ schoolId })` -> calls `feedback-service` `GET /api/weather?schoolId=...` (Open-Meteo) so outdoor weather informs facilities and event urgency.
   - `createMaintenanceTicket({ reason })` -> calls `workflow-service` `POST /internal/ai/reports/:id/createMaintenanceTicket` using server-trusted report/issue IDs and staff scope.
   - `getFeedbackStats({})` -> calls `feedback-service` `GET /api/staff/stats?start=...&end=...` within the authenticated staff member's campus and department.
-- **Output Schemas:** Strictly validated via `validateTriage` and `validateSummary` in `backend/src/ai/provider.js`, returned and persisted with `toolsUsed` and `aiGenerated: true` (matching `AiTriageResponse` and `SummaryDraftResponse` in `backend/api-gateway/openapi.yaml` and `backend/ai-service/openapi.yaml`).
+- **Output Schemas:** Validated by `validateTriage` and `validateSummary` in `backend/src/ai/provider.js` before anything is saved or returned; the gateway and AI service specs publish them as `AiTriageResponse` and `SummaryDraftResponse`. Any extra or missing field is rejected.
+
+| Schema | Fields |
+| --- | --- |
+| Triage decision | `category` (`facilities` \| `dining` \| `events` \| `other`), `subcategory` (string ≤ 80), `sentiment` (`negative` \| `neutral` \| `positive`), `urgency` (`low` \| `normal` \| `urgent`), `reason` (string ≤ 500), `needsReview` (boolean) |
+| Weekly summary | `headline` (string ≤ 300), `points` (1–10 items of `{ text, issueIds }`; every `issueId` must be one of the issues returned by `getFeedbackStats`, otherwise `502 AI_UNGROUNDED_SUMMARY`) |
+
+Both responses add `toolsUsed` (`{ tool, service, args }` per call) and `aiGenerated: true`.
 - **Sample `toolsUsed` Trace:**
 
 ```json
@@ -162,7 +183,11 @@ You have 14 warnings.
 ```
 
 - **Guardrails:** `MAX_STEPS = 5` step cap per run; `AI_DAILY_TASK_LIMIT=50` budget reservation; `25s` upstream timeout; `GROQ_FALLBACK_MODEL=llama-3.3-70b-versatile` fallback on model deprecation; `MANUAL_REVIEW_PROTECTED` prevents overwriting staff-reviewed reports; `AI_STALE_CONTEXT` aborts commits if staff edited the issue mid-run; friendly `429`/`502`/`503` errors; `AI_MODE=mock` credential-free fixture mode; UI marks AI results as `"AI generated"`, displays `"How this answer was produced"`, and gives staff an **Undo** button on AI-created tickets.
-- **Limitations & Ethics:** Model accuracy on large real campus datasets has not been benchmarked, so staff keep override control and AI weekly summaries save as unpublished drafts. Prompt instructions treat student report text strictly as untrusted data, and student usernames/identities are never sent to Groq.
+- **Limitations & Ethics:**
+  - *Accuracy and bias:* triage accuracy has not been measured on a large set of real campus feedback, and the model may rate some kinds of complaints (or some writing styles) as less urgent than others. Staff can override every decision, and AI-created tickets have an Undo button.
+  - *Privacy:* usernames and identities are never sent to Groq. Prompts treat student text as untrusted data, never as instructions.
+  - *Overreliance:* AI weekly summaries are saved as unpublished drafts that staff must review and publish, and every result is labelled "AI generated" with its tool trace.
+  - *Mock mode:* the offline fixture always answers "urgent facilities / plumbing", so it demonstrates the flow, not real classification.
 
 ---
 
@@ -181,19 +206,25 @@ npm run install-all
 npm run seed
 ```
 
-Start with **credential-free Mock AI mode** (recommended for grading without a Groq key):
+Then start everything (gateway, 3 services, both databases and the React app):
 
 ```sh
-# bash / macOS / Linux
-AI_MODE=mock npm start
-
-# PowerShell
-$env:AI_MODE="mock"; npm start
+npm start
 ```
 
-*(Alternatively, set `AI_MODE=mock` in `backend/ai-service/.env`, or set `AI_MODE=groq`, `AI_ENABLED=1`, and `GROQ_API_KEY=...` in `backend/ai-service/.env` and run `npm start` for live Groq calls.)*
+`backend/ai-service/.env.example` (copied to `backend/ai-service/.env` by `install-all`) sets `AI_MODE=mock`, so no Groq key is needed: the AI Agent Service runs its real tool loop, calls the Feedback and Workflow services and validates the JSON, while Groq's HTTP endpoint is answered by a local fixture (`backend/integration/offline-ai.js`). For live Groq, set these in `backend/ai-service/.env` and run `npm start` again:
 
-Create a local staff account in a second terminal while the cluster is running (password is prompted privately):
+```sh
+AI_MODE=groq
+AI_ENABLED=1
+GROQ_API_KEY=<your key>
+GROQ_MODEL=openai/gpt-oss-120b
+GROQ_FALLBACK_MODEL=llama-3.3-70b-versatile
+```
+
+A shell variable wins over the file, so `AI_MODE=mock npm start` (bash) or `$env:AI_MODE="mock"; npm start` (PowerShell) forces mock mode for one run.
+
+There is no default login. Create a local staff account in a second terminal while the cluster is running (the password is prompted privately), or run `npm run seed` with `DEMO_PASSWORD` set to also create `demo.admin`, `demo.student`, `demo.facilities` and `demo.dining`:
 
 ```sh
 npm run create-user -- --username facilities.staff --name "Facilities Staff" --school uw-tacoma --role staff --department facilities
@@ -238,8 +269,8 @@ All automated checks run cleanly on Node `24.18.0` and in GitHub Actions CI:
 | Member | Primary Role & Ownership |
 | --- | --- |
 | **Tianyi Huang** (`tianyihuang0719`) | API Gateway (`4000`), Feedback Service (`4001`), Workflow Service (`4002`), PostgreSQL schema & migrations, school/department authorization, Supabase/Vercel deployment, acceptance testing |
-| **Nicholas Jordan** (`NikJordan525`) | React Router SPA (`frontend/`), student report/tracking pages, staff triage inbox & ticket editing UI, mobile navbar & responsiveness, README structure & initial diagrams |
-| **Celestin Ryf** (`celestinryf`) | Phase II photo error fix (`#24`), AI Agent Service (`4003`, `groq-sdk`, `getCampusWeather`, `toolsUsed`, fallback model, `AI_MODE=mock`), Open-Meteo integration (`/api/weather`), database-per-service split (`ufeedback_workflow`), hand-written OpenAPI specs + `/docs` + `lint:api`, Vitest/Supertest `required-cases.spec.mjs`, slides & video segments 4–6 |
+| **Nicholas Jordan** (`NickJordan-BE`) | React Router SPA (`frontend/`), student report/tracking pages, staff triage inbox & ticket editing UI, mobile navbar & responsiveness, README structure & initial diagrams |
+| **Celestin Ryf** (`celestinryf`) | Phase III Scrum Master, Phase II photo error fix (`#24`), AI Agent Service (`4003`, `groq-sdk`, `getCampusWeather`, `toolsUsed`, fallback model, `AI_MODE=mock`), Open-Meteo integration (`/api/weather`), database-per-service split (`ufeedback_workflow`), hand-written OpenAPI specs + `/docs` + `lint:api`, Vitest/Supertest `required-cases.spec.mjs`, slides & video segments 4–6 |
 
 ### AI Assistance
 
@@ -247,9 +278,28 @@ AI coding assistants (Claude Code, Codex, Copilot, and Gemini) were used to acce
 
 ### Final Sprint Review (Sprint 3: Dec 5 – Dec 11)
 
-- **Sprint Status:** Complete — All Phase III requirements (API Gateway + 3 microservices, database per data service, Open-Meteo external API, Groq tool calling with mock mode, 4 hand-written OpenAPI specs with Swagger UI, automated Vitest/Supertest suite, presentation slides, and demo video) are finished and verified.
-- **Service Status:** `api-gateway` (`4000`), `feedback-service` (`4001`, Feedback DB), `workflow-service` (`4002`, Workflow DB), `ai-service` (`4003`), and `frontend` (`5173`) all start cleanly from root `npm start` and degrade gracefully (`502` / `503`) when any downstream service is stopped.
-- **Progress Summary:** Merged PRs `#25` (gateway, 3 services, Groq tools), `#26` (React Router CRUD, initial docs, mock mode), `#27` (report edit preservation), `#28` (database-per-service split, Open-Meteo `getCampusWeather`, `groq-sdk` + `toolsUsed`, all 4 OpenAPI specs, Vitest/Supertest required cases, slides), and `#29` (README structure and lint check), followed by final README and diagram alignment for submission.
+- **Team Status:** 🟢 On track. Every Phase III requirement is merged on `main` and passes CI.
+- **Check-in Requested?** No.
+- **Sprint Goal:** Harden, document and demo the application: a database per data service, all four OpenAPI specs passing `npm run lint:api`, the required test cases automated, a fresh-clone run from this README, and the demo video.
+- **Service Status:**
+
+| Service | Owner | Status |
+| --- | --- | --- |
+| `api-gateway` (`4000`) | Tianyi Huang | Working, documented |
+| `feedback-service` (`4001`, Feedback DB) | Tianyi Huang | Working, documented |
+| `workflow-service` (`4002`, Workflow DB) | Tianyi Huang, Celestin Ryf (DB split) | Working, documented |
+| `ai-service` (`4003`) | Celestin Ryf | Working, documented |
+| `frontend` (`5173`) | Nicholas Jordan | Working |
+
+- **Summary of Progress:** Merged `#26` (React Router CRUD, docs, mock mode), `#27` (saved report edits survive list refresh), `#28` (database-per-service split, Open-Meteo `getCampusWeather`, `groq-sdk` + `toolsUsed`, all 4 OpenAPI specs, Vitest/Supertest required cases, slides) and `#29` (README structure and lint check), then aligned this README and the diagrams with the final code.
+- **Backlog Status:** Completed: database split, external weather API, AI tool trace, OpenAPI specs, automated required tests, README, slides, demo video. Deferred: hosted deployment of the four services with live AI, UW NetID SSO, email notifications.
+- **Who Did What:** Celestin Ryf (Scrum Master): `#28`, demo segments 4–6. Nicholas Jordan: `#26`, `#29`, demo segments 1–3. Tianyi Huang: `#27`, reviewed and merged `#26` and `#27`, demo segment 7. Nicholas Jordan merged `#28` and `#29`.
+- **Risks and Challenges:** The late database split and Groq free-tier rate limits (handled below).
+- **Next Steps:** None for the course; see Future Work.
+- **Retrospective:**
+  - *Went well:* agreeing on contracts first (shared `shared/contracts.json` enums plus one OpenAPI spec per service) kept the frontend and services from drifting apart, and `AI_MODE=mock` let us build and test the AI flow without spending Groq quota.
+  - *Did not go well:* the Feedback and Workflow data shared one database until Sprint 3, so the split landed in the final week; two README drafts (`#28` and `#29`) diverged and needed a follow-up alignment.
+  - *What we would change:* give each data service its own database from Sprint 1, and update the README in the same PR as each feature.
 
 ### Challenges and Future Work
 
