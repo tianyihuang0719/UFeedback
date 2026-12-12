@@ -28,10 +28,21 @@ async function availablePorts() {
   }
 }
 
-export async function withFixture(live, check) {
+export async function startTestCluster({ live = false, withFrontend = true } = {}) {
   const directory = await mkdtemp(join(tmpdir(), "ufeedback-phase3-"));
   const ports = await availablePorts();
   let cluster, db, workflowDb;
+  async function stop() {
+    try {
+      await Promise.all([db?.close(), workflowDb?.close()]);
+    } finally {
+      try {
+        await cluster?.stop();
+      } finally {
+        await rm(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+      }
+    }
+  }
   try {
     const model = live
       ? await aiSettings()
@@ -41,14 +52,14 @@ export async function withFixture(live, check) {
     cluster = await startCluster({
       directory,
       ports,
-      withFrontend: true,
-      suppliedDatabase: null,
+      withFrontend,
+      suppliedDatabase: process.env.PHASE3_DATABASE_URL || null,
       aiEnv: model,
       aiEntry: live ? "server.js" : fileURLToPath(new URL("./offline-ai.js", import.meta.url)),
     });
     db = await openDatabase(undefined, { url: cluster.database, migrate: false });
     workflowDb = await openDatabase(undefined, { url: cluster.workflowDatabase, migrate: false });
-    const base = cluster.frontendOrigin;
+    const base = withFrontend ? cluster.frontendOrigin : cluster.gateway;
     async function request(
       path,
       { status = 200, token, body, method, headers = {}, origin = base } = {},
@@ -74,26 +85,28 @@ export async function withFixture(live, check) {
       );
       return data;
     }
-    async function login(username, schoolId, department) {
+    async function login(username, schoolId, department, role = "staff") {
       const password = randomBytes(20).toString("hex");
       await createUser(
         db,
-        { username, schoolId, department, displayName: "Synthetic Staff", role: "staff", password },
+        { username, schoolId, department, displayName: "Synthetic " + role, role, password },
         { privileged: true },
       );
       return (await request("/api/auth/login", { body: { username, password } })).token;
     }
-    await check({ ...cluster, ports, db, workflowDb, request, login });
+    return { ...cluster, ports, db, workflowDb, request, login, stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+}
+
+export async function withFixture(live, check) {
+  const fixture = await startTestCluster({ live });
+  try {
+    await check(fixture);
   } finally {
-    try {
-      await Promise.all([db?.close(), workflowDb?.close()]);
-    } finally {
-      try {
-        await cluster?.stop();
-      } finally {
-        await rm(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
-      }
-    }
+    await fixture.stop();
   }
 }
 
