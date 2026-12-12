@@ -106,7 +106,7 @@ jobs:
           POSTGRES_PASSWORD: ci-only-password
           POSTGRES_DB: ufeedback_required
         ports:
-          - 5432:5432
+          - 5433:5432
         options: >-
           --health-cmd "pg_isready -U ufeedback -d ufeedback_required"
           --health-interval 5s --health-timeout 5s --health-retries 10
@@ -125,4 +125,4 @@ jobs:
       - run: npm --prefix backend ci --no-fund --no-audit
       - run: npm run test:required
         env:
-          PHASE3_DATABASE_URL: postgresql://ufeedback:ci-only-password@127.0.0.1:5432/ufeedback_required
+          PHASE3_DATABASE_URL: postgresql://ufeedback:ci-only-password@127.0.0.1:5433/ufeedback_required
