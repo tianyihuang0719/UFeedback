@@ -1,0 +1,35 @@
+UFEEDBACK MICROSERVICES ARCHITECTURE
+
+PHASE III LOCAL MULTI-SERVICE STACK
+
+  Student / staff
+       |
+       v
+  React + Vite :5173
+       |  public /api requests
+       v
+  API Gateway :4000
+       |--------------------|--------------------|
+       v                    v                    v
+  Feedback :4001       Workflow :4002       AI Agent :4003
+       |                    |                 |       \
+       | accounts,          | issues,         |        \ model requests
+       | reports, locations | tickets,        |         v
+       | stats              | history,        |      Groq API
+       |                    | summaries       |         ^
+       |                    | AI jobs         |         | tool results
+       |                    |                 |         |
+       +---------+----------+<----------------+---------+
+                 |             internal service APIs
+                 v
+       Shared PostgreSQL :55432
+       (logical table ownership; one local database)
+
+  Feedback Service ---> Private local photo files
+
+CURRENT PRODUCTION (SEPARATE FROM THE PHASE III SERVICES)
+
+  Vercel combined UI/API (AI disabled)
+       |------------------------|
+       v                        v
+  Supabase PostgreSQL     Supabase private Storage
