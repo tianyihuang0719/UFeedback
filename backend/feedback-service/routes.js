@@ -22,12 +22,14 @@ import {
 import { getFeedbackStats } from "../src/stats.js";
 import { createPhotoStore, authorizeReport, locationQR, similarIssues } from "../src/resources.js";
 import { createStorage } from "../src/storage.js";
+import { createWeatherService } from "../src/weather.js";
 import { pagination, rateLimit } from "../src/http.js";
 
 export function feedbackRoutes(
   app,
-  { db, ai, sessionHours = 24, authLimit = 20, env = process.env, photoDirectory },
+  { db, ai, sessionHours = 24, authLimit = 20, env = process.env, photoDirectory, weatherFetcher },
 ) {
+  const getWeather = createWeatherService(db, { fetcher: weatherFetcher });
   const photos = createPhotoStore(
     db,
     photoDirectory || env.UPLOAD_DIR || "./data/uploads",
@@ -71,6 +73,9 @@ export function feedbackRoutes(
     res.json({
       items: await db.prepare("SELECT id,name FROM schools WHERE active=1 ORDER BY name").all(),
     }),
+  );
+  app.get("/api/weather", async (req, res) =>
+    res.json(await getWeather(req.user?.schoolId || req.query.schoolId || "uw-tacoma")),
   );
   app.get("/api/locations/:id", async (req, res) => {
     const location = await db
@@ -136,9 +141,9 @@ export function feedbackRoutes(
           .run("Awaiting AI-assisted review.", saved.issue.id);
         saved.issue.triageReason = "Awaiting AI-assisted review.";
       }
-      await ai.enqueue(saved.report.id);
       return saved;
     });
+    await ai.enqueue(result.report.id);
     res.status(201).json(result);
   });
   app.get("/api/my/reports", requireUser, async (req, res) =>

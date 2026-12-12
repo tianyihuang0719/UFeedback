@@ -1,4 +1,3 @@
-// Only the integration harness starts this process. All service-to-service HTTP and database writes are real.
 import assert from "node:assert/strict";
 import { createAIApp } from "../ai-service/app.js";
 import { createGroqProvider } from "../ai-service/groq.js";
@@ -10,7 +9,12 @@ async function modelFixture(url, options) {
   let content, calls;
   if (tools) {
     const name = tools[0].function.name;
-    const args = name === "createMaintenanceTicket" ? { reason: "Repair the reported leak." } : {};
+    const args =
+      name === "createMaintenanceTicket"
+        ? { reason: "Repair the reported leak." }
+        : name === "getCampusWeather"
+          ? { schoolId: "uw-tacoma" }
+          : {};
     calls = [
       { type: "function", id: "fixture-call", function: { name, arguments: JSON.stringify(args) } },
     ];
@@ -19,14 +23,25 @@ async function modelFixture(url, options) {
     if (result) {
       assert.equal(result.tool_call_id, "fixture-call");
       const data = JSON.parse(result.content);
-      content = data.topIssues
-        ? JSON.stringify({
-            headline: "Facility concerns",
-            points: [
-              { text: "The reported leak needs attention.", issueIds: [data.topIssues[0].id] },
-            ],
-          })
-        : JSON.stringify({ received: Boolean(data.id) });
+      if (data.topIssues) {
+        content = JSON.stringify({
+          headline: "Facility concerns",
+          points: [
+            { text: "The reported leak needs attention.", issueIds: [data.topIssues[0].id] },
+          ],
+        });
+      } else if (data.schoolId && ("temperatureF" in data || data.unavailable)) {
+        content = JSON.stringify({
+          category: "facilities",
+          subcategory: "plumbing",
+          sentiment: "negative",
+          urgency: "urgent",
+          reason: "An active flood requires repair.",
+          needsReview: false,
+        });
+      } else {
+        content = JSON.stringify({ received: Boolean(data.id) });
+      }
     } else
       content = JSON.stringify({
         category: "facilities",

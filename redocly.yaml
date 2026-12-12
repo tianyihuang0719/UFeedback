@@ -1,0 +1,17 @@
+extends:
+  - recommended
+
+apis:
+  gateway:
+    root: backend/api-gateway/openapi.yaml
+  feedback:
+    root: backend/feedback-service/openapi.yaml
+  workflow:
+    root: backend/workflow-service/openapi.yaml
+  ai:
+    root: backend/ai-service/openapi.yaml
+
+rules:
+  no-unused-components: warn
+  operation-4xx-response: warn
+  security-defined: off

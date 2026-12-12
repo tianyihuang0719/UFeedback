@@ -5,7 +5,7 @@ import { resolve, dirname } from "node:path";
 // Development and hosting both execute PostgreSQL. PGlite needs no cloud account.
 export async function openDatabase(
   path = process.env.LOCAL_DATABASE_DIR || "./data/postgres",
-  { url = process.env.DATABASE_URL, migrate = !process.env.VERCEL } = {},
+  { url = process.env.DATABASE_URL, migrate = !process.env.VERCEL, plan = "monolith" } = {},
 ) {
   let engine, pool;
   if (url) {
@@ -107,7 +107,7 @@ export async function openDatabase(
   };
   if (migrate) {
     try {
-      await migrateDatabase(db);
+      await migrateDatabase(db, plan);
     } catch (error) {
       await db.close();
       throw error;
@@ -117,22 +117,30 @@ export async function openDatabase(
 }
 export const transaction = (db, callback) => db.transaction(callback);
 export function openServiceDatabase() {
-  if (!process.env.DATABASE_URL) throw new Error("Start the local cluster with npm start or configure a shared DATABASE_URL.");
+  if (!process.env.DATABASE_URL) throw new Error("Start the local cluster with npm start or configure this service's DATABASE_URL.");
   return openDatabase(undefined, { url: process.env.DATABASE_URL, migrate: false });
 }
-export async function migrateDatabase(db) {
+const monolithMigrations = [
+  [1, "./schema.sql"],
+  [2, "./migrations/002-local-features.sql"],
+  [3, "./migrations/003-schools.sql"],
+  [4, "./migrations/004-project-identity.sql"],
+  [5, "./migrations/005-campus-buildings.sql"],
+  [6, "./migrations/006-report-archive.sql"],
+];
+export const migrationPlans = {
+  monolith: monolithMigrations,
+  feedback: [...monolithMigrations, [101, "./migrations/101-feedback-service-split.sql"]],
+  workflow: [[201, "./migrations/workflow/201-workflow-schema.sql"]],
+};
+export async function migrateDatabase(db, plan = "monolith") {
+  const steps = migrationPlans[plan];
+  if (!steps) throw new Error("Unknown migration plan: " + plan);
   await db.transaction(async () => {
     await db.exec(
       "CREATE TABLE IF NOT EXISTS schema_migrations(version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)",
     );
-    for (const [version, file] of [
-      [1, "./schema.sql"],
-      [2, "./migrations/002-local-features.sql"],
-      [3, "./migrations/003-schools.sql"],
-      [4, "./migrations/004-project-identity.sql"],
-      [5, "./migrations/005-campus-buildings.sql"],
-      [6, "./migrations/006-report-archive.sql"],
-    ]) {
+    for (const [version, file] of steps) {
       if (
         await db
           .prepare("SELECT version FROM schema_migrations WHERE version=?")
@@ -146,11 +154,43 @@ export async function migrateDatabase(db) {
     }
   });
 }
-export async function seedLocations(db) {
+export async function seedLocations(db, plan = "monolith") {
   // The versioned migration owns the catalog. Re-running setup must not restore
   // retired demo choices or overwrite future catalog migrations.
-  await migrateDatabase(db);
+  await migrateDatabase(db, plan);
   return (
     await db.prepare("SELECT COUNT(*) AS n FROM locations WHERE active=1").get()
   ).n;
+}
+const workflowTables = {
+  weekly_summaries: [
+    "id",
+    "school_id",
+    "start_at",
+    "end_at",
+    "category",
+    "content",
+    "stats_json",
+    "evidence_json",
+    "source",
+    "status",
+    "created_by",
+    "created_at",
+    "published_at",
+  ],
+  ai_jobs: ["report_id", "status", "attempts", "error_code", "result_json", "updated_at"],
+  ai_usage: ["id", "task", "created_at"],
+};
+export async function moveWorkflowTables(source, target) {
+  for (const [table, columns] of Object.entries(workflowTables)) {
+    const present = await source
+      .prepare("SELECT 1 AS found FROM information_schema.tables WHERE table_schema='public' AND table_name=?")
+      .get(table);
+    if (!present) continue;
+    const rows = await source.prepare(`SELECT ${columns.join(",")} FROM ${table}`).all();
+    const insert = `INSERT INTO ${table}(${columns.join(",")}) VALUES (${columns.map(() => "?").join(",")}) ON CONFLICT DO NOTHING`;
+    await target.transaction(async () => {
+      for (const row of rows) await target.prepare(insert).run(...columns.map((column) => row[column]));
+    });
+  }
 }

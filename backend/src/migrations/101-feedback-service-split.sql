@@ -1,0 +1,3 @@
+DROP TABLE IF EXISTS ai_jobs;
+DROP TABLE IF EXISTS ai_usage;
+DROP TABLE IF EXISTS weekly_summaries;

@@ -1,0 +1,231 @@
+openapi: 3.0.3
+info:
+  title: UFeedback AI Agent Service
+  version: 0.4.0
+  description: Internal Groq tool-calling microservice for feedback triage, weather-aware urgency evaluation, maintenance ticket requests, and grounded weekly summary drafts.
+servers:
+  - url: http://127.0.0.1:4003
+    description: Local AI Agent Service
+tags:
+  - name: health
+    description: Service health
+  - name: ai
+    description: Internal AI agent endpoints
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getAiHealth
+      summary: AI service health and Groq configuration status
+      responses:
+        "200":
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, configured]
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string, example: ai }
+                  configured: { type: boolean, example: true }
+  /api/staff/reports/{id}/ai:
+    post:
+      tags: [ai]
+      operationId: runReportAiTriage
+      summary: Run AI triage on a report using campus weather and maintenance ticket tools
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+            example: {}
+      responses:
+        "200":
+          description: AI triage result with optional maintenance ticket and tool trace
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiTriageResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /api/staff/summaries/generate:
+    post:
+      tags: [ai]
+      operationId: generateWeeklySummary
+      summary: Generate a grounded weekly summary draft by calling getFeedbackStats
+      security:
+        - serviceKey: []
+          session: []
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                start: { type: string, format: date }
+                end: { type: string, format: date }
+                category: { type: string, enum: [facilities, dining, events, other] }
+            example:
+              start: "2026-12-01"
+              end: "2026-12-08"
+      responses:
+        "201":
+          description: Grounded AI summary draft created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SummaryDraftResponse"
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Error"
+        "409":
+          $ref: "#/components/responses/Error"
+        "429":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    serviceKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+    session:
+      type: http
+      scheme: bearer
+  responses:
+    Unauthorized:
+      description: Missing or invalid internal x-api-key or bearer token
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error:
+      description: Standard error payload
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    ToolUsage:
+      type: object
+      required: [tool, service, args]
+      properties:
+        tool: { type: string, example: getCampusWeather }
+        service: { type: string, example: feedback }
+        args: { type: object, additionalProperties: true }
+    TriageDecision:
+      type: object
+      required: [category, subcategory, sentiment, urgency, reason, needsReview]
+      properties:
+        category: { type: string, enum: [facilities, dining, events, other] }
+        subcategory: { type: string, example: plumbing }
+        sentiment: { type: string, enum: [negative, neutral, positive] }
+        urgency: { type: string, enum: [low, normal, urgent] }
+        reason: { type: string, example: Active water leak creates a slip hazard. }
+        needsReview: { type: boolean }
+    AiTriageResponse:
+      type: object
+      required: [job, decision, ticket, toolsUsed, aiGenerated]
+      properties:
+        job:
+          type: object
+          properties:
+            status: { type: string, example: succeeded }
+            attempts: { type: integer, example: 1 }
+            errorCode: { type: string, nullable: true }
+            updatedAt: { type: string, format: date-time }
+        decision:
+          $ref: "#/components/schemas/TriageDecision"
+        ticket:
+          type: object
+          nullable: true
+          properties:
+            id: { type: string }
+            status: { type: string }
+            urgency: { type: string }
+            source: { type: string }
+            reason: { type: string }
+        toolsUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolUsage"
+        aiGenerated:
+          type: boolean
+          example: true
+    SummaryDraftResponse:
+      type: object
+      required: [id, status, source, content, stats, evidence, toolsUsed, aiGenerated]
+      properties:
+        id: { type: string }
+        status: { type: string, example: draft }
+        source: { type: string, example: ai }
+        content: { type: string }
+        stats: { type: object, additionalProperties: true }
+        evidence:
+          type: object
+          required: [headline, points]
+          properties:
+            headline: { type: string }
+            points:
+              type: array
+              items:
+                type: object
+                required: [text, issueIds]
+                properties:
+                  text: { type: string }
+                  issueIds:
+                    type: array
+                    items: { type: string }
+            toolsUsed:
+              type: array
+              items:
+                $ref: "#/components/schemas/ToolUsage"
+        toolsUsed:
+          type: array
+          items:
+            $ref: "#/components/schemas/ToolUsage"
+        aiGenerated:
+          type: boolean
+          example: true
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string, example: INVALID_SERVICE_KEY }
+            message: { type: string, example: A valid internal service key is required. }
+            requestId: { type: string }

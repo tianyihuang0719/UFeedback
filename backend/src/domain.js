@@ -687,7 +687,7 @@ async function triageReportImpl(
   reportId,
   input,
   actor,
-  { source = "staff" } = {},
+  { source = "staff", toolsUsed = null } = {},
 ) {
   const report = await db
     .prepare("SELECT * FROM reports WHERE id = ? AND archived_at IS NULL")
@@ -729,6 +729,7 @@ async function triageReportImpl(
     }),
     needsReview: boolean(input.needsReview, "needsReview"),
     source,
+    ...(Array.isArray(toolsUsed) && toolsUsed.length ? { toolsUsed } : {}),
   };
   const department = departmentFor(result.category);
   if (actor.role === "staff" && department !== actor.department)
@@ -780,7 +781,7 @@ async function createTicketImpl(
   issueId,
   input,
   actor,
-  { source = "staff" } = {},
+  { source = "staff", toolsUsed = null } = {},
 ) {
   await authorizeIssue(db, issueId, actor);
   fields(input, ["reason"], ["reason"]);

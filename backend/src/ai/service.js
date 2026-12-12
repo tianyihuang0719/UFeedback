@@ -17,7 +17,8 @@ export function createAIService(db, { provider = createAIProvider(), dailyLimit 
     }
     return runTriage(provider, {
       begin: () => jobs.begin(id, actor),
-      commit: (lease, decision, tool) => jobs.commit(id, actor, lease, decision, tool),
+      commit: (lease, decision, tool, toolsUsed) =>
+        jobs.commit(id, actor, lease, decision, tool, toolsUsed),
       note: (lease, code) => jobs.note(id, actor, lease, code),
     });
   }

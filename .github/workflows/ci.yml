@@ -61,6 +61,7 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-fund --no-audit
+      - run: npm run lint
       - run: npm test
       - run: npm run build
 
@@ -93,3 +94,35 @@ jobs:
       - run: npm --prefix backend run test:postgres
         env:
           TEST_DATABASE_URL: postgresql://ufeedback:ci-only-password@127.0.0.1:5432/ufeedback_test
+
+  required-cases:
+    name: Phase III required cases
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ufeedback
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: ufeedback_required
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U ufeedback -d ufeedback_required"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      - run: npm ci --no-fund --no-audit
+      - run: npm --prefix backend ci --no-fund --no-audit
+      - run: npm run test:required
+        env:
+          PHASE3_DATABASE_URL: postgresql://ufeedback:ci-only-password@127.0.0.1:5433/ufeedback_required

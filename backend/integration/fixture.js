@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { createServer } from "node:net";
-import { mkdtempDisposable } from "node:fs/promises";
+import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { once } from "node:events";
@@ -28,10 +28,21 @@ async function availablePorts() {
   }
 }
 
-export async function withFixture(live, check) {
-  const directory = await mkdtempDisposable(join(tmpdir(), "ufeedback-phase3-"));
+export async function startTestCluster({ live = false, withFrontend = true } = {}) {
+  const directory = await mkdtemp(join(tmpdir(), "ufeedback-phase3-"));
   const ports = await availablePorts();
-  let cluster, db;
+  let cluster, db, workflowDb;
+  async function stop() {
+    try {
+      await Promise.all([db?.close(), workflowDb?.close()]);
+    } finally {
+      try {
+        await cluster?.stop();
+      } finally {
+        await rm(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+      }
+    }
+  }
   try {
     const model = live
       ? await aiSettings()
@@ -39,15 +50,16 @@ export async function withFixture(live, check) {
     if (!model.GROQ_API_KEY || model.AI_ENABLED !== "1")
       throw new Error("Configure backend/ai-service/.env to run a live test.");
     cluster = await startCluster({
-      directory: directory.path,
+      directory,
       ports,
-      withFrontend: true,
-      suppliedDatabase: null,
+      withFrontend,
+      suppliedDatabase: process.env.PHASE3_DATABASE_URL || null,
       aiEnv: model,
       aiEntry: live ? "server.js" : fileURLToPath(new URL("./offline-ai.js", import.meta.url)),
     });
     db = await openDatabase(undefined, { url: cluster.database, migrate: false });
-    const base = cluster.frontendOrigin;
+    workflowDb = await openDatabase(undefined, { url: cluster.workflowDatabase, migrate: false });
+    const base = withFrontend ? cluster.frontendOrigin : cluster.gateway;
     async function request(
       path,
       { status = 200, token, body, method, headers = {}, origin = base } = {},
@@ -73,26 +85,28 @@ export async function withFixture(live, check) {
       );
       return data;
     }
-    async function login(username, schoolId, department) {
+    async function login(username, schoolId, department, role = "staff") {
       const password = randomBytes(20).toString("hex");
       await createUser(
         db,
-        { username, schoolId, department, displayName: "Synthetic Staff", role: "staff", password },
+        { username, schoolId, department, displayName: "Synthetic " + role, role, password },
         { privileged: true },
       );
       return (await request("/api/auth/login", { body: { username, password } })).token;
     }
-    await check({ ...cluster, ports, db, request, login });
+    return { ...cluster, ports, db, workflowDb, request, login, stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+}
+
+export async function withFixture(live, check) {
+  const fixture = await startTestCluster({ live });
+  try {
+    await check(fixture);
   } finally {
-    try {
-      await db?.close();
-    } finally {
-      try {
-        await cluster?.stop();
-      } finally {
-        await directory.remove();
-      }
-    }
+    await fixture.stop();
   }
 }
 

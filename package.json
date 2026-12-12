@@ -9,6 +9,8 @@
   "scripts": {
     "install-all": "node scripts/install-all.mjs",
     "start": "node scripts/start.mjs",
+    "seed": "node scripts/seed.mjs",
+    "lint:api": "redocly lint",
     "create-user": "node scripts/create-local-user.mjs",
     "test:phase3": "node --test backend/integration/phase3.test.js",
     "test:phase3:live": "node backend/integration/live.mjs",
@@ -16,16 +18,20 @@
     "dev": "node scripts/dev.mjs",
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
-    "test": "npm --prefix backend test",
+    "test": "npm --prefix backend test && npm run test:required",
     "build": "npm --prefix frontend run build",
     "check:contracts": "node scripts/check-contracts.mjs",
     "check": "node scripts/check.mjs",
     "demo": "npm --prefix backend run demo",
     "backup": "npm --prefix backend run backup",
     "verify-backup": "npm --prefix backend run verify-backup",
-    "check:deployment": "node scripts/check-deployment.mjs"
+    "check:deployment": "node scripts/check-deployment.mjs",
+    "test:required": "vitest run"
   },
   "devDependencies": {
-    "embedded-postgres": "17.12.0-beta.19"
+    "@redocly/cli": "^2.90.0",
+    "embedded-postgres": "17.12.0-beta.19",
+    "supertest": "^7.3.2",
+    "vitest": "^5.1.2"
   }
 }

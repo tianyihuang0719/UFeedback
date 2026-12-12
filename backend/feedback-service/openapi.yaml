@@ -1,0 +1,840 @@
+openapi: 3.0.3
+info:
+  title: UFeedback Feedback Service
+  version: 0.4.0
+  description: Internal microservice owning accounts, campus locations, feedback reports, issues, maintenance tickets, private photos and scoped stats in its own database, and wrapping the external Open-Meteo weather API.
+servers:
+  - url: http://127.0.0.1:4001
+    description: Local Feedback Service
+tags:
+  - name: health
+    description: Service health
+  - name: feedback
+    description: Feedback, auth, photos, campuses, weather, and stats
+  - name: staff
+    description: Staff inbox, issue lifecycle and maintenance tickets
+  - name: internal-ai
+    description: Report snapshot and atomic triage write used by the Workflow Service
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getFeedbackHealth
+      summary: Feedback service and database health
+      responses:
+        "200":
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service]
+                properties:
+                  status: { type: string, example: ok }
+                  service: { type: string, example: feedback }
+  /api/meta:
+    get:
+      tags: [feedback]
+      operationId: getMeta
+      summary: Application enums and feature flags
+      security:
+        - serviceKey: []
+      responses:
+        "200":
+          description: Metadata
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/schools:
+    get:
+      tags: [feedback]
+      operationId: listSchools
+      summary: Active campuses
+      security:
+        - serviceKey: []
+      responses:
+        "200":
+          description: School list
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/weather:
+    get:
+      tags: [feedback]
+      operationId: getCampusWeather
+      summary: Current campus weather from external Open-Meteo API
+      security:
+        - serviceKey: []
+      parameters:
+        - name: schoolId
+          in: query
+          schema: { type: string, example: uw-tacoma }
+      responses:
+        "200":
+          description: Live campus weather
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeatherReading"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/Error"
+        "503":
+          $ref: "#/components/responses/Error"
+  /api/locations:
+    get:
+      tags: [feedback]
+      operationId: listLocations
+      summary: Campus buildings
+      security:
+        - serviceKey: []
+      parameters:
+        - name: schoolId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: Buildings list
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/locations/{id}:
+    get:
+      tags: [feedback]
+      operationId: getLocation
+      summary: Location details
+      security:
+        - serviceKey: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Location record
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/Error"
+  /api/locations/{id}/qr:
+    get:
+      tags: [feedback]
+      operationId: getLocationQr
+      summary: Location QR SVG
+      security:
+        - serviceKey: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: SVG QR code
+          content:
+            image/svg+xml:
+              schema: { type: string }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/similar:
+    get:
+      tags: [feedback]
+      operationId: findSimilarIssues
+      summary: Public similar open issues for duplicate prevention
+      security:
+        - serviceKey: []
+      parameters:
+        - { name: locationId, in: query, required: true, schema: { type: string } }
+        - { name: text, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Matching issues
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/register:
+    post:
+      tags: [feedback]
+      operationId: registerStudent
+      summary: Register a student account
+      security:
+        - serviceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "201":
+          description: Registered
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/login:
+    post:
+      tags: [feedback]
+      operationId: loginUser
+      summary: Sign in
+      security:
+        - serviceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Authenticated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/me:
+    get:
+      tags: [feedback]
+      operationId: getCurrentUser
+      summary: Current authenticated user
+      security:
+        - serviceKey: []
+          session: []
+      responses:
+        "200":
+          description: User profile
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/logout:
+    post:
+      tags: [feedback]
+      operationId: logoutUser
+      summary: Revoke current session
+      security:
+        - serviceKey: []
+          session: []
+      responses:
+        "204":
+          description: Logged out
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/recover:
+    post:
+      tags: [feedback]
+      operationId: recoverAccount
+      summary: Reset password with one-time recovery code
+      security:
+        - serviceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Recovered
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/auth/recovery-code:
+    post:
+      tags: [feedback]
+      operationId: rotateRecoveryCode
+      summary: Rotate recovery code
+      security:
+        - serviceKey: []
+          session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Rotated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/reports:
+    post:
+      tags: [feedback]
+      operationId: createReport
+      summary: Create a feedback report
+      security:
+        - serviceKey: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "201":
+          description: Created
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/my/reports:
+    get:
+      tags: [feedback]
+      operationId: listMyReports
+      summary: List reports owned by the authenticated student
+      security:
+        - serviceKey: []
+          session: []
+      responses:
+        "200":
+          description: Reports list
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/reports/{reportId}:
+    get:
+      tags: [feedback]
+      operationId: getReport
+      summary: Track a report
+      security:
+        - serviceKey: []
+          session: []
+        - serviceKey: []
+          tracking: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Report and issue status
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [feedback]
+      operationId: updateReport
+      summary: Edit an owned report description or rating
+      security:
+        - serviceKey: []
+          session: []
+        - serviceKey: []
+          tracking: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Updated
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    delete:
+      tags: [feedback]
+      operationId: archiveReport
+      summary: Archive an owned report
+      security:
+        - serviceKey: []
+          session: []
+        - serviceKey: []
+          tracking: []
+      parameters:
+        - { name: reportId, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Archived
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/reports/{id}/photos:
+    get:
+      tags: [feedback]
+      operationId: listReportPhotos
+      summary: List private report photos
+      security:
+        - serviceKey: []
+          session: []
+        - serviceKey: []
+          tracking: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Photo metadata
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+    post:
+      tags: [feedback]
+      operationId: uploadReportPhoto
+      summary: Upload a private report photo
+      security:
+        - serviceKey: []
+          session: []
+        - serviceKey: []
+          tracking: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+      responses:
+        "201":
+          description: Photo uploaded
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/photos/{id}:
+    get:
+      tags: [feedback]
+      operationId: downloadPhoto
+      summary: Download a WebP photo
+      security:
+        - serviceKey: []
+          session: []
+        - serviceKey: []
+          tracking: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: WebP binary
+          content:
+            image/webp:
+              schema: { type: string, format: binary }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/admin/roles:
+    post:
+      tags: [feedback]
+      operationId: changeAccountRole
+      summary: Assign student or staff role within the admin's school
+      security:
+        - serviceKey: []
+          session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Updated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/stats:
+    get:
+      tags: [feedback]
+      operationId: getStaffStats
+      summary: Scoped feedback statistics for insights and AI summary grounding
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: start, in: query, schema: { type: string, format: date } }
+        - { name: end, in: query, schema: { type: string, format: date } }
+        - { name: category, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Aggregated statistics
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/users:
+    get:
+      tags: [staff]
+      operationId: listStaffUsers
+      summary: List assignable staff in the caller's school and department
+      security:
+        - serviceKey: []
+          session: []
+      responses:
+        "200":
+          description: Staff users
+          content:
+            application/json:
+              schema: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/issues:
+    get:
+      tags: [staff]
+      operationId: listStaffIssues
+      summary: List filtered issues in the staff inbox
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [open, acknowledged, resolved] } }
+        - { name: urgency, in: query, schema: { type: string, enum: [low, normal, urgent] } }
+        - { name: reviewStatus, in: query, schema: { type: string, enum: [needs_review, reviewed] } }
+        - { name: category, in: query, schema: { type: string, enum: [facilities, dining, events, other] } }
+        - { name: locationId, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+        - { name: offset, in: query, schema: { type: integer } }
+      responses:
+        "200":
+          description: Paginated issues
+          content:
+            application/json:
+              schema: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/issues/{id}:
+    get:
+      tags: [staff]
+      operationId: getIssueDetail
+      summary: Retrieve full issue details, reports, tickets, and audit trail
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Issue details
+          content:
+            application/json:
+              schema: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/Error"
+    patch:
+      tags: [staff]
+      operationId: patchIssue
+      summary: Update issue title, category, urgency, routing reason, assignee, or visibility
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Updated issue
+          content:
+            application/json:
+              schema: { type: object }
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/issues/{id}/status:
+    post:
+      tags: [staff]
+      operationId: changeIssueStatus
+      summary: Transition issue status (open, acknowledged, resolved)
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [open, acknowledged, resolved] }
+                message: { type: string }
+      responses:
+        "200":
+          description: Updated issue
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/issues/{id}/updates:
+    post:
+      tags: [staff]
+      operationId: postIssueUpdate
+      summary: Post a public update visible to reporters
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: { type: string }
+      responses:
+        "201":
+          description: Update created
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/reports/{id}/triage:
+    post:
+      tags: [staff]
+      operationId: saveManualTriage
+      summary: Save staff manual triage labels and protect from AI overwrite
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Report updated
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/issues/{id}/merge:
+    post:
+      tags: [staff]
+      operationId: mergeIssues
+      summary: Merge an open issue into another open issue at the same location
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [targetIssueId]
+              properties:
+                targetIssueId: { type: string }
+      responses:
+        "200":
+          description: Issues merged
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/issues/{id}/tickets:
+    post:
+      tags: [staff]
+      operationId: createMaintenanceTicket
+      summary: Create or reuse an active facilities maintenance ticket
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Existing active ticket returned
+        "201":
+          description: New ticket created
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /api/staff/tickets/{id}/cancel:
+    post:
+      tags: [staff]
+      operationId: cancelMaintenanceTicket
+      summary: Cancel an active maintenance ticket while keeping history
+      security:
+        - serviceKey: []
+          session: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string }
+      responses:
+        "200":
+          description: Ticket cancelled
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+  /internal/ai/reports/{id}/context:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [internal-ai]
+      operationId: getReportContext
+      summary: Snapshot a report and its issue for an AI triage run
+      security:
+        - serviceKey: []
+          session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false }
+            example: {}
+      responses:
+        "200":
+          description: Report snapshot
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReportContext"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Error"
+        "404":
+          $ref: "#/components/responses/Error"
+  /internal/ai/reports/{id}/apply:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [internal-ai]
+      operationId: applyAiTriage
+      summary: Save an AI triage decision and optional maintenance ticket if the issue has not changed
+      security:
+        - serviceKey: []
+          session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [expected, decision]
+              additionalProperties: false
+              properties:
+                expected:
+                  type: object
+                  required: [issueId, status, updatedAt, triage]
+                  properties:
+                    issueId: { type: string }
+                    status: { type: string }
+                    updatedAt: { type: string }
+                    triage: { type: string, nullable: true }
+                decision:
+                  $ref: "#/components/schemas/TriageDecision"
+                tool:
+                  type: object
+                  nullable: true
+                  required: [reason]
+                  properties:
+                    reason: { type: string, maxLength: 500 }
+                toolsUsed:
+                  type: array
+                  maxItems: 10
+                  items:
+                    $ref: "#/components/schemas/ToolUse"
+      responses:
+        "200":
+          description: Saved; ticket is null when none was requested
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket, created]
+                properties:
+                  ticket: { type: object, nullable: true }
+                  created: { type: boolean }
+        "400":
+          $ref: "#/components/responses/Error"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/Error"
+        "502":
+          $ref: "#/components/responses/Error"
+components:
+  securitySchemes:
+    serviceKey:
+      type: apiKey
+      in: header
+      name: x-api-key
+    session:
+      type: http
+      scheme: bearer
+    tracking:
+      type: apiKey
+      in: header
+      name: X-Tracking-Token
+  responses:
+    Unauthorized:
+      description: Missing or invalid internal x-api-key
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    Error:
+      description: Standard error payload
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    TriageDecision:
+      type: object
+      required: [category, subcategory, sentiment, urgency, reason, needsReview]
+      properties:
+        category: { type: string, enum: [facilities, dining, events, other] }
+        subcategory: { type: string }
+        sentiment: { type: string, enum: [positive, neutral, negative] }
+        urgency: { type: string, enum: [low, normal, urgent] }
+        reason: { type: string }
+        needsReview: { type: boolean }
+    ToolUse:
+      type: object
+      required: [tool]
+      properties:
+        tool: { type: string, example: getCampusWeather }
+        service: { type: string, example: feedback }
+        args: { type: object }
+    ReportContext:
+      type: object
+      required: [reportId, description, category, rating, locationId, createdAt, schoolId, triage, issue]
+      properties:
+        reportId: { type: string }
+        description: { type: string }
+        category: { type: string }
+        rating: { type: integer }
+        locationId: { type: string, example: UWT-GWP }
+        createdAt: { type: string }
+        schoolId: { type: string, example: uw-tacoma }
+        triage: { type: string, nullable: true }
+        issue:
+          type: object
+          required: [id, status, category, updatedAt, manualOverride]
+          properties:
+            id: { type: string }
+            status: { type: string }
+            category: { type: string }
+            updatedAt: { type: string }
+            manualOverride: { type: boolean }
+    WeatherReading:
+      type: object
+      required: [schoolId, schoolName, temperatureF, windMph, precipitationIn, weatherCode, condition, observedAt, source]
+      properties:
+        schoolId: { type: string, example: uw-tacoma }
+        schoolName: { type: string, example: University of Washington Tacoma }
+        temperatureF: { type: number, example: 46.2 }
+        windMph: { type: number, example: 5.4 }
+        precipitationIn: { type: number, example: 0.02 }
+        weatherCode: { type: integer, example: 61 }
+        condition: { type: string, example: Slight rain }
+        observedAt: { type: string, example: "2026-12-11T11:00" }
+        source: { type: string, example: open-meteo }
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, requestId]
+          properties:
+            code: { type: string }
+            message: { type: string }
+            requestId: { type: string }

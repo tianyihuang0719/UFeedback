@@ -1,11 +1,10 @@
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { readFile } from "node:fs/promises";
-import swagger from "swagger-ui-express";
 import { httpApp, finishHttp } from "../src/http.js";
 import { AppError } from "../src/errors.js";
 import { serviceConfig } from "../src/services.js";
-import { routes, spec } from "./routes.js";
+import { mountOpenApi } from "../src/docs.js";
+import { routes } from "./routes.js";
 
 export function createGateway(env = process.env) {
   const origins = (
@@ -32,19 +31,16 @@ export function createGateway(env = process.env) {
     }
     return { service: name, status: "unavailable" };
   }
-  app.get("/health", async (_req, res) => {
+  async function reportHealth(_req, res) {
     const states = await Promise.all(Object.keys(services).map(health));
     const ready = states.every((item) => item.status === "ok");
     res
       .status(ready ? 200 : 503)
       .json({ service: "gateway", status: ready ? "ok" : "degraded", services: states });
-  });
-  app.get("/openapi.json", (_req, res) => res.json(spec));
-  app.get("/openapi.yaml", async (_req, res) => {
-    res.set("Content-Type", "application/yaml; charset=utf-8");
-    res.send(await readFile(new URL("./openapi.yaml", import.meta.url), "utf8"));
-  });
-  app.use("/docs", swagger.serve, swagger.setup(spec));
+  }
+  app.get("/health", reportHealth);
+  app.get("/api/health", reportHealth);
+  mountOpenApi(app, new URL("./openapi.yaml", import.meta.url));
   for (const [method, path, name] of routes) {
     const { key, origin } = services[name];
     app[method]("/api" + path, async (req, res) => {
@@ -80,9 +76,9 @@ export function createGateway(env = process.env) {
         });
       } catch {
         throw new AppError(
-          503,
-          "SERVICE_UNAVAILABLE",
-          "The requested service is temporarily unavailable.",
+          502,
+          "BAD_GATEWAY",
+          `The API Gateway could not reach the ${name} service.`,
         );
       }
       res.status(response.status);
