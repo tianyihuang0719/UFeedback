@@ -156,27 +156,49 @@ You have 14 warnings.
 | Weekly summary | `headline` (string ≤ 300), `points` (1–10 items of `{ text, issueIds }`; every `issueId` must be one of the issues returned by `getFeedbackStats`, otherwise `502 AI_UNGROUNDED_SUMMARY`) |
 
 Both responses add `toolsUsed` (`{ tool, service, args }` per call) and `aiGenerated: true`.
-- **Sample `toolsUsed` Trace:**
+- **Sample `toolsUsed` Trace** (captured from `POST /api/staff/reports/:id/ai` through the gateway on a fresh clone in `AI_MODE=mock`, for the report "Water is dripping from the ceiling onto the floor by the Cherry Parkes main entrance."):
 
 ```json
 {
+  "job": {
+    "status": "succeeded",
+    "attempts": 1,
+    "errorCode": null,
+    "updatedAt": "2026-12-12T05:15:17.389Z"
+  },
   "decision": {
     "category": "facilities",
     "subcategory": "plumbing",
     "sentiment": "negative",
     "urgency": "urgent",
-    "reason": "Active ceiling leak near main entrance creates a slip hazard.",
+    "reason": "An active flood requires repair.",
     "needsReview": false
   },
   "ticket": {
-    "id": "t-9f2a...",
+    "id": "2075a2b1-25af-4aa3-87f0-7e45994edfb4",
+    "issueId": "12b42838-929d-4796-a3f4-255827210a74",
     "status": "open",
+    "urgency": "urgent",
     "source": "ai",
-    "reason": "Inspect ceiling leak and wet floor near Cherry Parkes main entrance."
+    "reason": "Repair the reported leak.",
+    "createdAt": "2026-12-12T05:15:17.385Z",
+    "updatedAt": "2026-12-12T05:15:17.385Z"
   },
   "toolsUsed": [
-    { "tool": "getCampusWeather", "service": "feedback", "args": { "schoolId": "uw-tacoma" } },
-    { "tool": "createMaintenanceTicket", "service": "workflow", "args": { "reason": "Inspect ceiling leak and wet floor near Cherry Parkes main entrance." } }
+    {
+      "tool": "getCampusWeather",
+      "service": "feedback",
+      "args": {
+        "schoolId": "uw-tacoma"
+      }
+    },
+    {
+      "tool": "createMaintenanceTicket",
+      "service": "workflow",
+      "args": {
+        "reason": "Repair the reported leak."
+      }
+    }
   ],
   "aiGenerated": true
 }
@@ -253,12 +275,12 @@ All automated checks run cleanly on Node `24.18.0` and in GitHub Actions CI:
 | --- | --- | --- |
 | `npm run check:contracts` | Shared enums (`shared/contracts.json`) and 10 AI fixture records | **PASS** |
 | `npm run lint:api` | Redocly OpenAPI lint across gateway + all 3 services | **PASS** (0 errors, 14 advisory warnings) |
-| `npm --prefix backend test` | Auth, school/department isolation, CRUD, photos, weather 200/503, DB split, OpenAPI parity, Groq guardrails | **82 / 82 PASS** |
+| `npm --prefix backend test` | Auth, school/department isolation, CRUD, photos, weather 200/503, DB split, OpenAPI parity, Groq guardrails, seed data | **86 / 86 PASS** |
 | `npm --prefix frontend test` | API wrapper, 3 MB photo check, report edit state, `toolsUsed` trace rendering | **24 / 24 PASS** |
 | `npm run test:required` | Vitest + Supertest required Phase III suite (CRUD 201/200, 400, 401 direct key, 404, AI mock 200 + trace, stopped service 502/503) | **9 / 9 PASS** |
 | `npm run test:phase3` | Multi-process integration test booting Vite + Gateway + 3 services + 2 databases (`backend/integration/phase3.test.js`) | **10 / 10 PASS** |
 
-*(Root `npm test` runs `npm --prefix backend test && npm run test:required` — 91 passing tests across unit and Supertest required cases.)*
+*(Root `npm test` runs `npm --prefix backend test && npm run test:required` — 95 passing tests across unit and Supertest required cases.)*
 
 ---
 
@@ -274,7 +296,7 @@ All automated checks run cleanly on Node `24.18.0` and in GitHub Actions CI:
 
 ### AI Assistance
 
-AI coding assistants (Claude Code, Codex, Copilot, and Gemini) were used to accelerate test writing, documentation drafting, OpenAPI specification authoring, and UI/service refactoring. Every generated change was reviewed with `oxlint`, `redocly lint`, `deepsec`, and code-review passes (which caught issues such as an undefined `user` variable in the manual review component, protected by an added `no-undef` lint gate in CI), and verified against the automated backend (`82/82`), frontend (`24/24`), Vitest/Supertest (`9/9`), and multi-process (`10/10`) test suites.
+AI coding assistants (Claude Code, Codex, Copilot, and Gemini) were used to accelerate test writing, documentation drafting, OpenAPI specification authoring, and UI/service refactoring. Every generated change was reviewed with `oxlint`, `redocly lint`, `deepsec`, and code-review passes (which caught issues such as an undefined `user` variable in the manual review component, protected by an added `no-undef` lint gate in CI), and verified against the automated backend (`86/86`), frontend (`24/24`), Vitest/Supertest (`9/9`), and multi-process (`10/10`) test suites.
 
 ### Final Sprint Review (Sprint 3: Dec 5 – Dec 11)
 
