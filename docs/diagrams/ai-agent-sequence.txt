@@ -1,0 +1,36 @@
+UFEEDBACK AI AGENT SEQUENCE
+
+PARTICIPANTS
+  Staff | React | Gateway | AI Agent Service | Groq API | Feedback | Workflow
+
+COMMON REQUEST
+  Staff -> React: Start report triage or weekly summary
+  React -> Gateway: POST /api/staff/... with session
+  Gateway -> AI Agent Service: Forward authenticated request
+
+REPORT TRIAGE
+  AI Agent -> Groq: Classify report with strict JSON schema
+  Groq -> AI Agent: Structured decision
+  AI Agent -> Groq: Select eligible maintenance tool
+  Groq -> AI Agent: createMaintenanceTicket({reason}) or no tool
+  AI Agent -> Workflow: Validate scope/current state; commit decision/tool
+  Workflow -> AI Agent: Saved job, decision, and optional ticket
+  AI Agent -> Groq: Return actual tool execution result
+  Groq -> AI Agent: Complete tool-call turn
+
+WEEKLY SUMMARY
+  AI Agent -> Workflow: Select authorized scope and date range
+  Workflow -> AI Agent: Approved scope
+  AI Agent -> Groq: Request grounded summary; offer getFeedbackStats({})
+  Groq -> AI Agent: getFeedbackStats tool call
+  AI Agent -> Feedback: Fetch staff-scoped statistics
+  Feedback -> AI Agent: Real stats and eligible issue IDs
+  AI Agent -> Groq: Return statistics as tool result
+  Groq -> AI Agent: Headline and evidence-linked points
+  AI Agent -> Workflow: Validate citations; save unpublished draft
+  Workflow -> AI Agent: Draft, stats snapshot, and evidence
+
+RESPONSE
+  AI Agent -> Gateway: Validated JSON result
+  Gateway -> React: API response
+  React -> Staff: Show result for human review
